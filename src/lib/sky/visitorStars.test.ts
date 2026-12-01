@@ -3,6 +3,7 @@ import {
   drawableStars,
   FLARE_MS,
   flareProgress,
+  glowing,
   myStarAlpha,
   nearestStar,
   phaseOf,
@@ -121,5 +122,27 @@ describe("flareProgress", () => {
     expect(flareProgress(1000, 1000 + FLARE_MS / 2)).toBeCloseTo(0.5);
     expect(flareProgress(1000, 5000)).toBe(1);
     expect(flareProgress(-Infinity, 0)).toBe(1);
+  });
+});
+
+describe("glowing", () => {
+  it("leaves a star as it is with no glow", () => {
+    expect(glowing(0.8, 0)).toEqual({ center: 0.8, arm: 0.38, outer: 0 });
+    // Your star's flare can be past 1; no glow keeps it there.
+    expect(glowing(1.9, 0).center).toBe(1.9);
+  });
+
+  it("brightens the center and arms and adds the outer pixels at full glow", () => {
+    const lit = glowing(0.8, 1);
+    expect(lit.center).toBeCloseTo(1.15);
+    expect(lit.arm).toBe(0.8);
+    expect(lit.outer).toBe(0.3);
+  });
+
+  it("goes brighter still in the landing flare, with the arms capped at full", () => {
+    const flare = glowing(0.8, 1.7);
+    expect(flare.center).toBeCloseTo(1.15 + 0.42);
+    expect(flare.arm).toBe(1);
+    expect(flare.outer).toBeCloseTo(0.51);
   });
 });

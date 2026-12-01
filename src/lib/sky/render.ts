@@ -2,13 +2,15 @@
 //   1. draw the scene on a tiny canvas (~48×27)
 //   2. enlarge ×2 with smoothing on, then to the low-res canvas with smoothing on (this is the blur)
 //   3. stars go straight onto the low-res canvas, unblurred, one pixel each (stars.ts), then the
-//      visitors' gold pixel crosses (visitorStars.ts)
+//      constellation's lines, if one is showing (constellation.ts), then the visitors' gold pixel
+//      crosses on top (visitorStars.ts)
 //   4. the browser enlarges the low-res canvas ×4 with smoothing off (`image-rendering: pixelated`
 //      on the canvas), which makes the ~4px squares.
 //
 // The prototype's low-res canvas was a fixed 170×95, shown 680px wide (4px squares). Here it's
 // sized from the screen instead (screen ÷ 4), so squares stay 4px on any screen size.
 
+import { drawConstellation, type ShownConstellation } from "./constellation";
 import type { DrawnSky, SkyScene } from "./scene";
 import type { PixelBox } from "./starless";
 import { drawStars } from "./stars";
@@ -44,7 +46,8 @@ function view(scene: SkyScene, width: number, height: number) {
  * Draws keyframe `k` of `scene` onto `target`, sized to cover a width × height area (CSS pixels).
  * `time` (seconds) moves the clouds and the star twinkle. `visitors` are the left stars (and your
  * own) to draw. No white stars are drawn inside `textBoxes` (starless.ts). Returns the low-res
- * frame it drew, so connect can find the visitor stars on screen.
+ * frame it drew, so connect can find the visitor stars on screen, and the constellation's star
+ * glow (by id) for the soft glow layer.
  */
 export function renderSky(
   target: HTMLCanvasElement,
@@ -55,7 +58,8 @@ export function renderSky(
   time: number,
   visitors: VisitorSky = NO_VISITORS,
   textBoxes: readonly PixelBox[] = [],
-): SkyFrame | null {
+  constellation: ShownConstellation | null = null,
+): { frame: SkyFrame; glow: ReadonlyMap<string, number> } | null {
   if (width <= 0 || height <= 0) return null;
   const v = view(scene, width, height);
 
@@ -84,8 +88,9 @@ export function renderSky(
   const starRows = Math.round(((scene.starBand - v.y) / v.h) * target.height);
   drawStars(lc, target.width, Math.max(0, starRows), k.stars, time, textBoxes);
   const frame = { width: target.width, horizonRow: ((scene.horizon - v.y) / v.h) * target.height };
-  drawVisitorStars(lc, visitors, frame, k.stars, time);
+  const glow = drawConstellation(lc, constellation, visitors, frame, k.stars, performance.now(), textBoxes);
+  drawVisitorStars(lc, visitors, frame, k.stars, time, glow);
 
   // 4. Pixelate: done by the browser via `image-rendering: pixelated` on the target canvas.
-  return frame;
+  return { frame, glow };
 }
