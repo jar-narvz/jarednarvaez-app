@@ -24,7 +24,12 @@ export const experience = {
       start: "Oct 2026",
       location: "San Francisco Bay Area (remote)",
       current: true,
-      bullets: ["Building multi-agent AI systems for data-center operations on the agents team"],
+      bullets: [
+        "Designed the base for 3 data-center domain agents in a Python 3.11 FastAPI service and shipped 2 (compute/IT, sustainability) into the production decision cycle over 11 merged PRs (5 in production in month one); agents only propose or decline with a reason code.",
+        "Built the backend read path that feeds each tenant's real IT power reading from the customer dashboard into agent snapshots, replacing hand-written fixtures; traced every value to its source table first, and the tech lead ran it in production.",
+        "Closed a safety gap that let a snapshot with no observations get approved, made invalid or stale inputs fail closed, and proved the tests catch breakage (3 deliberate breaks failed exactly the 6 predicted tests); ran all 4,767 tests in Docker while CI was down.",
+        "Gated releases on evidence: the sustainability agent's emission-factor change passed all 66 end-to-end eval cases, spec reviews caught 13 mismatches and 5 CO2e gaps, and closing runs on real tenant snapshots caught and fixed a wrong decline message.",
+      ],
       tags: [
         "Multi-Agent Systems",
         "Python",
