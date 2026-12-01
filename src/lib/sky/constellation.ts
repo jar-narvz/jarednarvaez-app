@@ -3,14 +3,18 @@
 // - Shape: a minimum spanning tree (MST) over the stars' on-screen pixels. Every star joined by the
 //   shortest total line, no loops, so it reads like a drawn constellation rather than a web. It's
 //   deterministic: the shape only changes when a star is added or removed (or the screen resizes).
-// - Reveal: a breadth-first wave from the clicked star, each line growing from parent to child, so
-//   the same shape unfolds differently depending on where you click.
+// - Reveal, "Bloom" (Jared, 2026-12-01, over hand trace, ignite and a flowing current): lines start
+//   in order of their distance from the clicked star along the tree, each growing from parent to
+//   child with an ease-out, so the same shape unfolds differently depending on where you click.
 // - Look: 1-pixel Sun gold lines on the low-res canvas (Bresenham), on the 4px grid like the stars,
 //   running into each star's center (the star is drawn on top) and never behind text (starless.ts).
 //   Chosen by Jared 2026-12-01 over smooth, glowing and dashed lines.
-// - Glow: each star brightens as the wave reaches it (the clicked star first) and dims back as the
-//   lines fade (starGlow; drawn by drawVisitorStars).
-// The math (tree, order, timing) is plain and tested; drawConstellation is the only canvas code.
+// - Glow: each star flares past full brightness when its line lands (the clicked star at the click),
+//   settles, and dims back as the lines fade (starPop). Its pixels brighten (drawVisitorStars) and it
+//   gets a soft gold glow at full screen resolution (drawStarGlow) — off the pixel grid on purpose,
+//   and only while a constellation shows (Jared, 2026-12-01).
+// The math (tree, order, timing) is plain and tested; drawConstellation and drawStarGlow are the
+// only canvas code.
 
 import { isBehindText, type PixelBox } from "./starless";
 import { skyToPixel, type SkyFrame, type VisitorSky } from "./visitorStars";
@@ -21,22 +25,31 @@ type Point = { x: number; y: number };
 /** One line of the reveal: from a star already reached (`from`) to a new one (`to`), by index. */
 export type RevealEdge = { from: number; to: number; depth: number };
 
-/** Each depth level of the wave starts this long after the one before. */
-export const STEP_MS = 140;
-/** How long one line takes to grow. */
-export const EDGE_MS = 180;
-/** The whole reveal never takes longer than this; deeper trees are sped up to fit. */
-export const REVEAL_CAP_MS = 1600;
-/** How long the full constellation holds after the reveal cap, before fading. */
+/** Line starts spread over this long, by each line's distance from the clicked star along the tree. */
+export const SPREAD_MS = 1300;
+/** How long one line takes to grow (ease-out cubic: a fast start and a soft landing). */
+export const EDGE_MS = 320;
+/** A star's flare when its line lands: up to FLARE_PEAK over the first FLARE_RISE of FLARE_MS, then settles at 1. */
+export const FLARE_MS = 450;
+export const FLARE_PEAK = 1.7;
+const FLARE_RISE = 0.3;
+/** The whole reveal: the last line's start, its growth and its star's flare. */
+export const REVEAL_MS = SPREAD_MS + EDGE_MS + FLARE_MS;
+/** How long the full constellation holds after the reveal, before fading. */
 export const HOLD_MS = 5000;
 /** The fade out. */
-export const CONSTELLATION_FADE_MS = 500;
+export const CONSTELLATION_FADE_MS = 600;
 /** Line strength relative to the sky's star level (the stars are 0.6–1.0). */
 export const LINE_ALPHA = 0.35;
-/** How long a star takes to brighten once the wave reaches it. */
-export const GLOW_IN_MS = 220;
+/** The soft glow: its radius in sky pixels, and its center strength at glow 1. */
+const GLOW_RADIUS = 5;
+const GLOW_ALPHA = 0.32;
+/** The soft glow stops growing past this, so the flare's peak doesn't bloom into a blob. */
+const GLOW_CAP = 1.4;
 
 const GOLD = "255,212,138"; // Sun gold, #FFD48A, same as the visitor stars
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * The minimum spanning tree's edges over `points` (Prim's algorithm, O(n²): fine for the ≤500
@@ -73,8 +86,9 @@ export function spanningTree(points: readonly Point[]): [number, number][] {
 }
 
 /**
- * The order the lines draw in: breadth first from `origin`, each edge pointing away from it,
- * with its depth (0 for the clicked star's own lines). Ties keep the tree's edge order.
+ * The tree walked breadth first from `origin`: each edge pointing away from it, with its depth
+ * (0 for the clicked star's own lines), so every `from` comes before its `to`. Ties keep the tree's
+ * edge order.
  */
 export function revealOrder(n: number, edges: readonly [number, number][], origin: number): RevealEdge[] {
   if (origin < 0 || origin >= n) return [];
@@ -100,18 +114,36 @@ export function revealOrder(n: number, edges: readonly [number, number][], origi
 }
 
 /**
- * The wave's timing for a tree whose deepest line has depth `maxDepth`: STEP_MS between levels and
- * EDGE_MS per line, both scaled down together if the whole reveal would pass REVEAL_CAP_MS.
+ * Each star's distance from the clicked star, walking along the tree's lines (sky pixels), using
+ * the breadth-first `order` so every line's `from` is measured before its `to`. Unreached = Infinity.
  */
-export function revealTiming(maxDepth: number) {
-  const total = Math.max(0, maxDepth) * STEP_MS + EDGE_MS;
-  const scale = total > REVEAL_CAP_MS ? REVEAL_CAP_MS / total : 1;
-  return { stepMs: STEP_MS * scale, edgeMs: EDGE_MS * scale };
+export function treeDistances(points: readonly Point[], order: readonly RevealEdge[], origin: number) {
+  const dist = new Array<number>(points.length).fill(Infinity);
+  if (origin < 0 || origin >= points.length) return dist;
+  dist[origin] = 0;
+  for (const { from, to } of order) {
+    dist[to] = dist[from] + Math.hypot(points[to].x - points[from].x, points[to].y - points[from].y);
+  }
+  return dist;
 }
 
-/** How far a line at `depth` has grown, 0 → 1, `elapsed` ms after the click. */
-export function edgeProgress(depth: number, elapsed: number, timing: { stepMs: number; edgeMs: number }) {
-  return Math.min(1, Math.max(0, (elapsed - depth * timing.stepMs) / timing.edgeMs));
+/** When a line starts growing: its `from` star's share of the furthest tree distance, across SPREAD_MS. */
+export const edgeStart = (fromDistance: number, maxDistance: number) =>
+  maxDistance > 0 ? (fromDistance / maxDistance) * SPREAD_MS : 0;
+
+/** How far a line that starts at `start` has grown, 0 → 1 (eased), `elapsed` ms after the click. */
+export const edgeProgress = (start: number, elapsed: number) => easeOut(clamp01((elapsed - start) / EDGE_MS));
+
+/**
+ * A star's glow `elapsed` ms after the click, for a star whose line lands at `landsAt` (0 for the
+ * clicked star): 0 before, rising to FLARE_PEAK, then settling at 1. -Infinity clicks (Reduce
+ * Motion) give the settled 1 at once, with no flare.
+ */
+export function starPop(landsAt: number, elapsed: number) {
+  const t = (elapsed - landsAt) / FLARE_MS;
+  if (!(t > 0)) return 0;
+  if (t < FLARE_RISE) return (t / FLARE_RISE) * FLARE_PEAK;
+  return FLARE_PEAK - (FLARE_PEAK - 1) * clamp01((t - FLARE_RISE) / (1 - FLARE_RISE));
 }
 
 /** The lines' opacity: LINE_ALPHA × the star level, faded out over CONSTELLATION_FADE_MS after `fadingFor` ms. */
@@ -120,24 +152,8 @@ export function constellationAlpha(level: number, fadingFor: number | null) {
 }
 
 /** The fade's remaining strength, 1 → 0 over CONSTELLATION_FADE_MS after `fadingFor` ms (null = not fading). */
-const fadeLeft = (fadingFor: number | null) =>
-  fadingFor === null ? 1 : 1 - Math.min(1, Math.max(0, fadingFor / CONSTELLATION_FADE_MS));
-
-/**
- * When the wave reaches each star, in ms after the click: 0 for the clicked star, and for the
- * others the moment their line finishes growing. Stars the wave never reaches stay Infinity.
- */
-export function arrivalTimes(n: number, order: readonly RevealEdge[], origin: number, timing: { stepMs: number; edgeMs: number }) {
-  const times = new Array<number>(n).fill(Infinity);
-  if (origin >= 0 && origin < n) times[origin] = 0;
-  for (const { to, depth } of order) times[to] = depth * timing.stepMs + timing.edgeMs;
-  return times;
-}
-
-/** A star's glow, 0 → 1: eases in over GLOW_IN_MS once the wave arrives, and follows the fade out. */
-export function starGlow(arrival: number, elapsed: number, fadingFor: number | null) {
-  return Math.min(1, Math.max(0, (elapsed - arrival) / GLOW_IN_MS)) * fadeLeft(fadingFor);
-}
+export const fadeLeft = (fadingFor: number | null) =>
+  fadingFor === null ? 1 : 1 - clamp01(fadingFor / CONSTELLATION_FADE_MS);
 
 /** The pixels of a straight line from a to b, inclusive (Bresenham). */
 export function linePixels(a: Point, b: Point): Point[] {
@@ -207,28 +223,68 @@ export function drawConstellation(
   const origin = ids.indexOf(shown.originId);
   const order = revealOrder(points.length, edges, origin);
   if (!order.length) return NO_GLOW;
-  const timing = revealTiming(order[order.length - 1].depth);
   const elapsed = now - shown.shownAt;
+  const dist = treeDistances(points, order, origin);
+  const maxDistance = Math.max(...dist.filter(Number.isFinite));
+  const fade = fadeLeft(fadingFor);
 
   const glow = new Map<string, number>();
-  arrivalTimes(points.length, order, origin, timing).forEach((arrival, i) => {
-    const g = starGlow(arrival, elapsed, fadingFor);
+  const lit = (i: number, landsAt: number) => {
+    // A star behind text doesn't glow (neither brighter pixels nor the soft glow), so the text
+    // stays readable.
+    if (isBehindText(points[i].x, points[i].y, textBoxes)) return;
+    const g = starPop(landsAt, elapsed) * fade;
     if (g > 0) glow.set(ids[i], g);
-  });
+  };
+  lit(origin, 0);
 
-  for (const { from, to, depth } of order) {
-    const progress = edgeProgress(depth, elapsed, timing);
+  for (const { from, to } of order) {
+    const start = edgeStart(dist[from], maxDistance);
+    lit(to, start + EDGE_MS);
+    const progress = edgeProgress(start, elapsed);
     if (progress <= 0) continue;
     const line = linePixels(points[from], points[to]);
     const end = Math.ceil(line.length * progress);
     for (let i = 0; i < end; i++) {
       const p = line[i];
       if (isBehindText(p.x, p.y, textBoxes)) continue;
-      // While a line grows, its tip is brighter, like a spark tracing it.
-      const tip = progress < 1 && i === end - 1;
-      ctx.fillStyle = `rgba(${GOLD},${tip ? Math.min(1, alpha * 2.5) : alpha})`;
+      ctx.fillStyle = `rgba(${GOLD},${alpha})`;
       ctx.fillRect(p.x, p.y, 1, 1);
     }
   }
   return glow;
+}
+
+/**
+ * Paints the glowing stars' soft gold glow onto `ctx`, a full-resolution canvas in CSS pixels
+ * (Sky.tsx sets the device-pixel transform). Added on top ("lighter") so it brightens the sky
+ * under it. `pixel` is CSS pixels per sky pixel.
+ */
+export function drawStarGlow(
+  ctx: CanvasRenderingContext2D,
+  glow: ReadonlyMap<string, number>,
+  visitors: VisitorSky,
+  frame: SkyFrame,
+  level: number,
+  pixel: number,
+) {
+  if (!glow.size || level <= 0) return;
+  const { points, ids } = treeFor(visitors, frame);
+  const radius = GLOW_RADIUS * pixel;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ids.forEach((id, i) => {
+    const g = glow.get(id);
+    if (!g) return;
+    const a = GLOW_ALPHA * Math.min(g, GLOW_CAP) * level;
+    const x = (points[i].x + 0.5) * pixel;
+    const y = (points[i].y + 0.5) * pixel;
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, `rgba(${GOLD},${a})`);
+    gradient.addColorStop(0.35, `rgba(${GOLD},${a * 0.31})`);
+    gradient.addColorStop(1, `rgba(${GOLD},0)`);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  });
+  ctx.restore();
 }

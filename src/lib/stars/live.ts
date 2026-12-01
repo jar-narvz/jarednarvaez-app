@@ -8,7 +8,7 @@
 // - whether the stars API is up changes at most once (it went down).
 
 // Relative, not "@/": Vitest has no path alias, and live.test.ts loads this file.
-import { CONSTELLATION_FADE_MS, HOLD_MS, REVEAL_CAP_MS, type ShownConstellation } from "../sky/constellation";
+import { CONSTELLATION_FADE_MS, HOLD_MS, REVEAL_MS, type ShownConstellation } from "../sky/constellation";
 import { drawableStars, FADE_OUT_MS, type MyStar, type SkyFrame, type VisitorSky } from "../sky/visitorStars";
 import { localTimeNow } from "./format";
 import type { VisitorStar } from "./types";
@@ -281,7 +281,7 @@ export function showConstellation(originId: string, animate: boolean) {
   window.clearTimeout(constellationTimer);
   constellation = { originId, shownAt: animate ? performance.now() : -Infinity };
   constellationChanged();
-  constellationTimer = window.setTimeout(() => hideConstellation(animate), REVEAL_CAP_MS + HOLD_MS);
+  constellationTimer = window.setTimeout(() => hideConstellation(animate), REVEAL_MS + HOLD_MS);
 }
 
 /** Fades the constellation out (at once when `animate` is false). */

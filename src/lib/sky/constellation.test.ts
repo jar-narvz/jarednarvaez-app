@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
-  arrivalTimes,
   CONSTELLATION_FADE_MS,
   constellationAlpha,
   EDGE_MS,
   edgeProgress,
-  GLOW_IN_MS,
+  edgeStart,
+  fadeLeft,
+  FLARE_MS,
+  FLARE_PEAK,
   LINE_ALPHA,
   linePixels,
-  REVEAL_CAP_MS,
+  REVEAL_MS,
   revealOrder,
-  revealTiming,
   spanningTree,
-  starGlow,
-  STEP_MS,
+  SPREAD_MS,
+  starPop,
+  treeDistances,
 } from "./constellation";
 
 const length = (points: { x: number; y: number }[], edges: [number, number][]) =>
@@ -78,36 +80,82 @@ describe("revealOrder", () => {
   });
 });
 
-describe("revealTiming and edgeProgress", () => {
-  it("uses the plain step and line times for a small sky", () => {
-    expect(revealTiming(3)).toEqual({ stepMs: STEP_MS, edgeMs: EDGE_MS });
+describe("treeDistances and edgeStart", () => {
+  // A path 0 — 1 — 2 — 3 with lines of 3, 4 and 5 sky pixels.
+  const points = [
+    { x: 0, y: 0 },
+    { x: 3, y: 0 },
+    { x: 3, y: 4 },
+    { x: 8, y: 4 },
+  ];
+  const tree = spanningTree(points);
+
+  it("measures each star along the lines from the clicked star", () => {
+    expect(treeDistances(points, revealOrder(4, tree, 0), 0)).toEqual([0, 3, 7, 12]);
+    expect(treeDistances(points, revealOrder(4, tree, 2), 2)).toEqual([7, 4, 0, 5]);
   });
 
-  it("speeds a deep tree up so the reveal fits the cap", () => {
-    const deep = 60;
-    const t = revealTiming(deep);
-    expect(deep * t.stepMs + t.edgeMs).toBeCloseTo(REVEAL_CAP_MS);
+  it("leaves stars it can't reach at Infinity", () => {
+    expect(treeDistances(points, [], -1)).toEqual([Infinity, Infinity, Infinity, Infinity]);
   });
 
-  it("grows each level's lines after the one before", () => {
-    const t = revealTiming(2);
-    expect(edgeProgress(0, 0, t)).toBe(0);
-    expect(edgeProgress(0, EDGE_MS / 2, t)).toBeCloseTo(0.5);
-    expect(edgeProgress(1, STEP_MS, t)).toBe(0);
-    expect(edgeProgress(1, STEP_MS + EDGE_MS, t)).toBe(1);
-  });
-
-  it("shows everything at once when the click time is -Infinity (Reduce Motion)", () => {
-    expect(edgeProgress(5, 0 - -Infinity, revealTiming(5))).toBe(1);
+  it("starts lines by their share of the furthest distance, across the spread", () => {
+    expect(edgeStart(0, 12)).toBe(0);
+    expect(edgeStart(6, 12)).toBe(SPREAD_MS / 2);
+    expect(edgeStart(12, 12)).toBe(SPREAD_MS);
+    expect(edgeStart(0, 0)).toBe(0);
   });
 });
 
-describe("constellationAlpha", () => {
+describe("edgeProgress", () => {
+  it("grows with an ease-out: fast at first, soft at the end", () => {
+    expect(edgeProgress(100, 100)).toBe(0);
+    expect(edgeProgress(100, 100 + EDGE_MS / 2)).toBeCloseTo(0.875);
+    expect(edgeProgress(100, 100 + EDGE_MS)).toBe(1);
+  });
+
+  it("is fully grown at once under Reduce Motion (clicked at -Infinity)", () => {
+    expect(edgeProgress(SPREAD_MS, 0 - -Infinity)).toBe(1);
+  });
+});
+
+describe("starPop", () => {
+  it("is dark until its line lands", () => {
+    expect(starPop(500, 0)).toBe(0);
+    expect(starPop(500, 500)).toBe(0);
+    expect(starPop(Infinity, 10_000)).toBe(0);
+  });
+
+  it("flares past full brightness, then settles at 1", () => {
+    expect(starPop(0, FLARE_MS * 0.3)).toBeCloseTo(FLARE_PEAK);
+    const settling = starPop(0, FLARE_MS * 0.65);
+    expect(settling).toBeGreaterThan(1);
+    expect(settling).toBeLessThan(FLARE_PEAK);
+    expect(starPop(0, FLARE_MS)).toBe(1);
+    expect(starPop(0, 5000)).toBe(1);
+  });
+
+  it("is settled at once, with no flare, under Reduce Motion", () => {
+    expect(starPop(SPREAD_MS + EDGE_MS, 0 - -Infinity)).toBe(1);
+  });
+
+  it("makes the reveal last the spread, a line and a flare", () => {
+    expect(REVEAL_MS).toBe(SPREAD_MS + EDGE_MS + FLARE_MS);
+  });
+});
+
+describe("constellationAlpha and fadeLeft", () => {
   it("follows the star level and fades out", () => {
     expect(constellationAlpha(1, null)).toBe(LINE_ALPHA);
     expect(constellationAlpha(0.5, null)).toBe(LINE_ALPHA * 0.5);
     expect(constellationAlpha(1, CONSTELLATION_FADE_MS / 2)).toBeCloseTo(LINE_ALPHA / 2);
     expect(constellationAlpha(1, CONSTELLATION_FADE_MS)).toBe(0);
+  });
+
+  it("dims the glow with the lines", () => {
+    expect(fadeLeft(null)).toBe(1);
+    expect(fadeLeft(CONSTELLATION_FADE_MS / 2)).toBeCloseTo(0.5);
+    expect(fadeLeft(CONSTELLATION_FADE_MS * 2)).toBe(0);
   });
 });
 
@@ -122,43 +170,5 @@ describe("linePixels", () => {
     const steep = linePixels({ x: 0, y: 0 }, { x: 2, y: 7 });
     expect(steep).toHaveLength(8);
     expect(steep.at(-1)).toEqual({ x: 2, y: 7 });
-  });
-});
-
-describe("arrivalTimes and starGlow", () => {
-  const path: [number, number][] = [
-    [0, 1],
-    [1, 2],
-    [2, 3],
-  ];
-  const order = revealOrder(4, path, 1);
-  const timing = revealTiming(order[order.length - 1].depth);
-  const times = arrivalTimes(4, order, 1, timing);
-
-  it("reaches the clicked star first, then each star as its line finishes", () => {
-    expect(times[1]).toBe(0);
-    expect(times[0]).toBe(EDGE_MS);
-    expect(times[2]).toBe(EDGE_MS);
-    expect(times[3]).toBe(STEP_MS + EDGE_MS);
-  });
-
-  it("leaves a star the wave never reaches dark", () => {
-    expect(arrivalTimes(3, [], 0, timing)).toEqual([0, Infinity, Infinity]);
-    expect(starGlow(Infinity, 10_000, null)).toBe(0);
-  });
-
-  it("glows the clicked star at once and a far star only once its line arrives", () => {
-    expect(starGlow(times[1], GLOW_IN_MS, null)).toBe(1);
-    expect(starGlow(times[3], EDGE_MS, null)).toBe(0);
-    expect(starGlow(times[3], times[3] + GLOW_IN_MS / 2, null)).toBeCloseTo(0.5);
-  });
-
-  it("dims back with the fade", () => {
-    expect(starGlow(0, 5000, CONSTELLATION_FADE_MS / 2)).toBeCloseTo(0.5);
-    expect(starGlow(0, 5000, CONSTELLATION_FADE_MS)).toBe(0);
-  });
-
-  it("is full at once under Reduce Motion (clicked at -Infinity)", () => {
-    expect(starGlow(times[3], 0 - -Infinity, null)).toBe(1);
   });
 });
