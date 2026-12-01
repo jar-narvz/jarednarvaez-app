@@ -8,6 +8,7 @@
 // - whether the stars API is up changes at most once (it went down).
 
 // Relative, not "@/": Vitest has no path alias, and live.test.ts loads this file.
+import { CONSTELLATION_FADE_MS, HOLD_MS, REVEAL_CAP_MS, type ShownConstellation } from "../sky/constellation";
 import { drawableStars, FADE_OUT_MS, type MyStar, type SkyFrame, type VisitorSky } from "../sky/visitorStars";
 import { localTimeNow } from "./format";
 import type { VisitorStar } from "./types";
@@ -201,6 +202,8 @@ export function placeMyStar(x: number, y: number, animate: boolean) {
 
 /** Forgets the visitor's star here: the sky, the list and localStorage. */
 function forgetMyStar(id: string) {
+  // The constellation is only for visitors with a star.
+  hideConstellation(false);
   stars = stars.filter((s) => s.id !== id);
   mine = null;
   myToken = null;
@@ -249,4 +252,52 @@ export function resetMyStar(animate: boolean) {
       markUnavailable();
       mineChanged();
     });
+}
+
+// The constellation (constellation.ts): which star it was revealed from and when. Like your star,
+// it changes now and then, so the sky subscribes to repaint a still sky (Reduce Motion).
+let constellation: ShownConstellation | null = null;
+let constellationTimer: number | undefined;
+const constellationListeners = new Set<() => void>();
+const constellationChanged = () => constellationListeners.forEach((listener) => listener());
+
+export const getConstellation = () => constellation;
+
+/** Calls `listener` when the constellation shows, starts fading or goes. Returns a function that stops it. */
+export function onConstellationChange(listener: () => void) {
+  constellationListeners.add(listener);
+  return () => {
+    constellationListeners.delete(listener);
+  };
+}
+
+/**
+ * Reveals the constellation from star `originId` (only once the visitor has a star). Clicking
+ * another star restarts it from there. It holds, then fades on its own. `animate` is false under
+ * Reduce Motion: the lines appear and go at once.
+ */
+export function showConstellation(originId: string, animate: boolean) {
+  if (!hasMyStar()) return;
+  window.clearTimeout(constellationTimer);
+  constellation = { originId, shownAt: animate ? performance.now() : -Infinity };
+  constellationChanged();
+  constellationTimer = window.setTimeout(() => hideConstellation(animate), REVEAL_CAP_MS + HOLD_MS);
+}
+
+/** Fades the constellation out (at once when `animate` is false). */
+export function hideConstellation(animate: boolean) {
+  const current = constellation;
+  if (!current || current.fadingAt !== undefined) return;
+  window.clearTimeout(constellationTimer);
+  if (!animate) {
+    constellation = null;
+    constellationChanged();
+    return;
+  }
+  constellation = { ...current, fadingAt: performance.now() };
+  constellationChanged();
+  constellationTimer = window.setTimeout(() => {
+    constellation = null;
+    constellationChanged();
+  }, CONSTELLATION_FADE_MS);
 }

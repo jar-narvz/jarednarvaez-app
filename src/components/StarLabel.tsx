@@ -12,9 +12,11 @@ import {
   getSkyFrame,
   getStarLevel,
   hasMyStar,
+  hideConstellation,
   isMyStarJustNow,
   isSkyDark,
   placeMyStar,
+  showConstellation,
 } from "@/lib/stars/live";
 import type { VisitorStar } from "@/lib/stars/types";
 import { MAX_Y } from "@/lib/stars/validate";
@@ -27,6 +29,8 @@ import { MAX_Y } from "@/lib/stars/validate";
 // - Click or tap open sky to place your one star, when the sky is dark enough, above the ~90%
 //   line (not on the water) and the stars API is up. The cursor stays the normal arrow there
 //   (Jared, 2026-10-23, in place of the spec's crosshair).
+// - Once you have a star, clicking or tapping any star also reveals the constellation from it
+//   (constellation.ts; Jared, 2026-12-01). Clicking open sky or scrolling fades it.
 // The label is moved by writing its style, not React state, like the sky.
 
 /** How long a tapped star's label stays up on phones. */
@@ -121,8 +125,9 @@ export default function StarLabel({ sectionRef, blockRef }: Props) {
       const start = pressedAt;
       pressedAt = null;
       const star = starAt(e);
-      // Phones have no hover: a tap on a star shows its label for ~2s.
       if (star) {
+        if (start) showConstellation(star.id, !reducedMotion.matches);
+        // Phones have no hover: a tap on a star also shows its label for ~2s.
         if (e.pointerType === "mouse") return;
         show(star);
         window.clearTimeout(tapTimer);
@@ -130,6 +135,7 @@ export default function StarLabel({ sectionRef, blockRef }: Props) {
         return;
       }
       if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > CLICK_SLOP) return;
+      hideConstellation(!reducedMotion.matches);
       const p = placeAt(e);
       if (!p) return;
       placeMyStar(p.x, p.y, !reducedMotion.matches);
@@ -137,8 +143,10 @@ export default function StarLabel({ sectionRef, blockRef }: Props) {
     };
 
     // The stars are fixed to the screen, so scrolling slides connect away under a still label.
+    // The constellation fades too, so it doesn't linger over the rest of the page.
     const onScroll = () => {
       if (shown) hide();
+      hideConstellation(!reducedMotion.matches);
     };
 
     section.addEventListener("pointermove", onMove);

@@ -17,7 +17,14 @@ import {
 import { SUN_GOLD } from "@/lib/sky/palette";
 import { PIXEL, renderSky } from "@/lib/sky/render";
 import { coastScene, tallCoastScene, type DrawnSky } from "@/lib/sky/scene";
-import { getVisitorSky, loadVisitorStars, onMyStarChange, publishSkyFrame } from "@/lib/stars/live";
+import {
+  getConstellation,
+  getVisitorSky,
+  loadVisitorStars,
+  onConstellationChange,
+  onMyStarChange,
+  publishSkyFrame,
+} from "@/lib/stars/live";
 import { getSkyMode, localHour, onSkyModeChange, publishShownHour, takeGlide } from "@/lib/sky/skyHour";
 import { onStarlessChange, textBoxes } from "@/lib/sky/starless";
 import { isSubpage } from "@/lib/sky/subpageTheme";
@@ -142,7 +149,7 @@ export default function Sky() {
       publishShownHour(hour);
       // Portrait screens (phones) get the tall version of the coast.
       const scene = w < h ? tallCoastScene : coastScene;
-      const drawn = renderSky(sky, w, h, scene, k, time, getVisitorSky(), textBoxes(PIXEL));
+      const drawn = renderSky(sky, w, h, scene, k, time, getVisitorSky(), textBoxes(PIXEL), getConstellation());
       if (drawn) publishSkyFrame(drawn, k.stars);
       // The variables only change with scroll or the hour, so skip rewriting them on still
       // frames. Written in scroll mode too, so leaving a fixed hour puts the evening back.
@@ -236,6 +243,8 @@ export default function Sky() {
     const stopStarless = onStarlessChange(schedulePaint);
     // Placing your star (or losing it if saving fails) repaints a still sky too.
     const stopMyStar = onMyStarChange(schedulePaint);
+    // So does the constellation showing or going.
+    const stopConstellation = onConstellationChange(schedulePaint);
     updateMotion();
     reducedMotion.addEventListener("change", updateMotion);
 
@@ -247,6 +256,7 @@ export default function Sky() {
       stopSkyMode();
       stopStarless();
       stopMyStar();
+      stopConstellation();
       window.clearInterval(clock);
       cancelAnimationFrame(loop);
       cancelAnimationFrame(pending);
