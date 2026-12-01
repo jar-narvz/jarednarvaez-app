@@ -14,6 +14,7 @@ import {
   starsAtHour,
   sunAt,
 } from "@/lib/sky/hours";
+import { drawStarGlow } from "@/lib/sky/constellation";
 import { SUN_GOLD } from "@/lib/sky/palette";
 import { PIXEL, renderSky } from "@/lib/sky/render";
 import { coastScene, tallCoastScene, type DrawnSky } from "@/lib/sky/scene";
@@ -46,11 +47,14 @@ function scrollProgress() {
 // moving film grain on top. Clouds drift and stars twinkle on their own, so the sky repaints every
 // frame (except under Reduce Motion). Clicking a sky control glides the sky to its new hour the
 // shorter way around the clock (GLIDE_S, smoothstep); Reduce Motion jumps instead.
+// While a constellation shows, its stars' soft glow goes on a full-resolution canvas between the
+// sky and the grain (constellation.ts → drawStarGlow), so it's smooth but still grained.
 // It lives in the root layout so its mode survives navigation, but on subpages (isSubpage) it
 // stops and hides: SubpageSky draws their fixed look and writes their text theme instead.
 export default function Sky() {
   const frameRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
+  const glowRef = useRef<HTMLCanvasElement>(null);
   const grainRef = useRef<HTMLCanvasElement>(null);
   const home = !isSubpage(usePathname());
 
@@ -59,7 +63,8 @@ export default function Sky() {
     const frame = frameRef.current;
     const sky = skyRef.current;
     const grain = grainRef.current;
-    if (!frame || !sky || !grain) return;
+    const glowCanvas = glowRef.current;
+    if (!frame || !sky || !grain || !glowCanvas) return;
     const root = document.documentElement.style;
 
     // Seconds on the animation clock: moves the clouds and the twinkle. Frozen under Reduce Motion.
@@ -92,6 +97,9 @@ export default function Sky() {
     let glide: { from: Moment; start: number; delta: number } | null = null;
     // What was last painted, so a glide can start from exactly there (even mid-glide).
     let painted: Moment | null = null;
+    // The glow canvas: its device pixels per CSS pixel, and whether it has anything on it.
+    let glowScale = 1;
+    let glowShowing = false;
 
     // Sky at the current scroll position (or fixed hour) and time, plus the live CSS variables.
     const paintSky = () => {
@@ -149,8 +157,21 @@ export default function Sky() {
       publishShownHour(hour);
       // Portrait screens (phones) get the tall version of the coast.
       const scene = w < h ? tallCoastScene : coastScene;
-      const drawn = renderSky(sky, w, h, scene, k, time, getVisitorSky(), textBoxes(PIXEL), getConstellation());
-      if (drawn) publishSkyFrame(drawn, k.stars);
+      const visitors = getVisitorSky();
+      const boxes = textBoxes(PIXEL);
+      const drawn = renderSky(sky, w, h, scene, k, time, visitors, boxes, getConstellation());
+      if (drawn) {
+        publishSkyFrame(drawn.frame, k.stars);
+        // The soft glow: redrawn while any star glows, cleared once when the last one stops.
+        if (drawn.glow.size || glowShowing) {
+          const gc = glowCanvas.getContext("2d")!;
+          gc.setTransform(1, 0, 0, 1, 0, 0);
+          gc.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
+          gc.setTransform(glowScale, 0, 0, glowScale, 0, 0);
+          drawStarGlow(gc, drawn.glow, visitors, drawn.frame, k.stars, PIXEL);
+          glowShowing = drawn.glow.size > 0;
+        }
+      }
       // The variables only change with scroll or the hour, so skip rewriting them on still
       // frames. Written in scroll mode too, so leaving a fixed hour puts the evening back.
       const moment = `${t} ${fixed} ${glide ? hour : ""}`;
@@ -194,6 +215,13 @@ export default function Sky() {
       grain.style.width = `${grain.width * 2}px`;
       grain.style.height = `${grain.height * 2}px`;
       showFrame();
+      // The glow canvas at the screen's full (device pixel) resolution.
+      glowScale = window.devicePixelRatio || 1;
+      glowCanvas.width = Math.ceil(w * glowScale);
+      glowCanvas.height = Math.ceil(h * glowScale);
+      glowCanvas.style.width = `${w}px`;
+      glowCanvas.style.height = `${h}px`;
+      glowShowing = true; // resizing wipes it; the next paint redraws or confirms it's empty
       paintSky();
     };
 
@@ -273,6 +301,7 @@ export default function Sky() {
       className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden"
     >
       <canvas ref={skyRef} className="absolute top-0 left-0 [image-rendering:pixelated]" />
+      <canvas ref={glowRef} className="absolute top-0 left-0" />
       {/* Overlay blend lightens light areas and darkens dark ones, like the prototype. */}
       <canvas ref={grainRef} className="absolute top-0 left-0 opacity-(--grain) mix-blend-overlay" />
     </div>

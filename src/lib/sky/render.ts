@@ -46,7 +46,8 @@ function view(scene: SkyScene, width: number, height: number) {
  * Draws keyframe `k` of `scene` onto `target`, sized to cover a width × height area (CSS pixels).
  * `time` (seconds) moves the clouds and the star twinkle. `visitors` are the left stars (and your
  * own) to draw. No white stars are drawn inside `textBoxes` (starless.ts). Returns the low-res
- * frame it drew, so connect can find the visitor stars on screen.
+ * frame it drew, so connect can find the visitor stars on screen, and the constellation's star
+ * glow (by id) for the soft glow layer.
  */
 export function renderSky(
   target: HTMLCanvasElement,
@@ -58,7 +59,7 @@ export function renderSky(
   visitors: VisitorSky = NO_VISITORS,
   textBoxes: readonly PixelBox[] = [],
   constellation: ShownConstellation | null = null,
-): SkyFrame | null {
+): { frame: SkyFrame; glow: ReadonlyMap<string, number> } | null {
   if (width <= 0 || height <= 0) return null;
   const v = view(scene, width, height);
 
@@ -91,5 +92,5 @@ export function renderSky(
   drawVisitorStars(lc, visitors, frame, k.stars, time, glow);
 
   // 4. Pixelate: done by the browser via `image-rendering: pixelated` on the target canvas.
-  return frame;
+  return { frame, glow };
 }
