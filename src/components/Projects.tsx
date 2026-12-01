@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import Collapse from "@/components/Collapse";
 import CollapsibleHeader from "@/components/CollapsibleHeader";
@@ -11,12 +12,12 @@ import {
   featuredProjects,
   projectsSection,
   showAllProjectsLink,
-  showWriteUps,
   SITE_LINK_LABEL,
   type Project,
 } from "@/data/projects";
 import { GithubIcon } from "@/icons/lineIcons";
 import { staggerDelay } from "@/lib/stagger";
+import { isLinkedStory } from "@/lib/story";
 
 // Projects (docs/visual-system.md → Projects): an editorial numbered index, collapsed by default
 // like experience but animated differently on purpose. Opening, the rule above row i draws left →
@@ -117,6 +118,11 @@ function ProjectRow({
   delayMs: number;
 }) {
   const ruleDelayMs = sectionOpen ? delayMs - RULE_LEAD_MS : delayMs;
+  // Published story: the cell opens it through a link stretched over the cell (Jared, 2026-11-08:
+  // the cell only, not the row header). The GitHub circle, the site link and the screenshot sit
+  // above it (z-10) and keep their own actions.
+  const linked = isLinkedStory(project);
+  const lift = linked ? "relative z-10" : "";
 
   return (
     <li>
@@ -148,12 +154,22 @@ function ProjectRow({
 
         {/* The cell: same material as the tech stack pills, indented to start under the title. It
             fades up with its row. */}
-        <div className="mt-0.5 mb-4.5 ml-12.5 flex gap-4.5 rounded-[14px] border border-ink/30 bg-tint/34 p-3.5 max-sm:ml-0 max-sm:flex-col">
+        <div
+          className={`${linked ? "relative " : ""}mt-0.5 mb-4.5 ml-12.5 flex gap-4.5 rounded-[14px] border border-ink/30 bg-tint/34 p-3.5 max-sm:ml-0 max-sm:flex-col`}
+        >
+          {linked && (
+            <Link
+              href={`/projects/${project.slug}`}
+              aria-label={project.title}
+              className="absolute inset-0 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            />
+          )}
           <ProjectImage
             project={project}
             index={index}
             focused={sectionOpen}
             delayMs={sectionOpen ? delayMs + FOCUS_LAG_MS : delayMs}
+            lift={lift}
           />
           <div className="min-w-0">
             <p className="text-[15px] leading-[1.55]">{project.summary}</p>
@@ -167,27 +183,27 @@ function ProjectRow({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${project.title} on GitHub`}
-                    className="flex size-8 items-center justify-center rounded-full border border-ink/38 bg-tint/34 text-ink/82 transition-colors duration-200 ease-out hover:border-accent/60 hover:text-accent motion-reduce:transition-none"
+                    className={`${linked ? "relative z-10 " : ""}flex size-8 items-center justify-center rounded-full border border-ink/38 bg-tint/34 text-ink/82 transition-colors duration-200 ease-out hover:border-accent/60 hover:text-accent motion-reduce:transition-none`}
                   >
                     <GithubIcon size={15} />
                   </a>
                 )}
                 {project.site && (
                   // External project page, visible without hovering; not the /projects detail page.
-                  <UnderlineLink
-                    href={project.site}
-                    newTab
-                    ariaLabel={`${project.title} link, opens in a new tab`}
-                  >
-                    {SITE_LINK_LABEL}
-                  </UnderlineLink>
+                  (() => {
+                    const siteLink = (
+                      <UnderlineLink
+                        href={project.site}
+                        newTab
+                        ariaLabel={`${project.title} link, opens in a new tab`}
+                      >
+                        {SITE_LINK_LABEL}
+                      </UnderlineLink>
+                    );
+                    return linked ? <span className="relative z-10">{siteLink}</span> : siteLink;
+                  })()
                 )}
               </div>
-            )}
-            {showWriteUps && (
-              <p className="mt-3">
-                <UnderlineLink href={`/projects/${project.slug}`}>view project →</UnderlineLink>
-              </p>
             )}
           </div>
         </div>
@@ -203,11 +219,14 @@ function ProjectImage({
   index,
   focused,
   delayMs,
+  lift,
 }: {
   project: Project;
   index: number;
   focused: boolean;
   delayMs: number;
+  /** "relative z-10" when the row links to its story, so the viewer stays clickable above the link. */
+  lift: string;
 }) {
   const size = "w-50 max-w-full flex-none rounded-lg max-sm:w-full";
   const style = { transitionDelay: `${delayMs}ms` };
@@ -217,7 +236,7 @@ function ProjectImage({
 
   if (project.image.src) {
     return (
-      <ScreenshotViewer src={project.image.src} alt={project.image.alt} className={size}>
+      <ScreenshotViewer src={project.image.src} alt={project.image.alt} className={`${lift ? "relative z-10 " : ""}${size}`}>
         <Image
           src={project.image.src}
           alt={project.image.alt}
