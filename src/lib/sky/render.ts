@@ -87,8 +87,8 @@ export function renderSky(
   const starRows = Math.round(((scene.starBand - v.y) / v.h) * target.height);
   drawStars(lc, target.width, Math.max(0, starRows), k.stars, time, textBoxes);
   const frame = { width: target.width, horizonRow: ((scene.horizon - v.y) / v.h) * target.height };
-  drawConstellation(lc, constellation, visitors, frame, k.stars, performance.now(), textBoxes);
-  drawVisitorStars(lc, visitors, frame, k.stars, time);
+  const glow = drawConstellation(lc, constellation, visitors, frame, k.stars, performance.now(), textBoxes);
+  drawVisitorStars(lc, visitors, frame, k.stars, time, glow);
 
   // 4. Pixelate: done by the browser via `image-rendering: pixelated` on the target canvas.
   return frame;

@@ -96,6 +96,24 @@ export const FLARE_MS = 900;
 export const FADE_OUT_MS = 400;
 /** Your star's four extra pixels, two steps out, relative to the center. */
 const OUTER = 0.25;
+/** At full constellation glow: the arms' strength, and the extra pixels two steps out. */
+const GLOW_ARM = 0.8;
+const GLOW_OUTER = 0.3;
+
+/**
+ * A star brightened by the constellation's glow `g` (0–1, constellation.ts): the center rises
+ * toward full strength, the arms from ARM to GLOW_ARM, and four faint pixels appear two steps out
+ * (like your own star's), so the glow stays on the pixel grid rather than a soft halo.
+ */
+export function glowing(a: number, g: number) {
+  return {
+    // Not clamped: your star's flare can push it past 1, which brightens its arms (the canvas
+    // clamps the center itself).
+    center: a + g * Math.max(0, 1.15 - a),
+    arm: ARM + g * (GLOW_ARM - ARM),
+    outer: g * GLOW_OUTER,
+  };
+}
 
 /** Your star's opacity: a slight pulse (0.76–1.0), brightened up to ~1.9× while it flares in. */
 export function myStarAlpha(level: number, time: number, flare: number) {
@@ -114,11 +132,11 @@ function cross(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, s
   ctx.fillRect(x, y - step, 1, 1);
 }
 
-/** One pixel cross: the center at `a`, its four neighbors at ARM. Each fill mixes gold into the sky pixel. */
-function pixelCross(ctx: CanvasRenderingContext2D, x: number, y: number, a: number) {
+/** One pixel cross: the center at `a`, its four neighbors at `arm`. Each fill mixes gold into the sky pixel. */
+function pixelCross(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, arm = ARM) {
   ctx.fillStyle = `rgba(${GOLD},${a})`;
   ctx.fillRect(x, y, 1, 1);
-  cross(ctx, x, y, a, 1, ARM);
+  cross(ctx, x, y, a, 1, arm);
 }
 
 const phases = new Map<string, number>();
@@ -126,6 +144,7 @@ const phases = new Map<string, number>();
 /**
  * Paints the visitor stars onto the low-res sky canvas. `level` is the keyframe's star value;
  * `time` (seconds, the animation clock) drives the twinkle, your star's pulse and its flare.
+ * `glow` brightens the stars a showing constellation has reached (by id, 0–1).
  */
 export function drawVisitorStars(
   ctx: CanvasRenderingContext2D,
@@ -133,6 +152,7 @@ export function drawVisitorStars(
   frame: SkyFrame,
   level: number,
   time: number,
+  glow: ReadonlyMap<string, number> = new Map(),
 ) {
   if (level <= 0) return;
   for (const star of stars) {
@@ -141,7 +161,15 @@ export function drawVisitorStars(
     let phase = phases.get(star.id);
     if (phase === undefined) phases.set(star.id, (phase = phaseOf(star.id)));
     const { x, y } = skyToPixel(star, frame);
-    pixelCross(ctx, x, y, visitorStarAlpha(level, phase, time));
+    const a = visitorStarAlpha(level, phase, time);
+    const g = glow.get(star.id) ?? 0;
+    if (!g) {
+      pixelCross(ctx, x, y, a);
+      continue;
+    }
+    const lit = glowing(a, g);
+    pixelCross(ctx, x, y, lit.center, lit.arm);
+    cross(ctx, x, y, lit.center, 2, lit.outer);
   }
   if (!mine) return;
 
@@ -151,9 +179,11 @@ export function drawVisitorStars(
   const flare = flareProgress(mine.placedAt, time * 1000);
   // After a reset it fades out before it's gone.
   const fading = mine.fadingAt === undefined ? 0 : (time * 1000 - mine.fadingAt) / FADE_OUT_MS;
-  const a = myStarAlpha(level, time, flare) * (1 - Math.min(1, Math.max(0, fading)));
-  pixelCross(ctx, x, y, a);
-  cross(ctx, x, y, a, 2, OUTER);
+  const base = myStarAlpha(level, time, flare) * (1 - Math.min(1, Math.max(0, fading)));
+  const lit = glowing(base, glow.get(mine.star.id) ?? 0);
+  const a = lit.center;
+  pixelCross(ctx, x, y, a, lit.arm);
+  cross(ctx, x, y, a, 2, OUTER + lit.outer);
   if (flare < 1) {
     const r = 2 + 4 * flare;
     ctx.fillStyle = `rgba(${GOLD},${level * 0.7 * (1 - flare)})`;
