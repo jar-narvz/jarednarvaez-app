@@ -101,16 +101,17 @@ const GLOW_ARM = 0.8;
 const GLOW_OUTER = 0.3;
 
 /**
- * A star brightened by the constellation's glow `g` (0–1, constellation.ts): the center rises
- * toward full strength, the arms from ARM to GLOW_ARM, and four faint pixels appear two steps out
- * (like your own star's), so the glow stays on the pixel grid rather than a soft halo.
+ * A star brightened by the constellation's glow `g` (constellation.ts: 1 when lit, up to ~1.7 in
+ * its landing flare): the center rises toward full strength (and past it in the flare), the arms
+ * from ARM to GLOW_ARM (never past full), and four faint pixels appear two steps out, like your
+ * own star's. The soft glow around it is drawn separately (drawStarGlow).
  */
 export function glowing(a: number, g: number) {
   return {
-    // Not clamped: your star's flare can push it past 1, which brightens its arms (the canvas
-    // clamps the center itself).
-    center: a + g * Math.max(0, 1.15 - a),
-    arm: ARM + g * (GLOW_ARM - ARM),
+    // Not clamped: your star's placing flare (and the landing flare) push it past 1, which
+    // brightens its arms (the canvas clamps the center itself).
+    center: a + Math.min(g, 1) * Math.max(0, 1.15 - a) + Math.max(0, g - 1) * 0.6,
+    arm: Math.min(1, ARM + g * (GLOW_ARM - ARM)),
     outer: g * GLOW_OUTER,
   };
 }

@@ -138,4 +138,11 @@ describe("glowing", () => {
     expect(lit.arm).toBe(0.8);
     expect(lit.outer).toBe(0.3);
   });
+
+  it("goes brighter still in the landing flare, with the arms capped at full", () => {
+    const flare = glowing(0.8, 1.7);
+    expect(flare.center).toBeCloseTo(1.15 + 0.42);
+    expect(flare.arm).toBe(1);
+    expect(flare.outer).toBeCloseTo(0.51);
+  });
 });
