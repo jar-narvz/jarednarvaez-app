@@ -15,14 +15,15 @@ export type Role = {
 export const experience = {
   label: "experience",
   heading: "what i've done",
-  // Newest first. Only PhysaFlow is current, so one star twinkles; other roles with no end date
-  // still read "Present".
+  // Newest first. Only the research role is current, so one star twinkles; other roles with no
+  // end date still read "Present".
   roles: [
     {
       title: "Undergraduate Researcher",
       org: "UC Berkeley College of Computing, Data Science, and Society",
       start: "Sep 2026",
       location: "Berkeley, CA",
+      current: true,
       // Description and skills from Jared's LinkedIn (2026-12-04); he picked these four tags.
       bullets: ["Member of the student research team in CDSS Research 001."],
       tags: [
@@ -38,7 +39,6 @@ export const experience = {
       start: "Sep 2026",
       end: "Dec 2026",
       location: "San Francisco Bay Area (remote)",
-      current: true,
       bullets: [
         "Designed the base for 3 data-center domain agents in a Python 3.11 FastAPI service and shipped 2 (compute/IT, sustainability) into the production decision cycle over 11 merged PRs (5 in production in month one); agents only propose or decline with a reason code.",
         "Built the backend read path that feeds each tenant's real IT power reading from the customer dashboard into agent snapshots, replacing hand-written fixtures; traced every value to its source table first, and the tech lead ran it in production.",
