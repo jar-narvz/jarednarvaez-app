@@ -34,7 +34,7 @@ The first screen, at golden hour: portrait, the stacked name, then these two lin
 | Field | Where it shows | Guide | Your content |
 | --- | --- | --- | --- |
 | Hero line | Under the name, 20px | One sentence that carries both the engineer and the person. Up to ~90 characters (wraps to 2 lines at ~46) | creating experiences, sharing memories |
-| Currently line | Below the hero line, small, gold, with a twinkling sparkle | What Jared is up to right now, e.g. a role or what he's building. Up to ~50 characters. Live widgets (now playing, location) come after launch | Interning at PhysaFlow, CS + DS @ Berkeley |
+| Currently line | Below the hero line, small, gold, with a twinkling sparkle | What Jared is up to right now, e.g. a role or what he's building. Up to ~50 characters. Live widgets (now playing, location) come after launch | CS + DS @ Berkeley, prev @ PhysaFlow |
 | Portrait alt text | Read aloud by screen readers | Describes the photo in a few words, e.g. "Jared smiling outdoors at sunset" | Jared Narvaez smiling by the ocean at sunset |
 
 ## Intro (about)
@@ -45,10 +45,10 @@ Right under the hero. Recruiters skim the four facts; everyone else reads the le
 | --- | --- | --- | --- |
 | Lead sentence | Big serif line, ~32px | One sentence, ~10–20 words (wraps at ~30 characters per line, so 2–3 lines) | Hey! I'm Jared. I'm studying Computer Science and Data Science at UC Berkeley, and I love dancing, hiking and eating! |
 | Underlined phrase | Inside the lead, with a gold underline | A few words copied exactly from the lead sentence, the warmest part | dancing, hiking and eating |
-| Paragraph | Body text under the lead | Who Jared is, what he studies, what he cares about. ~50–90 words, one paragraph | I'm currently interning at PhysaFlow and working as a Data Assistant at VSPA. I'm also serving as the Vice President of External Relations for the Pilipinx Association of Scientists, Architects, and Engineers, and I love to dance on my school dance teams. Outside of school I love exploring the Bay Area, whether that's a new trailhead or the newest trending restaurant on TikTok. |
+| Paragraph | Body text under the lead | Who Jared is, what he studies, what he cares about. ~50–90 words, one paragraph | Previously interning at PhysaFlow, I am currently an Undergraduate Researcher and working as a Data Assistant at VSPA. I'm also serving as the Vice President of External Relations for the Pilipinx Association of Scientists, Architects, and Engineers, and I love to dance on my school dance teams. Outside of school I love exploring the Bay Area, whether that's a new trailhead or the newest trending restaurant on TikTok. |
 | Fact: studying | Row of four short facts | Up to ~28 characters, e.g. a degree and school | CS + Data Science @ Berkeley |
 | Fact: leading | Same row | Up to ~28 characters, e.g. a role and org | External VP @ PASAE |
-| Fact: currently @ | Same row | Up to ~28 characters | PhysaFlow + VSPA |
+| Fact: currently @ | Same row | Up to ~28 characters | CDSS Research + VSPA |
 | Fact: based in | Same row | City, state | The Bay Area |
 
 ## Tech stack
@@ -74,7 +74,8 @@ One row per role, newest first.
 
 | Title | Org | Start | End | Location | Current? | Bullet 1 | Bullet 2 | Bullet 3 | Tags |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Multi-Agent Systems & Agentic Product Engineer Intern | PhysaFlow | Oct 2026 |  | San Francisco Bay Area (remote) | yes | Ramping up on a startup's multi-agent product codebase, studying agent architecture, orchestration, and tool integration ahead of contributing to agentic product features. |  |  | Multi-Agent Systems, Python, Systems Design, Software Architecture |
+| Undergraduate Researcher | UC Berkeley College of Computing, Data Science, and Society | Sep 2026 |  | Berkeley, CA | yes | Member of the student research team in CDSS Research 001. |  |  | Software Development, Full-Stack Development, Human Computer Interaction, Python |
+| Multi-Agent Systems & Agentic Product Engineer Intern | PhysaFlow | Sep 2026 | Dec 2026 | San Francisco Bay Area (remote) | no | Ramping up on a startup's multi-agent product codebase, studying agent architecture, orchestration, and tool integration ahead of contributing to agentic product features. |  |  | Multi-Agent Systems, Python, Systems Design, Software Architecture |
 | Data Assistant | UC Berkeley, Visiting Scholar & Postdoc Affairs | Jun 2026 |  | Berkeley, CA | no | Maintain and audit 2,000+ scholar and postdoc records across internal databases, validating incoming submissions for accuracy and completeness to keep institutional records audit-ready for quarterly compliance reviews. | Built automated reporting and validation workflows, replacing manual data handling with reusable spreadsheet logic and integrity checks. | Maintain the department's public-facing website, transforming institutional data for 3 scholar populations into demographic, diversity, and career-outcome visualizations and dashboards on a biannual refresh cycle. | Data Validation, Google Sheets, Tableau |
 | Vice President of External Relations | PASAE | Apr 2025 |  | Berkeley, CA | no | Led semester-long recruitment pipeline (tabling, info sessions, kickoffs) and co-organized UC Berkeley career fairs hosting 90+ employers and 2,000+ students; secured speakers and sponsors for flagship events. | Managed and mentored a team of External Reps and interns: ran weekly standups, scoped workstreams, and created onboarding playbooks. | Served as a career development resource for 60+ active members. | skip |
 | Computer Science Representative & Webmaster | PASAE | May 2024 | May 2025 | Berkeley, CA | no | Academic liaison to CDSS and EECS students, providing them with academic resources and industry opportunities. | Spearheaded semester-long projects with a team of 3 interns, mentoring them to build personal websites in React.js and teaching game development fundamentals in Unreal Engine 5. | Managed PASAE's website, enhancing user experience and improving student access to resources and networking. | React, Java, C++, Unreal Engine 5, Web Design |
@@ -165,7 +166,7 @@ Answer these if you can (tick them off), and add anything that didn't fit a fiel
 - [ ] **Anything else** for Claude Code:
   - Facts, experience, projects and tech stack come from the swe and ds/ml/ai resumes (Oct 7) plus the planning doc. Experience bullets are now full length, taken from Jared's LinkedIn (Oct 16) with only typo fixes.
   - Email is jaredrnarvaez@gmail.com, the address on the resumes.
-  - Only PhysaFlow is marked current so one star twinkles; other roles with no End still show "Present".
+  - Only the research role is marked current so one star twinkles (moved from PhysaFlow when it ended, 2026-12-04); other roles with no End still show "Present".
   - Projects come from the course specs (61B Sp24, 61C Sp25, 161 Fa25, 168 and 188 Sp26) and the code on Jared's laptop. Featured on the home page: only Secure File Sharing and Character-Level GPT (Jared's pick); every other project is in "More projects". Still to add: which BYOW ambition features Jared built (e.g. enemies, line of sight, light sources) and this site once live.
   - TypeScript, Next.js and Tailwind are in the stack because this site is built with them; they're not on the resumes yet.
 
