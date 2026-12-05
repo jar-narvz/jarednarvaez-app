@@ -19,6 +19,20 @@ export const experience = {
   // still read "Present".
   roles: [
     {
+      title: "Undergraduate Researcher",
+      org: "UC Berkeley College of Computing, Data Science, and Society",
+      start: "Sep 2026",
+      location: "Berkeley, CA",
+      // Description and skills from Jared's LinkedIn (2026-12-04); he picked these four tags.
+      bullets: ["Member of the student research team in CDSS Research 001."],
+      tags: [
+        "Software Development",
+        "Full-Stack Development",
+        "Human Computer Interaction",
+        "Python",
+      ],
+    },
+    {
       title: "Multi-Agent Systems & Agentic Product Engineer Intern",
       org: "PhysaFlow",
       start: "Sep 2026",
