@@ -21,7 +21,8 @@ export const experience = {
     {
       title: "Multi-Agent Systems & Agentic Product Engineer Intern",
       org: "PhysaFlow",
-      start: "Oct 2026",
+      start: "Sep 2026",
+      end: "Dec 2026",
       location: "San Francisco Bay Area (remote)",
       current: true,
       bullets: [
