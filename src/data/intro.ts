@@ -10,12 +10,12 @@ export const intro = {
     after: "!",
   },
   paragraph:
-    "I'm currently interning at PhysaFlow and working as a Data Assistant at VSPA. I'm also serving as the Vice President of External Relations for the Pilipinx Association of Scientists, Architects, and Engineers, and I love to dance on my school dance teams. Outside of school I love exploring the Bay Area, whether that's a new trailhead or the newest trending restaurant on TikTok.",
+    "Previously interning at PhysaFlow, I am currently an Undergraduate Researcher at UC Berkeley CDSS and working as a Data Assistant at VSPA. I'm also serving as the Vice President of External Relations for the Pilipinx Association of Scientists, Architects, and Engineers, and I love to dance on my school dance teams. Outside of school I love exploring the Bay Area, whether that's a new trailhead or the newest trending restaurant on TikTok.",
   // The four fact labels are part of the design (docs/design.md → Intro).
   facts: [
     { label: "studying", value: "CS + Data Science @ Berkeley" },
     { label: "leading", value: "External VP @ PASAE" },
-    { label: "currently @", value: "PhysaFlow + VSPA" },
+    { label: "currently @", value: "CDSS Research + VSPA" },
     { label: "based in", value: "The Bay Area" },
   ],
 };
