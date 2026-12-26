@@ -1,4 +1,4 @@
-<!-- Exported from Jared's "Website content pass" doc on 2026-10-16. This file is the source of all site copy for build step 14. Files named here are in ~/website-content (portrait.jpg, Jared-Narvaez-Resume.pdf, secure-file-sharing.png, character-gpt.png): copy them into public/. Since 2026-10-19 the portrait lives only in public/portrait.jpg (new 300×300 sunset photo). Use the text exactly as written; keep a [placeholder] for any field still marked "?". -->
+<!-- Exported from Jared's "Website content pass" doc on 2026-10-16. This file is the source of all site copy for build step 14. Synced with the live site's data files (src/data/) on 2026-12-25. Files named here are in public/. Use the text exactly as written; keep a [placeholder] for any field still marked "?". -->
 
 # Website content pass
 
@@ -24,7 +24,7 @@ These feed the nav's résumé link and the connect section at the bottom of the 
 | Email | Connect, with a "copy" button | The address people should write to | jaredrnarvaez@gmail.com |
 | LinkedIn | Connect | Full URL | https://www.linkedin.com/in/jaredrnarvaez/ |
 | GitHub | Connect | Full URL | https://github.com/jar-narvz |
-| Résumé | Nav + connect | A PDF file name (hosted on the site) or a full URL | Jared-Narvaez-Resume.pdf (in ~/website-content) |
+| Résumé | Nav + connect | A PDF file name (hosted on the site) or a full URL | public/Jared-Narvaez-Resume.pdf |
 | Portrait photo | Hero, small circle above the name | File name. Square crop, face centered, at least 400×400 px, JPG or PNG | public/portrait.jpg, 300×300 square crop (new sunset photo, 2026-10-19) |
 
 ## Hero
@@ -72,13 +72,19 @@ A collapsible timeline, newest role first. Each role shows title @ org and dates
 
 One row per role, newest first.
 
+| Title | Org | Start | End | Location | Current? | Bullets | Tags |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Undergraduate Researcher | UC Berkeley College of Computing, Data Science, and Society | Sep 2026 |  | Berkeley, CA | yes | Member of the student research team in CDSS Research 001. | Software Development, Full-Stack Development, Human Computer Interaction, Python |
+| Multi-Agent Systems & Agentic Product Engineer Intern | PhysaFlow | Sep 2026 | Dec 2026 | San Francisco Bay Area (remote) | no | Designed the base for 3 data-center domain agents in a Python 3.11 FastAPI service and shipped 2 (compute/IT, sustainability) into the production decision cycle over 11 merged PRs (5 in production in month one); agents only propose or decline with a reason code.<br>Built the backend read path that feeds each tenant's real IT power reading from the customer dashboard into agent snapshots, replacing hand-written fixtures; traced every value to its source table first, and the tech lead ran it in production.<br>Closed a safety gap that let a snapshot with no observations get approved, made invalid or stale inputs fail closed, and proved the tests catch breakage (3 deliberate breaks failed exactly the 6 predicted tests); ran all 4,767 tests in Docker while CI was down.<br>Gated releases on evidence: the sustainability agent's emission-factor change passed all 66 end-to-end eval cases, spec reviews caught 13 mismatches and 5 CO2e gaps, and closing runs on real tenant snapshots caught and fixed a wrong decline message. | Multi-Agent Systems, Python, Systems Design, Software Architecture, pytest, CI |
+| Data Assistant | UC Berkeley, Visiting Scholar & Postdoc Affairs | Jun 2026 |  | Berkeley, CA | no | Debugged and wrote Python scripts for data validation and cleaning, standardizing 3,000+ monthly entries from departments and funding agencies.<br>Produce monthly appointment and reappointment summaries from the validated data, giving the Vice Chancellor's office audit-ready statistics across 90+ departments and 3 scholar types each quarter.<br>Maintain the department's public-facing website, transforming institutional data for 3 scholar populations into demographic, diversity, and career-outcome visualizations and dashboards on a biannual refresh cycle. | Python, Data Validation, Tableau |
+| Vice President of External Relations | PASAE | May 2025 |  | Berkeley, CA | no | Led semester-long recruitment pipeline (tabling, info sessions, kickoffs) and co-organized UC Berkeley career fairs hosting 90+ employers and 2,000+ students; secured speakers and sponsors for flagship events.<br>Managed and mentored a team of External Reps and interns: ran weekly standups, scoped workstreams, and created onboarding playbooks.<br>Served as a career development resource for 60+ active members. | skip |
+| Computer Science Representative & Webmaster | PASAE | May 2024 | May 2025 | Berkeley, CA | no | Academic liaison to CDSS and EECS students, providing them with academic resources and industry opportunities.<br>Spearheaded semester-long projects with a team of 3 interns, mentoring them to build personal websites in React.js and teaching game development fundamentals in Unreal Engine 5.<br>Managed PASAE's website, enhancing user experience and improving student access to resources and networking. | React, Java, C++, Unreal Engine 5, Web Design |
+| Computer Science Major, Data Science Minor | University of California, Berkeley | Aug 2023 | May 2027 | Berkeley, CA | no | Structure & Interpretation of Computer Programs (Python, SQL)<br>Data Structures (Java)<br>Great Ideas of Computer Architecture (Machine Structures)<br>Foundations of Data Science<br>Principles and Techniques of Data Science<br>Computer Security<br>Introduction to the Internet: Architecture and Protocols<br>Introduction to Artificial Intelligence | skip |
+
+Not on the site (kept for reference):
+
 | Title | Org | Start | End | Location | Current? | Bullet 1 | Bullet 2 | Bullet 3 | Tags |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Undergraduate Researcher | UC Berkeley College of Computing, Data Science, and Society | Sep 2026 |  | Berkeley, CA | yes | Member of the student research team in CDSS Research 001. |  |  | Software Development, Full-Stack Development, Human Computer Interaction, Python |
-| Multi-Agent Systems & Agentic Product Engineer Intern | PhysaFlow | Sep 2026 | Dec 2026 | San Francisco Bay Area (remote) | no | Ramping up on a startup's multi-agent product codebase, studying agent architecture, orchestration, and tool integration ahead of contributing to agentic product features. |  |  | Multi-Agent Systems, Python, Systems Design, Software Architecture |
-| Data Assistant | UC Berkeley, Visiting Scholar & Postdoc Affairs | Jun 2026 |  | Berkeley, CA | no | Maintain and audit 2,000+ scholar and postdoc records across internal databases, validating incoming submissions for accuracy and completeness to keep institutional records audit-ready for quarterly compliance reviews. | Built automated reporting and validation workflows, replacing manual data handling with reusable spreadsheet logic and integrity checks. | Maintain the department's public-facing website, transforming institutional data for 3 scholar populations into demographic, diversity, and career-outcome visualizations and dashboards on a biannual refresh cycle. | Data Validation, Google Sheets, Tableau |
-| Vice President of External Relations | PASAE | Apr 2025 |  | Berkeley, CA | no | Led semester-long recruitment pipeline (tabling, info sessions, kickoffs) and co-organized UC Berkeley career fairs hosting 90+ employers and 2,000+ students; secured speakers and sponsors for flagship events. | Managed and mentored a team of External Reps and interns: ran weekly standups, scoped workstreams, and created onboarding playbooks. | Served as a career development resource for 60+ active members. | skip |
-| Computer Science Representative & Webmaster | PASAE | May 2024 | May 2025 | Berkeley, CA | no | Academic liaison to CDSS and EECS students, providing them with academic resources and industry opportunities. | Spearheaded semester-long projects with a team of 3 interns, mentoring them to build personal websites in React.js and teaching game development fundamentals in Unreal Engine 5. | Managed PASAE's website, enhancing user experience and improving student access to resources and networking. | React, Java, C++, Unreal Engine 5, Web Design |
 | Computer Science Representative Intern | PASAE | Sep 2023 | May 2024 | Berkeley, CA | no | Developed intern projects using C++, React.js, and Java, gaining an understanding of software engineering principles. | Used Unreal Engine 5 to learn game development fundamentals, gaining hands-on experience with game mechanics and 3D environments. | Led professional development workshops, such as LinkedIn and LeetCode workshops. | C++, React, Java, Unreal Engine 5 |
 | Events Coordinator | KOSMOS @ Cal | May 2024 | Dec 2024 | Berkeley, CA | no | Partnered with multiple teams in UC Berkeley's dance community to coordinate and host joint socials and events, improving inter-team connectedness. | Organized and executed 2–3 monthly events, coordinating logistics, timelines, and communication across executives and board members, increasing member participation and engagement. |  | Event Planning |
 | Tech Team | KOSMOS @ Cal | Feb 2024 | Dec 2024 | Berkeley, CA | no | Edited dance covers and their thumbnails with Lightroom, Premiere Pro, and Final Cut Pro. | Shadowed filmers during recordings of YouTube dance covers, which amassed 1,000+ views within 6 months. |  | Lightroom, Premiere Pro, Final Cut Pro |
@@ -86,7 +92,7 @@ One row per role, newest first.
 - **Title + org** share one line at 17px; longer titles wrap to a second line, which is fine.
 - **Start / End:** "Jun 2026" or "2026". Leave End blank for "Present".
 - **Current?** "yes" for the role whose star twinkles (usually one).
-- **Bullets:** 1–3 per role, full length from Jared's LinkedIn and resume (not shortened); long bullets wrap to 2–3 lines inside the open role.
+- **Bullets:** full length from Jared's LinkedIn and resume (not shortened), separated by `<br>` in the table; long bullets wrap to 2–3 lines inside the open role. The Berkeley entry lists its coursework instead.
 
 ## Projects
 
@@ -100,8 +106,8 @@ One row per featured project, in the order they should appear.
 
 | Title | Type | Year | Summary | Tags | Screenshot file | Screenshot alt text |
 | --- | --- | --- | --- | --- | --- | --- |
-| Secure File Sharing System | Class project | 2025 | An encrypted file store in Go that stays safe on an untrusted server, with sharing, revocation and fast appends | Go, AES-CTR, HMAC, RSA | secure-file-sharing.png (in ~/website-content) | Flowchart of the secure file sharing system: user authentication, encrypted file storage as chunks, and sharing and revocation |
-| Character-Level GPT | Class project | 2026 | Neural nets in PyTorch, from 97%+ MNIST to an RNN language ID and a transformer that writes Shakespeare | Python, PyTorch, Transformers | character-gpt.png (in ~/website-content) | Flowchart of the character-level GPT: training data, transformer model and sampling, with generated text at iteration 0 and 9,900 |
+| Posting Triage | Personal project | 2026 | Reads a job posting and answers APPLY, FLAG, SKIP, or DEAD, with the line from the posting that decided it. | FastAPI, Docker, AWS, Claude API | public/posting-triage.png | Flowchart: posting URL, liveness check (removed → DEAD with careers page; unreadable → FLAG couldn't verify), Claude fills a form with an exact quote per field, code checks every quote is in the posting (if not, even after a retry → FLAG unless a verified field already SKIPs), then rules plus the profile give APPLY, FLAG or SKIP with the deciding quote. |
+| OpenStreetMap Route-Impact Pipeline | Personal project | 2026 | Measures how a day of OpenStreetMap edits changes navigation in Northern California. | Python, DuckDB, SQL | public/route-impact.png | The route-impact fault playground: a dark map of the Bay Area with the Bay Bridge broken in red and rerouted trips in white, beside a panel reading 2 broken, 169 slowed, +2,859 added minutes. |
 
 - **Title:** up to ~30 characters (it's set at 30px).
 - **Type:** a couple of words, e.g. "Class project", "Game dev", "Web app", "Hackathon".
@@ -109,27 +115,34 @@ One row per featured project, in the order they should appear.
 - **Tags:** 2–4 technologies, comma-separated.
 - **Screenshot:** a 16:10 image (e.g. 1600×1000 px), PNG or JPG. A plain screenshot works; no frame needed.
 - **Alt text:** what the screenshot shows, in one short sentence.
-- The "view project" pages come after launch, so no links are needed yet.
 
-### More projects (for the /projects page, after launch)
+### More projects (on /projects)
 
-Not on the home page. Kept here so the full list is ready when /projects is built; swap any of these into the featured two above.
+Not featured on the home page. In list order, after the featured two above.
+
+| Title | Class | Term | Summary | Tags | Screenshot file |
+| --- | --- | --- | --- | --- | --- |
+| multi-link | Personal project | 2026 | See every Claude Code and Codex session on your Mac in one place: which ones need you, and which Claude session handed work to which Codex run. | Rust, SwiftUI | public/multi-link-demo-poster.png |
+| Secure File Sharing System | CS 161 | Fall 2025 | An encrypted file store in Go that stays safe on an untrusted server, with sharing, revocation and fast appends. | Go, AES-CTR, HMAC, RSA | public/secure-file-sharing.png |
+| Character-Level GPT | CS 188 | Spring 2026 | Neural nets in PyTorch, from 97%+ MNIST to an RNN language ID and a transformer that writes Shakespeare. | Python, PyTorch, Transformers | public/character-gpt.png |
+| Reliable Transport (TCP) | CS 168 | Spring 2026 | A subset of TCP: handshake, sliding window, out-of-order reassembly, teardown and RFC 6298 retransmission timers. | Python, TCP | public/reliable-transport.png |
+| Reinforcement Learning Agents | CS 188 | Spring 2026 | Value iteration and Q-learning agents that learn Gridworld, a crawler robot and Pacman, which wins after 50 episodes. | Python, Q-learning, MDPs | public/rl-agents-demo-poster.png |
+| RISC-V CPU | CS 61C | Spring 2025 | A CPU that runs real RISC-V instructions, built in Logisim from the ALU, register file, immediate generator and control logic. | Logisim, RISC-V | public/risc-v-cpu.png |
+| Build Your Own World | CS 61B | Spring 2024 | A tile-based exploration game in Java: seeded rooms and hallways, a playable avatar, save/load and custom tile art. | Java, Procedural generation | public/build-your-own-world.png |
+| PASAE Website | PASAE (Webmaster) | 2024–2025 | Updated the homepage, events, core team and archive pages of PASAE's public site, pasae.berkeley.edu. | HTML, SCSS, JavaScript, PHP | public/pasae-website.jpg |
+
+Not on the site (kept for reference):
 
 | Title | Class | Term | Summary | Tags |
 | --- | --- | --- | --- | --- |
-| Reinforcement Learning Agents | CS 188 | Spring 2026 | Value iteration and Q-learning agents that learn Gridworld, a crawler robot and Pacman, which wins after 50 episodes | Python, Q-learning, MDPs |
 | Ghostbusters | CS 188 | Spring 2026 | Pacman tracks invisible ghosts from noisy sonar using Bayes nets, exact inference and a particle filter | Python, Bayes nets, Particle filters |
 | Pacman Search & Adversarial Agents | CS 188 | Spring 2026 | Path planning with DFS, BFS, UCS and A*, then minimax, alpha-beta and expectimax agents that play against ghosts | Python, A*, Minimax |
-| Reliable Transport (TCP) | CS 168 | Spring 2026 | A subset of TCP: handshake, sliding window, out-of-order reassembly, teardown and RFC 6298 retransmission timers | Python, TCP |
 | Distance-Vector Router | CS 168 | Spring 2026 | A routing protocol with split horizon, poison reverse and triggered updates, tested in a network simulator | Python, Routing |
 | Traceroute | CS 168 | Spring 2026 | Traceroute built from scratch, including handling errors and misbehaving routers along the path | Networking |
-| RISC-V CPU | CS 61C | Spring 2025 | A CPU that runs real RISC-V instructions, built in Logisim from the ALU, register file, immediate generator and control logic | Logisim, RISC-V |
 | Neural Net Classifier in Assembly | CS 61C | Spring 2025 | A neural-net classifier in RISC-V assembly: matrix multiply, ReLU, argmax and matrix file I/O written by hand | RISC-V Assembly |
 | Snek | CS 61C | Spring 2025 | A multi-snake game in C that loads boards from any stream, manages heap memory, and plays in the terminal | C, Valgrind |
 | Ngordnet | CS 61B | Spring 2024 | A word explorer: NGram word-history charts plus a hand-built WordNet graph for hyponym queries, behind a web front end | Java, Graphs |
 | 2048 | CS 61B | Spring 2024 | Game logic for 2048: tilting, merging and scoring | Java |
-| PASAE Website | PASAE (Webmaster) | 2024–2025 | Updated the homepage, events, core team and archive pages of PASAE's public site, pasae.berkeley.edu | HTML, SCSS, JavaScript, PHP |
-| Build Your Own World | CS 61B | Spring 2024 | A tile-based exploration game in Java: seeded rooms and hallways, a playable avatar, save/load and custom tile art | Java, Procedural generation |
 
 ## Connect
 
@@ -138,7 +151,7 @@ The last screen, at full night. The email and links come from "Links and files" 
 | Field | Where it shows | Guide | Your content |
 | --- | --- | --- | --- |
 | Heading | ~40px serif | 2–4 words, an invitation | reach out! |
-| Line | Under the heading | One sentence inviting people to reach out, up to ~90 characters | I'd love to chat about anything! Looking for full-time work starting 2027. |
+| Line | Under the heading | One sentence inviting people to reach out, up to ~90 characters | I'd love to chat about anything! Looking for full-time roles starting 2027 and Spring 2027 co-ops. |
 
 ## Page metadata (for launch)
 
@@ -147,7 +160,7 @@ What shows in the browser tab, in Google results, and on link previews when the 
 | Field | Where it shows | Guide | Your content |
 | --- | --- | --- | --- |
 | Page title | Browser tab, search results | Currently "Jared Narvaez". Keep it, or add a short role, e.g. "Jared Narvaez · software engineer" | Jared Narvaez · software engineer |
-| Description | Search results, link previews | One sentence, up to ~150 characters. This doubles as the site's one-sentence purpose, which is still open | Jared Narvaez studies CS + Data Science at UC Berkeley and builds fullstack and AI/ML projects. Open to full-time roles in 2027. |
+| Description | Search results, link previews | One sentence, up to ~150 characters. This doubles as the site's one-sentence purpose, which is still open | Jared Narvaez studies CS + Data Science at UC Berkeley and builds fullstack and AI/ML projects. Open to 2027 full-time roles and Spring 2027 co-ops. |
 | Social preview image | The card shown when the link is shared | Optional file, 1200×630 px. Write `make one` and Claude Code will build it from the hero at golden hour | make one |
 
 ## Notes back to Claude Code
@@ -167,7 +180,7 @@ Answer these if you can (tick them off), and add anything that didn't fit a fiel
   - Facts, experience, projects and tech stack come from the swe and ds/ml/ai resumes (Oct 7) plus the planning doc. Experience bullets are now full length, taken from Jared's LinkedIn (Oct 16) with only typo fixes.
   - Email is jaredrnarvaez@gmail.com, the address on the resumes.
   - Only the research role is marked current so one star twinkles (moved from PhysaFlow when it ended, 2026-12-04); other roles with no End still show "Present".
-  - Projects come from the course specs (61B Sp24, 61C Sp25, 161 Fa25, 168 and 188 Sp26) and the code on Jared's laptop. Featured on the home page: only Secure File Sharing and Character-Level GPT (Jared's pick); every other project is in "More projects". Still to add: which BYOW ambition features Jared built (e.g. enemies, line of sight, light sources) and this site once live.
+  - Projects come from the course specs (61B Sp24, 61C Sp25, 161 Fa25, 168 and 188 Sp26) and the code on Jared's laptop. Featured on the home page since 2026-10-30: Posting Triage and OpenStreetMap Route-Impact Pipeline (from their public repos). Still to add: which BYOW ambition features Jared built (e.g. enemies, line of sight, light sources) and this site once live.
   - TypeScript, Next.js and Tailwind are in the stack because this site is built with them; they're not on the resumes yet.
 
 Beyond code (the photo scrapbook) is parked until after launch, so it has no fields here.
