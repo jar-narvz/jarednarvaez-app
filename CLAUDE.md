@@ -4,7 +4,7 @@ Jared's personal portfolio site, being rebuilt from scratch. The design is decid
 
 ## Context
 
-- Owner: Jared Narvaez, UC Berkeley CS + DS minor, graduating December 2027.
+- Owner: Jared Narvaez, UC Berkeley CS + DS minor, graduating May 2027.
 - This repo is jarnarvz.com (Next.js + TypeScript, deployed on Vercel). Recruiters open it from my resume.
 - My résumés are a reference, not a template: the site can word things differently and say more than they do. It must never claim anything I can't defend in an interview.
 
