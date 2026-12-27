@@ -9,23 +9,14 @@
   --speed: 0;
   --edge: max(var(--margin), calc(50% - 340px)); /* as wide as the 680px text column */
   position: fixed;
-  /* Over the story, under the phone menu (z-10) and the header (z-20). */
+  /* Over the story and the sky fade behind it (SkyFade.css), under the phone menu (z-10) and the
+     header (z-20). */
   z-index: 9;
   top: 8px;
   right: var(--edge);
   left: var(--edge);
   height: 24px;
   text-shadow: var(--text-shadow);
-}
-
-.story-stars::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: 72px;
-  background: linear-gradient(var(--sky-top) 45%, transparent);
-  pointer-events: none;
 }
 
 .story-stars .hit {
@@ -92,7 +83,6 @@
   opacity: 0.55;
 }
 
-.story-stars .section a:hover .star svg,
 .story-stars .section a:focus-visible .star svg {
   opacity: 1;
   scale: 1.35;
@@ -104,7 +94,7 @@
   left: 50%;
   padding: 5px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tint) 92%, transparent);
+  background: var(--tint);
   white-space: nowrap;
   opacity: 0;
   translate: -50% 0;
@@ -124,9 +114,27 @@
   translate: 0 0;
 }
 
-.story-stars .section a:hover .name,
+/* While a jump heads there, or a star has keyboard focus. */
+.story-stars .section a[data-going] .name,
 .story-stars .section a:focus-visible .name {
   opacity: 1;
+}
+
+/* Only for a real pointer: a tapped star would stay "hovered" on phones and keep its name up. */
+@media (hover: hover) {
+  .story-stars .section a:hover .star svg {
+    opacity: 1;
+    scale: 1.35;
+  }
+
+  .story-stars .section a:hover .name {
+    opacity: 1;
+  }
+}
+
+/* A jump moves keyboard focus to the heading. It isn't a control, so it shows no focus ring. */
+h2[tabindex="-1"]:focus {
+  outline: none;
 }
 
 .story-stars .mover {

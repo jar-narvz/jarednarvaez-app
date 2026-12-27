@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Sparkle from "@/components/Sparkle";
 import { isSettled, mergeAmount, mergeReach, spring, tripX, type Moving, type Trip } from "@/lib/hopStar";
+import { getNavAway, setNavAway } from "@/lib/navAway";
 import { scrollFor, sectionAt, shareAt, stopAt, type StoryLine } from "@/lib/storyLine";
 import "./StoryStars.css";
 
@@ -10,7 +11,8 @@ import "./StoryStars.css";
 // pages → Star bar; chosen by Jared from mockups, 2026-12-27). A line fills with the accent as you
 // scroll, with a star where each section starts, like the experience timeline. One brighter star
 // hops from section to section and merges with the star it lands on. Clicking a star or the line
-// goes there. The position math is in storyLine.ts and the star's movement in hopStar.ts.
+// goes there. The nav steps aside while a star is pointed at or a jump is under way, since the
+// stars' names show where its links are (navAway.ts). The position math is in storyLine.ts and the star's movement in hopStar.ts.
 //
 // Per-frame values are written straight to CSS variables; React only hears about a new section.
 
@@ -28,19 +30,19 @@ const FULL_STRETCH = 900;
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function StoryStars({
-  articleRef,
-  skyTop,
-}: {
-  articleRef: React.RefObject<HTMLElement | null>;
-  /** The sky's top color, which fades in behind the bar so text can scroll under it. */
-  skyTop: string;
-}) {
+/** The nav comes back after pointing at a star, but not in the middle of a jump. */
+const endPeek = () => {
+  if (getNavAway() === "peek") setNavAway(null);
+};
+
+export default function StoryStars({ articleRef }: { articleRef: React.RefObject<HTMLElement | null> }) {
   const navRef = useRef<HTMLElement>(null);
   const iconRef = useRef<HTMLSpanElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
   const [sections, setSections] = useState<Section[]>([]);
   const [active, setActive] = useState(-1);
+  /** The section a jump is heading to; its name shows until the page arrives. */
+  const [goingTo, setGoingTo] = useState(-1);
   /** Set by the effect below: goes to a place on the line, 0–1. */
   const goRef = useRef<(share: number) => void>(() => {});
   const wakeRef = useRef<() => void>(() => {});
@@ -151,8 +153,10 @@ export default function StoryStars({
       frame ||= requestAnimationFrame(step);
     };
     const endTrip = () => {
-      if (!trip) return;
       window.clearTimeout(tripTimer);
+      setGoingTo(-1);
+      if (getNavAway() === "jump") setNavAway(null);
+      if (!trip) return;
       // Catch up with the page first, in case a slow device skipped the last frames.
       const stops = [...measured.stars, 1];
       star = { x: tripX(trip, stops[trip.stop] * nav.clientWidth, window.scrollY), v: 0 };
@@ -172,9 +176,12 @@ export default function StoryStars({
       const at = line();
       const toY = scrollFor(at, share);
       const still = reducedMotion();
-      if (!still && star && Math.abs(toY - window.scrollY) > 2) {
+      if (star && Math.abs(toY - window.scrollY) > 2) {
         const stop = share >= 1 ? at.stars.length : Math.max(0, sectionAt(at, share));
-        trip = { stop, fromX: star.x, fromY: window.scrollY, toY };
+        // Under Reduce Motion the page and the star jump at once, so there is no trip to follow.
+        if (!still) trip = { stop, fromX: star.x, fromY: window.scrollY, toY };
+        setGoingTo(stop);
+        setNavAway("jump");
         endTripAfter(JUMP_START);
         wake();
       }
@@ -199,6 +206,7 @@ export default function StoryStars({
       window.removeEventListener("resize", wake);
       window.removeEventListener("wheel", endTrip);
       window.removeEventListener("touchmove", endTrip);
+      setNavAway(null);
     };
   }, [articleRef]);
 
@@ -210,7 +218,16 @@ export default function StoryStars({
       ref={navRef}
       aria-label="Sections"
       className="story-stars"
-      style={{ "--sky-top": skyTop, visibility: sections.length ? undefined : "hidden" } as React.CSSProperties}
+      style={{ visibility: sections.length ? undefined : "hidden" }}
+      // Mouse only: a tap goes straight to a jump.
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse" && getNavAway() === null) setNavAway("peek");
+      }}
+      onPointerLeave={endPeek}
+      onFocus={(e) => {
+        if (e.target.matches(":focus-visible")) setNavAway("peek");
+      }}
+      onBlur={endPeek}
     >
       {/* A mouse extra: the stars are the real links. */}
       <div
@@ -230,6 +247,7 @@ export default function StoryStars({
               href={`#${section.id}`}
               aria-current={i === active ? "true" : undefined}
               data-ahead={i > active || undefined}
+              data-going={i === goingTo || undefined}
               onClick={(e) => {
                 e.preventDefault();
                 goRef.current(section.at);

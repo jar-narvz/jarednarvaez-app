@@ -43,7 +43,7 @@ export default function StoryPage({
     <>
       <SubpageSky palette={TEAL_SEA} dark={dark} />
       <SubpageHeader dark={dark} onFlip={flip} />
-      <StoryStars articleRef={articleRef} skyTop={TEAL_SEA[dark ? "dark" : "light"].sky.sky[0]} />
+      <StoryStars articleRef={articleRef} />
 
       <main className="pr-(--content-r) pl-(--content-l) pt-30 [text-shadow:var(--text-shadow)]">
         <div className="mx-auto max-w-[680px]">
