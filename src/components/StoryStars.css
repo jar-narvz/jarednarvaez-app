@@ -1,0 +1,172 @@
+/* The star bar (StoryStars.tsx). The script writes --x (the moving star, px), --fill (0-1), --speed
+   (0-1), and --near (0-1, how merged it is with the moving star) on each section.
+   A plain stylesheet, scoped by .story-stars: next.config.ts runs every .css file through Tailwind,
+   which turns CSS Modules' class names off. */
+
+.story-stars {
+  --x: 0px;
+  --fill: 0;
+  --speed: 0;
+  --edge: max(var(--margin), calc(50% - 340px)); /* as wide as the 680px text column */
+  position: fixed;
+  /* Over the story, under the phone menu (z-10) and the header (z-20). */
+  z-index: 9;
+  top: 8px;
+  right: var(--edge);
+  left: var(--edge);
+  height: 24px;
+  text-shadow: var(--text-shadow);
+}
+
+.story-stars::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 72px;
+  background: linear-gradient(var(--sky-top) 45%, transparent);
+  pointer-events: none;
+}
+
+.story-stars .hit {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.story-stars .rail,
+.story-stars .fill {
+  position: absolute;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.story-stars .rail {
+  top: 11.5px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.story-stars .fill {
+  top: 11px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(var(--fill));
+  transform-origin: left;
+}
+
+.story-stars .section {
+  --near: 0;
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+}
+
+.story-stars .section a {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+/* A section's star fades out as the moving star closes in, so only one ever shows. */
+.story-stars .star {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  opacity: calc(1 - var(--near));
+  scale: calc(1 - 0.5 * var(--near));
+}
+
+.story-stars .star svg {
+  width: 17px;
+  height: 17px;
+  transition:
+    opacity 250ms ease,
+    scale 200ms ease;
+}
+
+.story-stars .section a[data-ahead] .star svg {
+  opacity: 0.55;
+}
+
+.story-stars .section a:hover .star svg,
+.story-stars .section a:focus-visible .star svg {
+  opacity: 1;
+  scale: 1.35;
+}
+
+.story-stars .name {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tint) 92%, transparent);
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+/* The outer names line up with the bar's ends, so they stay on a phone's screen. */
+.story-stars .section:first-child .name {
+  left: 0;
+  translate: 0 0;
+}
+
+.story-stars .section:not(:first-child):nth-last-child(-n + 2) .name {
+  right: 0;
+  left: auto;
+  translate: 0 0;
+}
+
+.story-stars .section a:hover .name,
+.story-stars .section a:focus-visible .name {
+  opacity: 1;
+}
+
+.story-stars .mover {
+  position: absolute;
+  top: 0;
+  left: -12px;
+  width: 24px;
+  height: 24px;
+  transform: translateX(var(--x));
+  pointer-events: none;
+  will-change: transform;
+}
+
+.story-stars .ring,
+.story-stars .stretch {
+  position: absolute;
+  inset: 0;
+}
+
+.story-stars .ring {
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* Stretches along the line while it moves. */
+.story-stars .stretch {
+  display: grid;
+  place-items: center;
+  scale: calc(1.15 + 0.9 * var(--speed)) calc(1.15 - 0.5 * var(--speed));
+}
+
+.story-stars .icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-stars .star svg,
+  .story-stars .name {
+    transition: none;
+  }
+}

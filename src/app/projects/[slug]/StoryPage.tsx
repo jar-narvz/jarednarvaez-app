@@ -1,9 +1,11 @@
 "use client";
 
+import { useRef } from "react";
 import ContactBlock from "@/components/ContactBlock";
 import FocusImage from "@/components/FocusImage";
 import Footer from "@/components/Footer";
 import SectionLabel from "@/components/SectionLabel";
+import StoryStars from "@/components/StoryStars";
 import SubpageHeader from "@/components/SubpageHeader";
 import SubpageSky, { useSubpageDark } from "@/components/SubpageSky";
 import UnderlineLink from "@/components/UnderlineLink";
@@ -16,7 +18,7 @@ import { TEAL_SEA } from "@/lib/sky/subpagePalettes";
 // Layout; top of the page redesigned 2026-12-27): the subpage header, the meta line as a gold section
 // label, a large title, the intro line, the link row (only links the project has), the lead
 // screenshot, then the essay in a 680px column centered in the content column, and the subpage
-// ending like /resume. No "← all projects": the header already has "projects".
+// ending like /resume. The star bar runs across the top. No "← all projects": the header already has "projects".
 
 /** The lead screenshot: full column width, 16:10, 8px radius, focus pull, opens large on click. */
 function LeadImage({ project }: { project: Project }) {
@@ -34,12 +36,14 @@ export default function StoryPage({
   children: React.ReactNode;
 }) {
   const [dark, flip] = useSubpageDark();
+  const articleRef = useRef<HTMLElement>(null);
   const leadImage = <LeadImage project={project} />;
 
   return (
     <>
       <SubpageSky palette={TEAL_SEA} dark={dark} />
       <SubpageHeader dark={dark} onFlip={flip} />
+      <StoryStars articleRef={articleRef} skyTop={TEAL_SEA[dark ? "dark" : "light"].sky.sky[0]} />
 
       <main className="pr-(--content-r) pl-(--content-l) pt-30 [text-shadow:var(--text-shadow)]">
         <div className="mx-auto max-w-[680px]">
@@ -76,7 +80,9 @@ export default function StoryPage({
 
           <div className="mt-8">{leadImage}</div>
 
-          <article className="mt-2">{children}</article>
+          <article ref={articleRef} className="mt-2">
+            {children}
+          </article>
         </div>
 
         {/* The home page's contact block under a full-width rule, spaced like /projects. */}
