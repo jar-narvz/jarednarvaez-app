@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import Monogram from "@/components/Monogram";
+import NavShell from "@/components/NavShell";
 import SkyControls, { shiftTransition } from "@/components/SkyControls";
 import { links } from "@/data/links";
 
@@ -14,7 +15,7 @@ import { links } from "@/data/links";
 // "projects" is the one link that leaves the page: it goes to /projects (decided 2026-10-30).
 //
 // Chosen on /lab (step 6, 2026-10-11): it hides while you scroll down and comes back when you
-// scroll up, so the controls stay reachable without covering text; on phones the links open
+// scroll up (NavShell), so the controls stay reachable without covering text; on phones the links open
 // in a full-screen menu.
 
 export type NavItem = { label: string; href: string };
@@ -51,51 +52,18 @@ export function NavLink({ link, className, onClick }: { link: NavItem; className
 // when it sits over dusk and night.
 const SHADOW = "[text-shadow:var(--text-shadow)]";
 
-// Always shown near the top; tiny scroll jitter is ignored.
-const SHOW_NEAR_TOP = 80;
-const SCROLL_JITTER = 6;
-
-const SLIDE_S = 0.25;
-
 export default function Nav() {
   const reduceMotion = useReducedMotion();
-  // Reduce Motion: everything appears and disappears instantly (decided 2026-10-11).
-  const transition = { duration: reduceMotion ? 0 : SLIDE_S, ease: "easeOut" } as const;
 
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [dialOpen, setDialOpen] = useState(false);
-
-  // Hide while scrolling down, come back on any scroll up.
-  useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y < SHOW_NEAR_TOP) setHidden(false);
-      else if (Math.abs(y - lastY) < SCROLL_JITTER) return;
-      else setHidden(y > lastY);
-      lastY = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   usePhoneMenu(open, setOpen);
 
-  // The nav stays put while the phone menu or the time dial is open.
-  const isHidden = hidden && !open && !dialOpen;
-
   return (
     <>
-      <motion.header
-        className={`fixed inset-x-0 top-0 z-20 pointer-events-none px-(--margin) pt-10`}
-        // -100% of the header's own height, which includes the 40px top offset.
-        animate={{ y: isHidden ? "-100%" : 0 }}
-        transition={transition}
-        // Keyboard users tabbing into the nav while it's slid away would focus links they can't
-        // see, so it comes back as soon as anything inside it gets focus (step 15).
-        onFocus={() => setHidden(false)}
-      >
+      {/* Stays put while the phone menu or the time dial is open. */}
+      <NavShell hold={open || dialOpen}>
         {/* One layout group, so the links re-measure and glide too when the sky controls change. */}
         <LayoutGroup>
           <div className="flex items-baseline justify-between">
@@ -139,9 +107,9 @@ export default function Nav() {
             </div>
           </div>
         </LayoutGroup>
-      </motion.header>
+      </NavShell>
 
-      {/* Outside the header on purpose: the header slides with a transform, and a fixed element
+      {/* Outside the header on purpose: the header moves with a transform, and a fixed element
           inside a transformed parent would be pinned to the header instead of the screen. It sits
           under the header (z-10 vs z-20) so the "close" button stays on top. */}
       <AnimatePresence>

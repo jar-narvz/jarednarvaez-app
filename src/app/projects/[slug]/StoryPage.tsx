@@ -1,8 +1,11 @@
 "use client";
 
+import { useRef } from "react";
 import ContactBlock from "@/components/ContactBlock";
 import FocusImage from "@/components/FocusImage";
 import Footer from "@/components/Footer";
+import SectionLabel from "@/components/SectionLabel";
+import StoryStars from "@/components/StoryStars";
 import SubpageHeader from "@/components/SubpageHeader";
 import SubpageSky, { useSubpageDark } from "@/components/SubpageSky";
 import UnderlineLink from "@/components/UnderlineLink";
@@ -12,9 +15,10 @@ import { storyImage } from "@/lib/story";
 import { TEAL_SEA } from "@/lib/sky/subpagePalettes";
 
 // A project's story page (docs/superpowers/specs/2026-11-08-project-detail-pages-design.md →
-// Layout): the subpage header, "← all projects", the title in the /projects heading style, the meta
-// line, the link row (only links the project has), the intro line, the lead screenshot, then the
-// essay in a 680px column centered in the content column, and the subpage ending like /resume.
+// Layout; top of the page redesigned 2026-12-27): the subpage header, the meta line as a gold section
+// label, a large title, the intro line, the link row (only links the project has), the lead
+// screenshot, then the essay in a 680px column centered in the content column, and the subpage
+// ending like /resume. The star bar runs across the top. No "← all projects": the header already has "projects".
 
 /** The lead screenshot: full column width, 16:10, 8px radius, focus pull, opens large on click. */
 function LeadImage({ project }: { project: Project }) {
@@ -32,26 +36,28 @@ export default function StoryPage({
   children: React.ReactNode;
 }) {
   const [dark, flip] = useSubpageDark();
+  const articleRef = useRef<HTMLElement>(null);
   const leadImage = <LeadImage project={project} />;
 
   return (
     <>
       <SubpageSky palette={TEAL_SEA} dark={dark} />
       <SubpageHeader dark={dark} onFlip={flip} />
+      <StoryStars articleRef={articleRef} />
 
-      <main className="pr-(--content-r) pl-(--content-l) pt-24 [text-shadow:var(--text-shadow)]">
+      <main className="pr-(--content-r) pl-(--content-l) pt-30 [text-shadow:var(--text-shadow)]">
         <div className="mx-auto max-w-[680px]">
-          {/* UnderlineLink sets 15px accent text on its <a>; the back link is 14px at 70% ink. */}
-          <p className="[&>a]:text-[14px] [&>a]:text-ink/70">
-            <UnderlineLink href="/projects">← all projects</UnderlineLink>
-          </p>
-          <h1 className="mt-2.5 font-serif text-[clamp(32px,4vw,40px)] leading-[1.1] font-normal tracking-[-0.02em]">
+          <SectionLabel>{meta}</SectionLabel>
+          <h1 className="mt-4 font-serif text-[clamp(46px,8vw,72px)] leading-[1.02] font-normal tracking-[-0.03em] text-balance">
             {project.title}
           </h1>
-          <p className="mt-2 text-[13px] text-ink/70">{meta}</p>
+
+          {project.story && (
+            <p className="mt-5 font-serif text-[18px] leading-[1.5] text-ink/88 italic">{project.story.intro}</p>
+          )}
 
           {(project.github || project.site) && (
-            <div className="mt-4 flex items-center gap-4">
+            <div className="mt-6 flex items-center gap-4">
               {project.github && (
                 // The /projects cards' GitHub circle.
                 <a
@@ -72,13 +78,11 @@ export default function StoryPage({
             </div>
           )}
 
-          {project.story && (
-            <p className="mt-5 font-serif text-[18px] leading-[1.5] text-ink/88 italic">{project.story.intro}</p>
-          )}
+          <div className="mt-8">{leadImage}</div>
 
-          <div className="mt-7">{leadImage}</div>
-
-          <article className="mt-2">{children}</article>
+          <article ref={articleRef} className="mt-2">
+            {children}
+          </article>
         </div>
 
         {/* The home page's contact block under a full-width rule, spaced like /projects. */}

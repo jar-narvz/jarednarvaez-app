@@ -37,14 +37,14 @@ describe("storySlugs", () => {
     expect(storySlugs(true)).toEqual(["posting-triage", "route-impact", "secure-file-sharing", "character-gpt"]);
   });
 
-  it("lists nothing while every story is unpublished", () => {
-    expect(storySlugs(false)).toEqual([]);
+  it("lists only published stories otherwise", () => {
+    expect(storySlugs(false)).toEqual(["posting-triage"]);
   });
 });
 
 describe("isLinkedStory", () => {
-  it("is false for the four unpublished stories", () => {
-    for (const slug of storySlugs(true)) expect(isLinkedStory(bySlug(slug))).toBe(false);
+  it("is true only for the published stories", () => {
+    for (const slug of storySlugs(true)) expect(isLinkedStory(bySlug(slug))).toBe(slug === "posting-triage");
   });
 
   it("is false for a project without a story, true once published", () => {
