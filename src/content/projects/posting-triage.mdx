@@ -1,13 +1,65 @@
-## [why I built it]
+## how it started
 
-[paragraph]
+In March 2026 I asked Claude for help with recruiting for the first time. I told it I wanted help with the entire process, "but i do not know where to begin." I had a Google Sheet, some job alerts, and an autofill extension, and I was running all of it by hand.
 
-## [how it connects to me]
+It took me until September to do much about it. Two weeks into the semester, "apply to jobs" was still sitting unchecked on my to-do list. So one night, a little after 11:30, I asked for a checklist I could follow every morning. By 1 AM that had turned into an application tracker that updates itself from my email, a daily ping with new postings, and the start of a tool for tailoring my resume.
 
-[paragraph]
+I could apply a lot faster after that, but I was also getting rejected, sometimes within a day or two. In October I asked Claude why and told it to be as hard and honest as it could. It said I was applying to roles above my level and that my resume was mostly class projects.
 
-## [a design choice]
+I could have caught the first problem myself, since the level, degree, and years of experience were all written in the postings. I just wasn't finding out until after I'd tailored a resume. My morning ping did have rules to filter things out, but they only looked at the degree and the title. It never said why it dropped a posting, and I had no idea how often it was right.
 
-[paragraph]
+## picking the project
 
-<Pair rejected={{ src: "", alt: "[rejected version]", caption: "[rejected: why]" }} chosen={{ src: "", alt: "[chosen version]", caption: "[chosen: why]" }} />
+About a week later, close to midnight, I asked Claude if any of the workflows I'd made could become a real project on my GitHub. It suggested the posting filter, and I said "ok lets start with this one." I already had a rough version running every morning, and it would get me working with LLM APIs, Docker, and the backend. I had never made a project that uses an AI model. I was supposed to start in November, but I ended up starting that night.
+
+At first the tool only had to answer whether a posting takes my graduation year. Then I started listing what I check when I read a posting, and it grew to level, degree, experience, graduation window, and location. I added dead links too, since those had been wasting my time for weeks.
+
+I made the repo at 1:40 AM and started building with Claude Code. I stopped its first attempt almost right away because I wanted the full plan in a file, every option explained to me, and commits small enough to follow. Claude wrote most of the code, and I made the design decisions. By 2:36 AM there were 27 commits, and it could already fetch postings.
+
+## how it decides
+
+The easy version of this tool is to paste a posting into a model and ask, "should I apply?" The problem is that when the answer is wrong, you can't tell which part it messed up.
+
+In mine, the model only reads. It fills out a form about the posting, and every answer has to come with an exact quote. Then regular Python checks that the quote is in there and decides whether I should apply, skip it, or take a look myself (a flag). I picked quotes over asking the model how confident it is, because code can check a quote and it can't check a model saying it's sure.
+
+I still built the easy version to find out if mine was worth the trouble.
+
+## testing it
+
+To know if any of this worked, I needed postings with known answers. The plan was to label about 100 by hand. After the first one I asked, "i did one. how many do i have to do." Around the fifth I wrote, "this is tedious manual labor i am not interested in doing this way anymore."
+
+Claude could have labeled them for me, but then a model would be writing the answer key for a test of models. So I went with generated postings. You pick the answer first, like skip because of the degree, and then build a posting around it from phrases where you already know what they mean. That got me 200 postings with known answers. They're cleaner than real ones though, so I treat those scores as a best case.
+
+A small test run also caught a mistake in my own rules. A senior role in New York came back as a flag, because it said a master's was preferred and that rule fired first. The code was doing what I told it to, but the rule didn't make sense. A flag is supposed to mean my judgment could change the answer, and nothing I decided was going to make that job a fit. Now any skip beats any flag.
+
+## is it better than just asking an LLM?
+
+My version got every generated posting right. The easy version, with two of the three models I tried, did about as well.
+
+I looked at my own results and typed, "why would u use this over just an LLM is its more expensive and complicated?" If all you care about is the final answer, you mostly wouldn't. Making the test harder until mine pulled ahead would've been cheating, so I left it.
+
+I kept my version because I can check the reason behind every answer, and the rules stay the same no matter which model I use. When it gets something wrong, I can also see which field it misread and fix that. All of that is in the README, including the parts that don't help my case.
+
+## putting it on AWS
+
+Next I wanted to give it an API and run it in Docker on AWS. I gave myself until the end of the next weekend.
+
+An API that opens any link you give it is a security hole. Someone could hand it a link to something private inside the server's own network. My first fix looked fine until a test showed it never saw redirects, so I replaced it with a small proxy that every browser connection has to go through.
+
+The first Docker build ran for 27 minutes and then failed. On AWS, every browser tab crashed until we found the one setting it needed. Then pages from Workday, which a lot of big companies use for their postings, loaded completely blank. We never found out why. I had set a cutoff for how long to chase it, so I went around the problem and read those postings from the same data source Workday's own page uses. Some companies block that, and I didn't try to sneak past them, so those come back as a flag saying it couldn't read the posting.
+
+## making it public
+
+The API is private, since every request costs me money, so I made a public page with real results on it. The first version of that page looked generated, so I wrote, "lets not make it look like ai slop."
+
+While I was picking postings to show, an internship in San Francisco came back as a skip, even though San Francisco is on my list. The posting had written its location as "HQ (San Francisco, CA)," and my code didn't know how to read that. None of my 200 generated postings wrote a location that way, so the perfect score never caught it.
+
+I fixed it, and the page went up on October 29, eight days after I started.
+
+## where it stands
+
+The first version is finished, and there are two ways to try it. The [project page](https://jar-narvz.github.io/posting-triage/) has the results, a recorded demo, and 16 real postings with their verdicts, and you don't need an account to look at it.
+
+You can also run it yourself. The [code](https://github.com/jar-narvz/posting-triage) is public under the MIT license, so you can clone it, add your own profile and Anthropic API key, and give it a link to a posting. With the default model, each posting costs well under a cent.
+
+There isn't a public website where you can paste in a link, and the hosted API is offline right now. The project page still works, since everything on it is recorded.

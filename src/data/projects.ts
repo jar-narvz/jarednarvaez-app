@@ -71,7 +71,7 @@ export const projects: Project[] = [
     order: 1,
     story: {
       published: false,
-      intro: "[intro line: where to go for how it works, trying it and the numbers; this page is the story]",
+      intro: "The code is on GitHub, and the project page has the demo and the results. This page is why I built it and the choices behind it.",
     },
   },
   {
