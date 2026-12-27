@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import SkyFade, { copyTop } from "@/components/SkyFade";
 import { abstractScene, tallAbstractScene } from "@/lib/sky/abstractScene";
 import { SUN_GOLD } from "@/lib/sky/palette";
 import { renderSky } from "@/lib/sky/render";
@@ -53,6 +54,8 @@ export default function SubpageSky({ palette, dark }: { palette: SubpagePalette;
   const frameRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const grainRef = useRef<HTMLCanvasElement>(null);
+  const fadeSkyRef = useRef<HTMLCanvasElement>(null);
+  const fadeGrainRef = useRef<HTMLCanvasElement>(null);
   const look = dark ? palette.dark : palette.light;
   const lookRef = useRef({ look, day: dark ? 0 : 1 });
   const paintRef = useRef<() => void>(() => {});
@@ -84,12 +87,16 @@ export default function SubpageSky({ palette, dark }: { palette: SubpagePalette;
       const { look, day } = lookRef.current;
       // Portrait screens (phones) get the tall version, like the home page's tall coast.
       renderSky(sky, w, h, w < h ? tallAbstractScene : abstractScene, { ...look.sky, day }, time);
+      copyTop(sky, fadeSkyRef.current);
     };
     paintRef.current = paint;
 
     let frames: HTMLCanvasElement[] = [];
     let current = 0;
-    const showFrame = () => grain.getContext("2d")!.drawImage(frames[current], 0, 0);
+    const showFrame = () => {
+      grain.getContext("2d")!.drawImage(frames[current], 0, 0);
+      copyTop(grain, fadeGrainRef.current);
+    };
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = frame;
       if (!w || !h) return;
@@ -139,14 +146,17 @@ export default function SubpageSky({ palette, dark }: { palette: SubpagePalette;
 
   // Same frame as the home sky: h-lvh so it doesn't jump when a phone's URL bar hides.
   return (
-    <div
-      ref={frameRef}
-      aria-hidden="true"
-      style={{ background: look.sky.sky[0] }}
-      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden"
-    >
-      <canvas ref={skyRef} className="absolute top-0 left-0 [image-rendering:pixelated]" />
-      <canvas ref={grainRef} className="absolute top-0 left-0 opacity-(--grain) mix-blend-overlay" />
-    </div>
+    <>
+      <div
+        ref={frameRef}
+        aria-hidden="true"
+        style={{ background: look.sky.sky[0] }}
+        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden"
+      >
+        <canvas ref={skyRef} className="absolute top-0 left-0 [image-rendering:pixelated]" />
+        <canvas ref={grainRef} className="absolute top-0 left-0 opacity-(--grain) mix-blend-overlay" />
+      </div>
+      <SkyFade skyRef={fadeSkyRef} grainRef={fadeGrainRef} />
+    </>
   );
 }

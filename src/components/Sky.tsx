@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import SkyFade, { copyTop } from "@/components/SkyFade";
 import { accentAt, grainAt, keyframeAt, mixColor, smoothstep } from "@/lib/sky/blend";
 import {
   dayness,
@@ -49,6 +50,7 @@ function scrollProgress() {
 // shorter way around the clock (GLIDE_S, smoothstep); Reduce Motion jumps instead.
 // While a constellation shows, its stars' soft glow goes on a full-resolution canvas between the
 // sky and the grain (constellation.ts → drawStarGlow), so it's smooth but still grained.
+// The top of every layer is also copied into SkyFade, which keeps the nav readable over text.
 // It lives in the root layout so its mode survives navigation, but on subpages (isSubpage) it
 // stops and hides: SubpageSky draws their fixed look and writes their text theme instead.
 export default function Sky() {
@@ -56,6 +58,9 @@ export default function Sky() {
   const skyRef = useRef<HTMLCanvasElement>(null);
   const glowRef = useRef<HTMLCanvasElement>(null);
   const grainRef = useRef<HTMLCanvasElement>(null);
+  const fadeSkyRef = useRef<HTMLCanvasElement>(null);
+  const fadeGlowRef = useRef<HTMLCanvasElement>(null);
+  const fadeGrainRef = useRef<HTMLCanvasElement>(null);
   const home = !isSubpage(usePathname());
 
   useEffect(() => {
@@ -160,6 +165,7 @@ export default function Sky() {
       const visitors = getVisitorSky();
       const boxes = textBoxes(PIXEL);
       const drawn = renderSky(sky, w, h, scene, k, time, visitors, boxes, getConstellation());
+      copyTop(sky, fadeSkyRef.current);
       if (drawn) {
         publishSkyFrame(drawn.frame, k.stars);
         // The soft glow: redrawn while any star glows, cleared once when the last one stops.
@@ -170,6 +176,7 @@ export default function Sky() {
           gc.setTransform(glowScale, 0, 0, glowScale, 0, 0);
           drawStarGlow(gc, drawn.glow, visitors, drawn.frame, k.stars, PIXEL);
           glowShowing = drawn.glow.size > 0;
+          copyTop(glowCanvas, fadeGlowRef.current);
         }
       }
       // The variables only change with scroll or the hour, so skip rewriting them on still
@@ -202,7 +209,10 @@ export default function Sky() {
 
     let frames: HTMLCanvasElement[] = [];
     let current = 0;
-    const showFrame = () => grain.getContext("2d")!.drawImage(frames[current], 0, 0);
+    const showFrame = () => {
+      grain.getContext("2d")!.drawImage(frames[current], 0, 0);
+      copyTop(grain, fadeGrainRef.current);
+    };
 
     // On resize: new grain frames at the new size, then repaint.
     const resize = () => {
@@ -294,16 +304,19 @@ export default function Sky() {
 
   // h-lvh: the tallest viewport height on phones, so the sky doesn't jump when the URL bar hides.
   return (
-    <div
-      ref={frameRef}
-      aria-hidden="true"
-      hidden={!home}
-      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden"
-    >
-      <canvas ref={skyRef} className="absolute top-0 left-0 [image-rendering:pixelated]" />
-      <canvas ref={glowRef} className="absolute top-0 left-0" />
-      {/* Overlay blend lightens light areas and darkens dark ones, like the prototype. */}
-      <canvas ref={grainRef} className="absolute top-0 left-0 opacity-(--grain) mix-blend-overlay" />
-    </div>
+    <>
+      <div
+        ref={frameRef}
+        aria-hidden="true"
+        hidden={!home}
+        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden"
+      >
+        <canvas ref={skyRef} className="absolute top-0 left-0 [image-rendering:pixelated]" />
+        <canvas ref={glowRef} className="absolute top-0 left-0" />
+        {/* Overlay blend lightens light areas and darkens dark ones, like the prototype. */}
+        <canvas ref={grainRef} className="absolute top-0 left-0 opacity-(--grain) mix-blend-overlay" />
+      </div>
+      {home && <SkyFade skyRef={fadeSkyRef} glowRef={fadeGlowRef} grainRef={fadeGrainRef} />}
+    </>
   );
 }

@@ -1,0 +1,66 @@
+/* The strip of sky over the text behind the nav (SkyFade.tsx). --solid is how far down it is fully
+   solid and --soft how long the fade below that is. Both are registered as lengths so they can
+   animate: the fade flows in and out with the nav. */
+
+@property --solid {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --soft {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1px;
+}
+
+.sky-fade {
+  /* Starts above the screen: a masked layer isn't quite solid along its first pixels. */
+  --above: 16px;
+  --solid: 0px;
+  --soft: 1px;
+  position: fixed;
+  /* Over the page, under the star bar (9), the phone menu (10) and the header (20). */
+  z-index: 8;
+  inset: calc(var(--above) * -1) 0 auto;
+  height: calc(200px + var(--above));
+  overflow: hidden;
+  pointer-events: none;
+  /* Eased stops: a plain two-stop fade has a visible line where it starts and ends. */
+  mask-image: linear-gradient(
+    #000 calc(var(--above) + var(--solid)),
+    rgb(0 0 0 / 0.92) calc(var(--above) + var(--solid) + var(--soft) * 0.15),
+    rgb(0 0 0 / 0.74) calc(var(--above) + var(--solid) + var(--soft) * 0.32),
+    rgb(0 0 0 / 0.5) calc(var(--above) + var(--solid) + var(--soft) * 0.5),
+    rgb(0 0 0 / 0.26) calc(var(--above) + var(--solid) + var(--soft) * 0.68),
+    rgb(0 0 0 / 0.08) calc(var(--above) + var(--solid) + var(--soft) * 0.85),
+    transparent calc(var(--above) + var(--solid) + var(--soft))
+  );
+  transition:
+    --solid 450ms cubic-bezier(0.4, 0, 0.2, 1),
+    --soft 450ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sky-fade canvas {
+  position: absolute;
+  top: var(--above);
+  left: 0;
+}
+
+/* Story pages: always enough to keep text off the star bar. */
+:root:has(.story-stars) .sky-fade {
+  --solid: 26px;
+  --soft: 40px;
+}
+
+/* The nav is showing over the page (NavShell.tsx). */
+:root[data-nav="over"] .sky-fade {
+  --solid: 56px;
+  --soft: 110px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-fade {
+    transition: none;
+  }
+}
