@@ -54,8 +54,8 @@ The full 24-hour cycle (dawn, sunrise, midday, afternoon, deep midnight) is unde
 | 0 and 24 | Deep midnight | `#07081A` `#0E1030` `#161840` `#22244C` `#2C2650` | `#16142E` `#0E0C22` `#08081A` | `#1E1E40` | `#06061A` |
 | 5.3 | Dawn | `#1C2550` `#3A4A7A` `#7A6A94` `#C08A9A` `#E8B0A0` | `#4A4870` `#2C2E50` `#1A1C38` | `#6A6088` | `#1E1E36` |
 | 6.8 | Sunrise | `#4A6A9E` `#8A9AC4` `#E8B4B0` `#FAD0A8` `#FFE6C0` | `#C49AA8` `#7A7098` `#3E4470` | `#F4C8C0` | `#3A3050` |
-| 12 | Midday | `#4F86C6` `#74A4D8` `#9CC2E6` `#C4DDF0` `#E2EEF6` | `#6E9CC4` `#3F6E9C` `#2A4E78` | `#F6F4F0` | `#4A5A6E` |
-| 16 | Afternoon | `#5A7FB8` `#86A2CC` `#B8C4D8` `#E6D8C4` `#F4E2C4` | `#8AA0BC` `#566E92` `#344868` | `#F4E6D8` | `#4A4458` |
+| 12 | Midday | `#7FAEDD` `#98C0E8` `#B2D2EE` `#CFE3F3` `#E2EEF6` | `#A9CADF` `#8FB8D4` `#8BB4D1` | `#F6F4F0` | `#A8B8C5` (near headland `#9FB2C1`) |
+| 16 | Afternoon | `#86A6D2` `#A0B8DA` `#C2CDDE` `#E6D8C4` `#F4E2C4` | `#B4C2D4` `#9FB0C8` `#9FB0CA` | `#F4E6D8` | `#B7B1C1` (near headland `#B0AABB`) |
 | 18.5 | Golden hour | `#3A2E62` `#A4527A` `#E8846A` `#F7C27E` `#FBD9A0` | `#A85A78` `#5E3A66` `#36284F` | `#F2A88A` | `#4A2A52` |
 | 19.6 | Dusk | `#1E1C44` `#4E3270` `#A24E78` `#E2846E` `#F0A070` | `#5E3A66` `#2E2448` `#1E1A38` | `#8A4E7A` | `#241838` |
 | 21 | Night | `#0B0C20` `#141634` `#1C1D44` `#2E2A56` `#3A2C5E` | `#1E1A3A` `#120F28` `#0B0B1C` | `#2A2850` | `#08081A` |
@@ -72,6 +72,9 @@ Blend channel by channel (straight RGB) between neighboring keyframes. Golden ho
 
 - **Dayness** ramps 0 → 1 from 6:12 to 7:12 and 1 → 0 from 16:36 to 17:36.
 - Everything blends with dayness: ink cream `#FFF6EA` ↔ navy `#1F1A3A`; shadow plum glow ↔ soft cream glow; accent (evening accent) ↔ plum `#4E3270`; link underlines Sun gold ↔ plum; tinted fills (pills, cells, copy pill) plum tint ↔ cream tint; vignette plum 0.45 fading by ~72% ↔ cream "morning haze" 0.72 fading by ~88%.
+- **Lighter sea (decided 2026-12-28):** midday and afternoon use a paler sky, water and headlands (table above), so navy text stays readable over the sea.
+- **Morning mist (2026-12-28):** cream `#FFF6EA` over the whole scene, 0.3 in the sky rising to 0.62 from the horizon down. It comes in with dayness and burns off evenly from 6:48 to noon. None at other hours.
+- **Text strength by day (2026-12-28):** dimmed home page text (nav, dates, bullets, labels, project numbers, hints) goes to full ink while the sky is light. The footer stays at ~90%.
 - Drive it all from CSS variables written once per frame (ink, ink RGB for lines, accent, underline, tint, shadow, vignette opacities).
 
 ### Mode behavior
