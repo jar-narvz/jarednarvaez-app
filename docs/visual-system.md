@@ -18,6 +18,7 @@ The site is one evening. The background is fixed and shifts as you scroll: golde
   - **Stars:** no white or visitor stars behind the page's text (scrolling tech rows count as whole rows). The visitor's own star always shows, and star labels never hide visitor stars.
   - **Grain:** half opacity, 0.035 → 0.11.
 - **Vignette:** part of each sky keyframe (color, strength, reach) and blends with it. All evening keyframes: plum at 0.45. The day theme adds its own keyframes.
+- **Desktop text shade (decided 2026-12-28):** a second plum layer over the vignette, painted before the blur: radial, centered at (170, 200), radius 300 in the 680×380 space, strength 0.3 at the center, 92% of that halfway out, 0 at the edge, so it's gone before the sun. Fades out with dayness.
 - **Scroll blending:** golden hour → dusk over the first half of the page, dusk → night over the second; the sun sinks as you go: about half set at dusk (halfway, where its color nearly matches the horizon glow) and fully below the horizon at night. Colors mix channel by channel (straight RGB), as in the prototype.
 - **Keyframes (sky top → horizon / water):**
 
@@ -114,7 +115,7 @@ Blend channel by channel (straight RGB) between neighboring keyframes. Golden ho
 
 - **Placement:** editorial left, text block starts at the 96px left margin, vertically centered (slightly above middle). Sits on the left-side vignette. Right side left open to the sun and horizon.
 - **Order (top to bottom):** small round portrait (~84px, 2px cream border) → stacked name → hero line → "currently" line with sparkle.
-- **Supporting text (prototype values, tune later):** hero line Schibsted Grotesk 20px (was 18px; tuned 2026-10-19), cream at ~78%; "currently" line 14px in the accent color; nav top-right, 14px weight 500, cream at ~82%; the "jn" mark at top left (decided 2026-10-30, see Subpages → Mark).
+- **Supporting text (prototype values, tune later):** hero line Schibsted Grotesk 20px (was 18px; tuned 2026-10-19), full-strength cream (was ~78%; 2026-12-28); "currently" line 14px in the accent color; nav top-right, 14px weight 500, cream at ~82%; the "jn" mark at top left (decided 2026-10-30, see Subpages → Mark).
 - **Nav:** about · experience · projects · résumé · contact, lowercase, 28px apart ("projects" goes to /projects, decided 2026-10-30); sky controls (16px line icons) after a wider gap; right edge on the 96px margin, 40px from the top (24px side margin on phones); hides on scroll down, returns after ~30px of scroll up, fading in almost in place (2026-12-27); no visible background: text behind it dissolves into a copy of the sky's own top strip, solid to 56px and gone by 166px (`SkyFade.tsx`, 2026-12-27); phone menu full screen, Newsreader 36px links over plum `#2A1630` at 60% with blur.
 - **Rule:** the name is the only focal point. Nothing in the hero should be bigger or brighter than it.
 - **Phone margin:** 24px side margin, a placeholder until the hero step.
