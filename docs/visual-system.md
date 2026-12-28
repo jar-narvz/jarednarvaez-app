@@ -60,7 +60,7 @@ The full 24-hour cycle (dawn, sunrise, midday, afternoon, deep midnight) is unde
 | 19.6 | Dusk | `#1E1C44` `#4E3270` `#A24E78` `#E2846E` `#F0A070` | `#5E3A66` `#2E2448` `#1E1A38` | `#8A4E7A` | `#241838` |
 | 21 | Night | `#0B0C20` `#141634` `#1C1D44` `#2E2A56` `#3A2C5E` | `#1E1A3A` `#120F28` `#0B0B1C` | `#2A2850` | `#08081A` |
 
-Blend channel by channel (straight RGB) between neighboring keyframes. Golden hour, dusk and night match the evening keyframes above; where `docs/reference/sky-prototype.html` has richer geometry for those three, it still wins.
+Blend channel by channel (straight RGB) between neighboring keyframes. **Quick sunset (decided 2026-12-28):** afternoon holds until 17:00 and golden hour is there by 17:36, then holds to 18:30. Golden hour, dusk and night match the evening keyframes above; where `docs/reference/sky-prototype.html` has richer geometry for those three, it still wins.
 
 ### Sun, stars, grain
 
@@ -70,10 +70,11 @@ Blend channel by channel (straight RGB) between neighboring keyframes. Golden ho
 
 ### Day text theme and blending
 
-- **Dayness** ramps 0 → 1 from 6:12 to 7:12 and 1 → 0 from 16:36 to 17:36.
+- **Dayness** ramps 0 → 1 from 6:12 to 7:12 and 1 → 0 from 17:06 to 17:36 (was 16:36 to 17:36; 2026-12-28). The text switches between navy and cream in the middle tenth of each ramp, around 6:42 and 17:21.
 - Everything blends with dayness: ink cream `#FFF6EA` ↔ navy `#1F1A3A`; shadow plum glow ↔ soft cream glow; accent (evening accent) ↔ plum `#4E3270`; link underlines Sun gold ↔ plum; tinted fills (pills, cells, copy pill) plum tint ↔ cream tint; vignette plum 0.45 fading by ~72% ↔ cream "morning haze" 0.72 fading by ~88%.
 - **Lighter sea (decided 2026-12-28):** midday and afternoon use a paler sky, water and headlands (table above), so navy text stays readable over the sea.
-- **Morning mist (2026-12-28):** cream `#FFF6EA` over the whole scene, 0.3 in the sky rising to 0.62 from the horizon down. It comes in with dayness and burns off evenly from 6:48 to noon. None at other hours.
+- **Morning mist (2026-12-28):** cream `#FFF6EA` over the whole scene, 0.3 in the sky rising to 0.62 from the horizon down. It comes in with dayness and burns off evenly from 6:48 to noon. A thinner late-afternoon mist (0.6 of that) gathers from 15:30 to 16:45 and goes with dayness at sunset. None at other hours.
+- **Sunset shade while reading (decided 2026-12-28, "smoother + lighter"):** in the fixed modes, plum `#2A1630` over the whole scene, painted before the blur: 0.3 at the top, 0.6 at 30% of the way to the horizon, 0.75 at the horizon, 0.45 at the bottom, all × 0.6. By hour it comes in as dayness falls (17:06 → 17:36), is full until 18:30 and gone by 20:30. By scroll it eases in (smoothstep) from the top of the page to 1.6 screens down, so the hero keeps its full sunset. Scroll mode has none.
 - **Text strength by day (2026-12-28):** dimmed home page text (nav, dates, bullets, labels, project numbers, hints) goes to full ink while the sky is light. The footer stays at ~90%.
 - Drive it all from CSS variables written once per frame (ink, ink RGB for lines, accent, underline, tint, shadow, vignette opacities).
 
@@ -86,7 +87,7 @@ Blend channel by channel (straight RGB) between neighboring keyframes. Golden ho
 - **Connect in daytime:** visitor stars invisible, hint reads "stars come out at night", placing disabled.
 - **Nav order (right side):** links → "sunset" pill (only when not in scroll mode) → light/dark button → **mini dial, last on the far right**. On phones: "menu" button, then the same sky controls, with the mini dial still rightmost (sky controls stay visible, not hidden in the menu).
 - **Mini dial (nav button):** 22px ring with an inner ring and a gold dot that sits at the sky's current hour (noon at top, midnight at bottom, 6 am left, 6 pm right), so it previews the time before it's clicked. The dot moves live as the visitor scrolls or changes modes.
-- **Dial (opens below the mini dial):** click the mini dial and the full dial grows down from it (scale 0 → 1 from its top-right, ~450ms, slight overshoot), floating on the sky with no panel or box. ~190px: a ring with 24 hour ticks (longer at 0, 6, 12, 18), labels noon / 6p / midnight / 6a, a center readout of the time (Newsreader ~22px) and its name (golden hour, dusk, night, midnight, dawn, sunrise, midday, afternoon), and a sun handle on the ring (accent circle, cream center by day, dark center at night). Drag the handle or click anywhere on the ring to set the hour (snaps to 15 min); the sky follows instantly. Arrow keys step 15 min. Below the dial: "my time" (local time toggle) and "close". Clicking outside closes it. The nav stays visible (doesn't hide on scroll) while the dial is open.
+- **Dial (opens below the mini dial):** click the mini dial and the full dial grows down from it (scale 0 → 1 from its top-right, ~450ms, slight overshoot), floating on the sky with no panel or box. On desktop (768px and up), page text fades into the sky around it over 300ms, and a soft glow in the live tint sits behind it: 64% at the center, a long eased fade, no visible edge (`TimeDial.css`, 2026-12-28). Phones have a frosted panel instead. All its text is full strength. ~190px: a ring with 24 hour ticks (longer at 0, 6, 12, 18), labels noon / 6p / midnight / 6a, a center readout of the time (Newsreader ~22px) and its name (golden hour, dusk, night, midnight, dawn, sunrise, midday, afternoon), and a sun handle on the ring (accent circle, cream center by day, dark center at night). Drag the handle or click anywhere on the ring to set the hour (snaps to 15 min); the sky follows instantly. Arrow keys step 15 min. Below the dial: "my time" (local time toggle) and "close". Clicking outside closes it. The nav stays visible (doesn't hide on scroll) while the dial is open.
 - **Accessibility:** the dial is a `role="slider"` (0–24) with `aria-valuetext` like "7:30 pm"; the mini dial is a button with `aria-expanded`. Reduce Motion: the dial appears without the grow animation.
 
 ## Color
@@ -582,7 +583,7 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 | Sky | White pixel stars fade in and twinkle | Darkness | Brightness 0 → 0.3 → 1; each twinkles 20–100% of its brightness | Shown, no twinkle |
 | Sky | Cloud drift | Always | Sideways sway up to 14 units, one sway ~42s | Still |
 | Sky modes *(after launch)* | Hour change (light/dark button, "my time", sunset pill) animates the shorter way around the clock; sun moves along its arc | Mode or hour change | ~1.2s smoothstep | Instant |
-| Sky modes *(after launch)* | Day text theme blend (ink cream ↔ navy, accent ↔ plum, vignette plum ↔ cream haze, tints) | Hour | Follows dayness ramp (6:12–7:12, 16:36–17:36) | Stays on |
+| Sky modes *(after launch)* | Day text theme blend (ink cream ↔ navy, accent ↔ plum, vignette plum ↔ cream haze, tints) | Hour | Follows dayness ramp (6:12–7:12, 17:06–17:36) | Stays on |
 | Nav (every page) | Hide on scroll down, return on scroll up, stepping aside for a story's stars | Scroll down 6px / up 30px; pointing at a star or jumping | Opacity 350ms ease + 10px drift 450ms `cubic-bezier(.4,0,.2,1)`; stays visible while the menu or dial is open | Instant |
 | Nav (every page) | The sky fade behind it flows down and back up, dissolving the text behind | With the nav | 450ms `cubic-bezier(.4,0,.2,1)` | Instant |
 | Nav (phones) | Full-screen menu opens: backdrop fades in, links rise 10px and fade in one by one; closes with a fade | "menu" / "close" / link tap | Open 250ms fade; links 350ms ease, delay 60 + 40·*i* ms; close 200ms fade | Instant |
@@ -598,6 +599,8 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 | Subpages *(after launch)* | Light/dark toggle icon swap: the new icon (sun or moon) spins in; the background and text switch palette version | Toggle click | rotate −90° → 0, scale 0.6 → 1, fade; 350ms `cubic-bezier(.3,1.4,.5,1)` | Instant |
 | Nav *(after launch)* | Mini dial's gold dot travels around its ring to the current hour | Every frame | Follows the sky | Stays (it shows state) |
 | Nav *(after launch)* | Time dial grows down from the mini dial / shrinks back | Mini dial click / "close" / click outside | Open: scale 0 → 1 from top-right, 450ms `cubic-bezier(.3,1.3,.5,1)`. Close: scale → 0 + fade, 220ms ease-in | Instant |
+| Nav *(after launch)* | Page text fades into the sky around the open dial (desktop) | Dial opens / starts to close | 300ms ease | Instant |
+| Sky modes *(after launch)* | Sunset shade comes in as you scroll off the hero, about 17:06–20:30 | Scroll | Smoothstep over 1.6 screens | Stays on |
 | Hero (and labels) | Sparkle twinkle | Always | Opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite | Still |
 | Tech stack | Two pill rows loop, alternating directions; pause on hover | Always / hover | Linear, about 26 and 23 px/s (rows 1–2); loop time follows row length | Rows stay still |
 | Experience + projects | Round "+" toggles rotate 45° into "×", border turns accent | Click | 400ms `cubic-bezier(.3,1.4,.5,1)` | Instant |
