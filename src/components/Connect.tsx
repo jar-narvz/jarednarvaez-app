@@ -30,7 +30,7 @@ export default function Connect() {
       id="contact"
       className="relative flex min-h-[calc(100svh-var(--footer-height))] items-center pl-(--content-l) pr-(--content-r) [text-shadow:var(--text-shadow)]"
     >
-      <ContactBlock ref={blockRef} />
+      <ContactBlock ref={blockRef} brightOnPhones />
       <StarLabel sectionRef={sectionRef} blockRef={blockRef} />
       <YouLabel sectionRef={sectionRef} />
       <StarHint />

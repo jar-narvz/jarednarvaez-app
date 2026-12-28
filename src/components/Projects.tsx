@@ -137,7 +137,7 @@ function ProjectRow({
       >
         {/* Row header: number · title · type/year. On phones type/year drops under the title. */}
         <div className="group grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 py-3.5 max-sm:grid-cols-[28px_minmax(0,1fr)]">
-          <span className="text-[13px] text-ink/60 tabular-nums">
+          <span className="text-[13px] text-ink/60 portrait:text-ink tabular-nums">
             {String(index + 1).padStart(2, "0")}
           </span>
           {/* Ink, turning accent on hover only: with every project open, the spec's "accent while
@@ -145,7 +145,7 @@ function ProjectRow({
           <h3 className="font-serif text-[clamp(24px,3vw,30px)] leading-[1.15] font-normal tracking-[-0.015em] transition-colors duration-300 group-hover:text-accent motion-reduce:transition-none">
             {project.title}
           </h3>
-          <p className="text-right text-[13px] leading-[1.4] text-ink/70 max-sm:col-start-2 max-sm:row-start-2 max-sm:text-left">
+          <p className="text-right text-[13px] leading-[1.4] text-ink/70 portrait:text-ink max-sm:col-start-2 max-sm:row-start-2 max-sm:text-left">
             {project.type}
             <br />
             {project.year}

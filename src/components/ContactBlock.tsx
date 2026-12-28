@@ -10,7 +10,8 @@ import { links } from "@/data/links";
 // The contact block (docs/visual-system.md → Connect → Contact block), shared by the home page's
 // connect section and the end of every subpage (Subpages → Subpage header and contact block,
 // decided 2026-10-30): label → heading → line → email with a "copy" pill → LinkedIn · GitHub ·
-// Résumé. Layout values follow docs/reference/home-mockup.html.
+// Résumé. Layout values follow docs/reference/home-mockup.html. `brightOnPhones` is the home page's
+// full-strength phone text (2026-12-28); subpages have a calmer background and keep the dimmed line.
 
 /** How long the pill says "copied" (Motion inventory: instant swap, 1.4s). */
 const COPIED_MS = 1400;
@@ -21,12 +22,12 @@ const CONTACT_LINKS = [
   { label: "Résumé", href: links.resume },
 ];
 
-export default function ContactBlock({ ref }: { ref?: Ref<HTMLDivElement> }) {
+export default function ContactBlock({ ref, brightOnPhones }: { ref?: Ref<HTMLDivElement>; brightOnPhones?: boolean }) {
   return (
     <div ref={ref} className="w-[min(320px,100%)]">
       <SectionLabel>{connect.label}</SectionLabel>
       <SectionHeading>{connect.heading}</SectionHeading>
-      <p className="mt-2.5 text-[17px] text-ink/88">{connect.line}</p>
+      <p className={`mt-2.5 text-[17px] text-ink/88 ${brightOnPhones ? "portrait:text-ink" : ""}`}>{connect.line}</p>
 
       <p className="mt-4.5 flex flex-wrap items-center gap-2.5 text-[17px] font-medium">
         <span id="contact-email">{links.email}</span>

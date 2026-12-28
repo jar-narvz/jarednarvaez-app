@@ -140,7 +140,7 @@ function RoleRow({
           </p>
           {/* Tabular numerals on the dates only: in Schibsted they also widen the comma, which
               reads as "Berkeley , CA" in the location. */}
-          <p className="mt-0.5 text-[14px] tracking-[0.02em] text-ink/75">
+          <p className="mt-0.5 text-[14px] tracking-[0.02em] text-ink/75 portrait:text-ink">
             <span className="tabular-nums">
               {role.start} – {role.end ?? "Present"}
             </span>{" "}
