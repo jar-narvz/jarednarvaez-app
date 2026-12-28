@@ -189,6 +189,7 @@ export default function Sky() {
       if (moment !== lastMoment) {
         lastMoment = moment;
         const theme = themeAt(textDayness(day), eveningAccent);
+        document.documentElement.dataset.sky = day > 0.5 ? "day" : "evening";
         root.setProperty("--ink", theme.ink);
         root.setProperty("--accent", theme.accent);
         root.setProperty("--underline", theme.underline);
@@ -303,6 +304,7 @@ export default function Sky() {
       cancelAnimationFrame(loop);
       cancelAnimationFrame(pending);
       reducedMotion.removeEventListener("change", updateMotion);
+      delete document.documentElement.dataset.sky;
     };
   }, [home]);
 

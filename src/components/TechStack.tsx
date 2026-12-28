@@ -20,7 +20,7 @@ export default function TechStack() {
     >
       <SectionLabel>{techStack.label}</SectionLabel>
       <SectionHeading>{techStack.heading}</SectionHeading>
-      <p className="mt-2.5 max-w-[55ch] text-[17px] text-ink/90 portrait:text-ink">{techStack.line}</p>
+      <p className="mt-2.5 max-w-[55ch] text-[17px] text-ink/90 portrait:text-ink day:text-ink">{techStack.line}</p>
 
       <div className="mt-9 flex flex-col gap-5.5 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]">
         {techStack.rows.map((row, i) => (

@@ -77,7 +77,7 @@ export default function Nav() {
                 transition={shiftTransition(!!reduceMotion)}
                 // Hidden on phones (its links live in the menu), so the row's baseline comes from
                 // the "menu" button and the mark lines up with it.
-                className={`pointer-events-auto hidden text-[14px] font-medium text-ink/82 md:block ${SHADOW}`}
+                className={`pointer-events-auto hidden text-[14px] font-medium text-ink/82 day:text-ink md:block ${SHADOW}`}
               >
                 {/* Desktop: the five links in a row. */}
                 <ul className="flex items-center gap-7">
@@ -89,7 +89,7 @@ export default function Nav() {
                 </ul>
               </motion.nav>
 
-              <div className={`pointer-events-auto flex items-center gap-3 text-[14px] font-medium text-ink/82 md:ml-8 ${SHADOW}`}>
+              <div className={`pointer-events-auto flex items-center gap-3 text-[14px] font-medium text-ink/82 day:text-ink md:ml-8 ${SHADOW}`}>
                 {/* Phones: the links live behind this button, before the sky controls. */}
                 <motion.button
                   type="button"

@@ -140,7 +140,7 @@ function RoleRow({
           </p>
           {/* Tabular numerals on the dates only: in Schibsted they also widen the comma, which
               reads as "Berkeley , CA" in the location. */}
-          <p className="mt-0.5 text-[14px] tracking-[0.02em] text-ink/75 portrait:text-ink">
+          <p className="mt-0.5 text-[14px] tracking-[0.02em] text-ink/75 portrait:text-ink day:text-ink">
             <span className="tabular-nums">
               {role.start} – {role.end ?? "Present"}
             </span>{" "}
@@ -159,7 +159,7 @@ function RoleRow({
         >
           {/* Bullet text in the dates' grey: cream at 82% inside this 92% block ≈ the dates' 75%
               (Jared, 2026-10-19). The dots keep the full ink color. */}
-          <ul className="list-disc space-y-2 pl-4.5 text-[15px] leading-[1.6] text-ink/82 marker:text-ink">
+          <ul className="list-disc space-y-2 pl-4.5 text-[15px] leading-[1.6] text-ink/82 day:text-ink marker:text-ink">
             {role.bullets.map((bullet) => (
               <li key={bullet}>{bullet}</li>
             ))}

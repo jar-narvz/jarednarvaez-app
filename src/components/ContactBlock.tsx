@@ -27,7 +27,7 @@ export default function ContactBlock({ ref, brightOnPhones }: { ref?: Ref<HTMLDi
     <div ref={ref} className="w-[min(320px,100%)]">
       <SectionLabel>{connect.label}</SectionLabel>
       <SectionHeading>{connect.heading}</SectionHeading>
-      <p className={`mt-2.5 text-[17px] text-ink/88 ${brightOnPhones ? "portrait:text-ink" : ""}`}>{connect.line}</p>
+      <p className={`mt-2.5 text-[17px] text-ink/88 ${brightOnPhones ? "portrait:text-ink day:text-ink" : ""}`}>{connect.line}</p>
 
       <p className="mt-4.5 flex flex-wrap items-center gap-2.5 text-[17px] font-medium">
         <span id="contact-email">{links.email}</span>

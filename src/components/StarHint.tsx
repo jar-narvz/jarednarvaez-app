@@ -49,10 +49,10 @@ export default function StarHint() {
 
   // The lines share one grid cell, so they fade over each other in place.
   return (
-    <p ref={ref} className="pointer-events-none absolute right-(--content-r) bottom-12 grid justify-items-end text-right text-[13px] text-ink/85 portrait:text-ink [text-shadow:var(--text-shadow)]">
+    <p ref={ref} className="pointer-events-none absolute right-(--content-r) bottom-12 grid justify-items-end text-right text-[13px] text-ink/85 portrait:text-ink day:text-ink [text-shadow:var(--text-shadow)]">
       <span aria-hidden={!invite} className={`${fade} ${invite ? "opacity-100" : "opacity-0"}`}>
         <b className="font-medium text-accent">{starHint.dark.action}</b> {starHint.dark.rest}
-        <span className="mt-0.5 block text-[12px] text-ink/60 portrait:text-ink">{connect.privacyNote}</span>
+        <span className="mt-0.5 block text-[12px] text-ink/60 portrait:text-ink day:text-ink">{connect.privacyNote}</span>
       </span>
       <span aria-hidden={!night} className={`${fade} ${night ? "opacity-100" : "opacity-0"}`}>
         {starHint.day}

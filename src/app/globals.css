@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `day:` applies while the home sky is light (Sky.tsx sets data-sky). Dimmed text goes to full ink
+   there, since navy at 60–90% is too faint over the daytime sea (Jared, 2026-12-28). */
+@custom-variant day (&:where(:root[data-sky="day"] *));
+
 :root {
   /* Fixed palette (docs/visual-system.md → Color). These never change. */
   --cream: #fff6ea;
