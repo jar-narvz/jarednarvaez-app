@@ -12,13 +12,17 @@ export type SubpagePalette = { dark: SubpageLook; light: SubpageLook };
 // abstract scene doesn't draw most of them.
 const base = (over: Partial<SkyKeyframe>): SkyKeyframe => ({ ...dusk, ...over });
 
-/** Teal sea: deep teal into a golden-hour band (dark); pale seafoam into warm sand (light). */
+/**
+ * Teal sea: deep teal into a dusky clay band (dark); pale seafoam into warm sand (light). The dark
+ * bottom was a bright sand (#E8B48A) with a gold glow, where cream text and gold headings washed
+ * out; "deeper sand" (Jared, 2026-12-28) keeps it dark enough for 4.5:1 behind text.
+ */
 export const TEAL_SEA: SubpagePalette = {
   dark: {
     sky: base({
-      sky: ["#0E1E2A", "#123A44", "#1E5A5E", "#3E8A7E", "#E8B48A"],
-      clouds: ["#163640", "#1E4C52", "#2A6A68", "#4E9A88", "#C49A7A"],
-      sun: "#F7C27E",
+      sky: ["#0E1E2A", "#123A44", "#1B4F55", "#2A6660", "#8C5E4C"],
+      clouds: ["#163640", "#1E4C52", "#245C5C", "#2F7468", "#86604F"],
+      sun: "#94643F",
       sunY: 300,
       stars: 0.2,
       vignette: "#0A1A22",
