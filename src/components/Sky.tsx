@@ -11,9 +11,11 @@ import {
   grainAtHour,
   hourAtScroll,
   keyframeAtHour,
+  readingDepth,
   shorterWay,
   starsAtHour,
   sunAt,
+  sunsetShadeAtHour,
 } from "@/lib/sky/hours";
 import { drawStarGlow } from "@/lib/sky/constellation";
 import { SUN_GOLD } from "@/lib/sky/palette";
@@ -34,7 +36,7 @@ import { textDayness, themeAt } from "@/lib/sky/theme";
 import { GRAIN_FRAME_MS, grainFrames } from "@/lib/sky/texture";
 
 /** The sky's values that can differ from the 24-hour clock's (scroll mode keeps the prototype's). */
-type Moment = { hour: number; sunX: number; stars: number; grain: number; accent: string };
+type Moment = { hour: number; sunX: number; stars: number; grain: number; shade: number; accent: string };
 
 /** Film grain on phones, as a share of the desktop's: text there has no calm side (2026-12-28). */
 const PHONE_GRAIN = 0.5;
@@ -121,10 +123,13 @@ export default function Sky() {
       let day = 0;
       let eveningAccent = accentAt(t);
       let hour = hourAtScroll(t);
+      // The fixed evening sky dims a little once you scroll into the text.
+      const depth = readingDepth(window.scrollY / h);
+      const shadeAt = (x: number) => depth * sunsetShadeAtHour(x);
       if (fixed !== null) {
         hour = fixed;
         day = dayness(fixed);
-        k = { ...keyframeAtHour(fixed), day };
+        k = { ...keyframeAtHour(fixed), day, shade: shadeAt(fixed) };
         grainLevel = grainAtHour(fixed);
         eveningAccent = SUN_GOLD;
       }
@@ -135,7 +140,7 @@ export default function Sky() {
           glide = null;
         } else {
           // Colors, sun height and dayness follow the clock as it turns. Scroll mode keeps the
-          // prototype's fixed sun x, its own star curve and its Starlight accent, so those blend
+          // prototype's fixed sun x, its own star curve, no shade and its Starlight accent, so those blend
           // from where the glide started to where it ends: nothing jumps when it lands.
           const e = smoothstep(progress, 0, 1);
           const { from } = glide;
@@ -145,6 +150,7 @@ export default function Sky() {
             sunX: k.sunX ?? sunAt(18.5).x,
             stars: k.stars,
             grain: grainLevel,
+            shade: k.shade ?? 0,
             accent: eveningAccent,
           };
           const settle = (clock: (h: number) => number, pick: (m: Moment) => number) =>
@@ -155,13 +161,14 @@ export default function Sky() {
             day,
             sunX: settle((x) => sunAt(x).x, (m) => m.sunX),
             stars: Math.min(1, Math.max(0, settle(starsAtHour, (m) => m.stars))),
+            shade: Math.min(1, Math.max(0, settle(shadeAt, (m) => m.shade))),
           };
           grainLevel = settle(grainAtHour, (m) => m.grain);
           eveningAccent = mixColor(from.accent, eveningAccent, e);
         }
       }
 
-      painted = { hour, sunX: k.sunX ?? sunAt(18.5).x, stars: k.stars, grain: grainLevel, accent: eveningAccent };
+      painted = { hour, sunX: k.sunX ?? sunAt(18.5).x, stars: k.stars, grain: grainLevel, shade: k.shade ?? 0, accent: eveningAccent };
       publishShownHour(hour);
       // Portrait screens (phones) get the tall version of the coast.
       const tall = w < h;
