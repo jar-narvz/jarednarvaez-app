@@ -21,8 +21,8 @@ The main design doc: principles and current state, one line per decision. Full s
 - **Signature ideas:** draggable photo scrapbook (beyond code), leave a star (connect: visitors add a gold pixel star to the night sky), live widgets like now playing and location (hero "currently" line).
 - **Sky:** fixed background shifting golden hour → sunset → dusk → night with stars as you scroll.
 - **Scroll sky timing:** follows overall page scroll progress, not sections. Hero is always golden hour, connect is always full night, everything between stretches to fit.
-- **Background:** open coast sunset, heavily blurred then pixelated into 4px squares on every screen, with film grain (only) that builds as the sky darkens. Phones get a recomposed tall coast (option C).
-- **Text:** warm cream with a soft plum shadow and a left-side vignette, widened ~25% site-wide (fades out ~72% across in the evening, ~88% in the day).
+- **Background:** open coast sunset, heavily blurred then pixelated into 4px squares on every screen, with film grain (only) that builds as the sky darkens. Phones get a recomposed tall coast (option C), with a plum shade behind the text, no stars behind text and half the grain (decided 2026-12-28).
+- **Text:** warm cream with a soft plum shadow and a left-side vignette, widened ~25% site-wide (fades out ~72% across in the evening, ~88% in the day). On phones the home page's dimmed text goes to full strength (decided 2026-12-28).
 - **Accent:** Starlight → Sun gold text as the sky darkens, with a Sun gold four-point sparkle and link underlines.
 - **Type:** Newsreader headings + Schibsted Grotesk body; IBM Plex Mono in the tech stack pills only (decided 2026-10-19). Hero name stacked with italic surname, tight spacing.
 - **Motion:** slow cloud drift, stars twinkle in at dusk. Reduce Motion freezes grain, stars and clouds; scroll blending stays on.

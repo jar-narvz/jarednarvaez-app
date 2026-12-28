@@ -12,6 +12,11 @@ The site is one evening. The background is fixed and shifts as you scroll: golde
 - **Texture:** animated film grain that starts very faint at golden hour and builds as the sky darkens (lighter when bright), opacity 0.07 → 0.22. Grain only: the hybrid (dither → grain) was compared in the build and retired; shimmer dropped (reads as low resolution).
 - **Pixel size:** squares stay 4px on every screen (the low-res canvas is sized from the screen), not a fixed 170×95 canvas.
 - **Phones:** option C, the coast recomposed for a tall portrait screen. The sun sets the same way as on desktop. A 380×760 design space: horizon at 600, x narrowed ×380/680, vignette centered at (56, 300) with radius 300.
+- **Phone readability (decided 2026-12-28, "calmest"):** on portrait screens the home page's text runs across the whole sky, so four things change. Desktop keeps the values elsewhere in this doc.
+  - **Text shade:** a second plum layer over the vignette, painted before the blur: radial, centered at (130, 390), radius 330 in the 380×760 space, strength 0.55 at the center, 92% of that halfway out, 0 at the edge. It fades out with dayness; the day theme keeps only its cream haze.
+  - **Text strength:** full ink instead of the dimmed values for the hero line, intro paragraph and fact labels, tech stack line, experience dates, project numbers and type/year, contact line, and the leave-a-star hint and privacy note. Experience bullets, nav and footer keep theirs, and so does the contact block on subpages.
+  - **Stars:** no white or visitor stars behind the page's text (scrolling tech rows count as whole rows). The visitor's own star always shows, and star labels never hide visitor stars.
+  - **Grain:** half opacity, 0.035 → 0.11.
 - **Vignette:** part of each sky keyframe (color, strength, reach) and blends with it. All evening keyframes: plum at 0.45. The day theme adds its own keyframes.
 - **Scroll blending:** golden hour → dusk over the first half of the page, dusk → night over the second; the sun sinks as you go: about half set at dusk (halfway, where its color nearly matches the horizon glow) and fully below the horizon at night. Colors mix channel by channel (straight RGB), as in the prototype.
 - **Keyframes (sky top → horizon / water):**
@@ -445,7 +450,7 @@ The page ends at full night. On the left, a contact block. The open sky to the r
 
 ### How it behaves across the page and sky modes
 
-- **Visitor stars are part of the sky,** the same fixed background behind the whole page. They're **visible everywhere** the sky is dark, exactly like the white stars, using the same brightness rule: 0 at golden hour → 0.3 at dusk → 1 at night. In scroll mode they fade in as you scroll toward connect; in dark (fixed night) mode they're visible behind every section.
+- **Visitor stars are part of the sky,** the same fixed background behind the whole page. They're **visible everywhere** the sky is dark (except behind text on phones, see Background → Phone readability), exactly like the white stars, using the same brightness rule: 0 at golden hour → 0.3 at dusk → 1 at night. In scroll mode they fade in as you scroll toward connect; in dark (fixed night) mode they're visible behind every section.
 - **Interaction is scoped to connect only.** Outside the connect section, in every mode, visitor stars are pure decoration: no hit-testing, no tooltips, no cursor change. Only while the pointer is inside the connect section (and not over the contact block) do hover and placing work.
 - **"Dark enough" to place:** sky star brightness ≥ ~0.95 (scroll mode always reaches this at connect, which is pinned to full night). In fixed modes, placing works only when the chosen hour is night.
 - **Positions** are stored relative to the sky, not pixels: `x` = % of sky width, `y` = % of the height from the top of the sky to the horizon. Map them onto the current canvas (desktop coast or the tall phone coast) so a star sits in the same place on any screen.
@@ -569,7 +574,7 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 |---|---|---|---|---|
 | Sky | Scroll blending golden hour → dusk → night (colors, vignette, accent Starlight → Sun gold) | Page scroll | Follows scroll progress; channel-by-channel RGB; accent eases (smoothstep) over the first third | Stays on (only moves when the visitor scrolls) |
 | Sky | Sun sinks (y 268 → 300 → below horizon), reflection fades | Page scroll / hour | Follows scroll or the 24-hour sun arc | Stays on |
-| Sky | Film grain | Always | 4 noise frames cycled every ~70ms, overlay, opacity 0.07 → 0.22 | Frozen on one frame |
+| Sky | Film grain | Always | 4 noise frames cycled every ~70ms, overlay, opacity 0.07 → 0.22 (half that on phones' home page) | Frozen on one frame |
 | Sky | White pixel stars fade in and twinkle | Darkness | Brightness 0 → 0.3 → 1; each twinkles 20–100% of its brightness | Shown, no twinkle |
 | Sky | Cloud drift | Always | Sideways sway up to 14 units, one sway ~42s | Still |
 | Sky modes *(after launch)* | Hour change (light/dark button, "my time", sunset pill) animates the shorter way around the clock; sun moves along its arc | Mode or hour change | ~1.2s smoothstep | Instant |
