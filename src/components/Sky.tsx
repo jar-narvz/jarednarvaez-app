@@ -15,7 +15,7 @@ import {
   shorterWay,
   starsAtHour,
   sunAt,
-  sunsetShadeAtHour,
+  horizonShadeAtHour,
 } from "@/lib/sky/hours";
 import { drawStarGlow } from "@/lib/sky/constellation";
 import { SUN_GOLD } from "@/lib/sky/palette";
@@ -123,9 +123,9 @@ export default function Sky() {
       let day = 0;
       let eveningAccent = accentAt(t);
       let hour = hourAtScroll(t);
-      // The fixed evening sky dims a little once you scroll into the text.
+      // The fixed dawn and evening skies dim a little once you scroll into the text.
       const depth = readingDepth(window.scrollY / h);
-      const shadeAt = (x: number) => depth * sunsetShadeAtHour(x);
+      const shadeAt = (x: number) => depth * horizonShadeAtHour(x);
       if (fixed !== null) {
         hour = fixed;
         day = dayness(fixed);

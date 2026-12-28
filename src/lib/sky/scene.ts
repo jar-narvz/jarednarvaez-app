@@ -6,7 +6,7 @@ import { DAY_VIGNETTE, type SkyKeyframe } from "./palette";
 
 /**
  * What a scene draws: a keyframe, plus what only the fixed-hour sky sets: the sun's x, the mist and
- * the sunset shade, 0–1 (hours.ts), and dayness, 0–1, which fades the plum vignette into the day's
+ * the horizon shade, 0–1 (hours.ts), and dayness, 0–1, which fades the plum vignette into the day's
  * cream one. Without them, as in scroll mode, the sun stays at x=500, the vignette is plum and
  * there's no mist or shade.
  */
@@ -113,8 +113,8 @@ function drawTextShade(
   ctx.fillRect(0, 0, width, height);
 }
 
-/** Plum over the whole sunset, strongest at the horizon, where the sun and its glow are (hours.ts → sunsetShadeAtHour). */
-function drawSunsetShade(ctx: CanvasRenderingContext2D, k: DrawnSky, width: number, height: number, horizon: number) {
+/** Plum over the whole dawn or sunset, strongest at the horizon, where the sun and its glow are (hours.ts → horizonShadeAtHour). */
+function drawHorizonShade(ctx: CanvasRenderingContext2D, k: DrawnSky, width: number, height: number, horizon: number) {
   const shade = k.shade ?? 0;
   if (shade <= 0) return;
   const layer = ctx.createLinearGradient(0, 0, 0, height);
@@ -199,7 +199,7 @@ function drawCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number) {
   // Plum vignette behind the name, so text stays readable.
   drawVignette(ctx, k, 100, 150, 380, W, H);
   drawTextShade(ctx, k, TEXT_SHADE, W, H);
-  drawSunsetShade(ctx, k, W, H, HORIZON);
+  drawHorizonShade(ctx, k, W, H, HORIZON);
   drawMist(ctx, k, W, H, HORIZON);
 }
 
@@ -270,7 +270,7 @@ function drawTallCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number)
 
   drawVignette(ctx, k, 56, 300, 300, TW, TH);
   drawTextShade(ctx, k, TALL_TEXT_SHADE, TW, TH);
-  drawSunsetShade(ctx, k, TW, TH, T_HORIZON);
+  drawHorizonShade(ctx, k, TW, TH, T_HORIZON);
   drawMist(ctx, k, TW, TH, T_HORIZON);
 }
 

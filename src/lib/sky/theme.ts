@@ -8,10 +8,10 @@ import { CREAM, NAVY, PLUM, PLUM_GLOW, PLUM_TINT, SUN_GOLD } from "./palette";
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /**
- * How much of the sky's dayness ramp the text takes to switch between cream and navy:
- * the middle tenth (option C, Jared's pick in /lab/sky, 2026-10-20): 6 minutes of the morning's
- * hour, 3 of the evening's half hour. Over the full hour, as first specified, the text sat at a mid-grey that nearly matched the sky for much of it. The sky
- * and vignette keep the full ramp.
+ * How much of the sky's dayness ramp the text takes to switch between cream and navy: the middle
+ * tenth (option C, Jared's pick in /lab/sky, 2026-10-20), 2 minutes at sunrise and 3 at sunset.
+ * Over the full ramp, as first specified, the text sat at a mid-grey that nearly matched the sky for
+ * much of it. The sky and vignette keep the full ramp.
  */
 export const TEXT_SWITCH = 6 / 60;
 
