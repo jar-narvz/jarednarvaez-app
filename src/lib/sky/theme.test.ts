@@ -41,7 +41,7 @@ describe("textDayness", () => {
     expect(textDayness(0.3, 1)).toBe(0.3);
   });
 
-  it("switches in the middle 6 minutes of the hour by default", () => {
+  it("switches in the middle tenth of the ramp by default", () => {
     expect(textDayness(0.44)).toBe(0);
     expect(textDayness(0.5)).toBeCloseTo(0.5);
     expect(textDayness(0.56)).toBe(1);

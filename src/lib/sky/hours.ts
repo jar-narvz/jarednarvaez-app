@@ -28,13 +28,17 @@ export function wrapHour(hour: number) {
 }
 
 // Hour → keyframe, in order around the clock. Midnight is at both ends so 21 → 24 blends night
-// into midnight.
+// into midnight. The afternoon holds until 17:00 and golden hour is there by 17:36 (Jared,
+// 2026-12-28): spread over the hours from 16:00 to 18:30, the sky was too dark for navy text and too
+// pale for cream for most of them.
 const DAY_CYCLE: [number, SkyKeyframe][] = [
   [0, midnight],
   [5.3, dawn],
   [6.8, sunrise],
   [12, midday],
   [16, afternoon],
+  [17, afternoon],
+  [17.6, goldenHour],
   [18.5, goldenHour],
   [19.6, dusk],
   [21, night],
@@ -64,26 +68,46 @@ export function starsAtHour(hour: number) {
 export const grainAtHour = (hour: number) => 0.07 + 0.15 * starsAtHour(hour);
 
 /**
- * How much of the day text theme applies, 0–1: rises 6:12 → 7:12, falls 16:36 → 17:36.
- * Part 3 blends the text colors, tints and vignette with it.
+ * How much of the day text theme applies, 0–1: rises 6:12 → 7:12, falls 17:06 → 17:36
+ * as the sun sets. The text colors, tints and vignette blend with it.
  */
 export function dayness(hour: number) {
   const h = wrapHour(hour);
   if (h < 6.2 || h > 17.6) return 0;
   if (h < 7.2) return h - 6.2;
-  if (h > 16.6) return 17.6 - h;
+  if (h > 17.1) return (17.6 - h) / 0.5;
   return 1;
 }
 
 /**
- * How much morning mist lies over the scene, 0–1 (Jared, 2026-12-28). The sea is still dark from
- * sunrise when the text turns navy, so the mist comes in with the day theme and burns off as the
- * sea lightens, gone by noon.
+ * How much mist lies over the scene, 0–1 (Jared, 2026-12-28). It keeps the sea light enough for navy
+ * text. In the morning the sea is still dark from sunrise when the text turns navy, so the mist
+ * comes in with the day theme and burns off by noon. A thinner one gathers from 15:30 to 16:45 and
+ * goes with the day theme at sunset.
  */
 export function mistAtHour(hour: number) {
   const h = wrapHour(hour);
-  return h >= 12 ? 0 : dayness(h) * clamp01((12 - h) / 5.2);
+  const mist = h < 12 ? (12 - h) / 5.2 : Math.min(0.6, (0.6 * (h - 15.5)) / 1.25);
+  return dayness(h) * clamp01(mist);
 }
+
+/**
+ * How strong the plum shade over the sunset is at full reading depth, 0–1: in as the text turns
+ * cream, full until 18:30, gone by 20:30. Without it cream text vanishes crossing the sun and the
+ * horizon. Fixed modes only: in scroll mode the sky darkens as you go anyway.
+ */
+export function sunsetShadeAtHour(hour: number) {
+  const h = wrapHour(hour);
+  if (h < 17.1) return 0;
+  return 0.6 * (1 - dayness(h)) * clamp01((20.5 - h) / 2);
+}
+
+/**
+ * How far into the page's text the visitor is, 0–1, from how many screens they've scrolled. The
+ * hero keeps its full sunset; the shade comes in over 1.6 screens, slowly enough not to be noticed
+ * (over half a screen it was; Jared, 2026-12-28).
+ */
+export const readingDepth = (screens: number) => smoothstep(screens, 0, 1.6);
 
 /** The hour that scroll progress t stands for: golden hour (0) → dusk (0.5) → night (1). */
 export function hourAtScroll(t: number) {
@@ -118,7 +142,7 @@ const HOUR_NAMES: [number, string][] = [
   [6.8, "sunrise"],
   [12, "midday"],
   [16, "afternoon"],
-  [18.5, "golden hour"],
+  [17.6, "golden hour"],
   [19.6, "dusk"],
   [21, "night"],
 ];

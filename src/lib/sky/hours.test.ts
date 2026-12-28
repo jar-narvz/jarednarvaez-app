@@ -10,9 +10,11 @@ import {
   grainAtHour,
   hourAtScroll,
   keyframeAtHour,
+  readingDepth,
   shorterWay,
   starsAtHour,
   sunAt,
+  sunsetShadeAtHour,
   wrapHour,
 } from "./hours";
 import { afternoon, dusk, goldenHour, midday, midnight, night, type SkyKeyframe } from "./palette";
@@ -35,6 +37,12 @@ describe("keyframeAtHour", () => {
     expect(colorsOf(keyframeAtHour(0))).toEqual(colorsOf(midnight));
     expect(colorsOf(keyframeAtHour(12))).toEqual(colorsOf(midday));
     expect(colorsOf(keyframeAtHour(16))).toEqual(colorsOf(afternoon));
+  });
+
+  it("holds the afternoon until 17:00, then sets to golden hour by 17:36", () => {
+    expect(colorsOf(keyframeAtHour(17))).toEqual(colorsOf(afternoon));
+    expect(keyframeAtHour(17.3).sky[0]).toBe(mixColor(afternoon.sky[0], goldenHour.sky[0], 0.5));
+    expect(colorsOf(keyframeAtHour(17.6))).toEqual(colorsOf(goldenHour));
   });
 
   it("is halfway between midday and afternoon at 14:00", () => {
@@ -93,6 +101,12 @@ describe("grainAtHour", () => {
 });
 
 describe("mistAtHour", () => {
+  it("gathers thinly late in the afternoon and goes at sunset", () => {
+    expect(mistAtHour(15.5)).toBe(0);
+    expect(mistAtHour(17)).toBeCloseTo(0.6);
+    expect(mistAtHour(17.6)).toBeCloseTo(0);
+  });
+
   it("is thickest in the early morning and gone by noon", () => {
     expect(mistAtHour(8)).toBeGreaterThan(mistAtHour(10));
     expect(mistAtHour(10)).toBeGreaterThan(0);
@@ -104,13 +118,37 @@ describe("mistAtHour", () => {
   });
 });
 
+describe("sunsetShadeAtHour", () => {
+  it("comes in as the text turns cream, holds to 18:30 and is gone by 20:30", () => {
+    expect(sunsetShadeAtHour(17)).toBe(0);
+    expect(sunsetShadeAtHour(17.6)).toBeCloseTo(0.6);
+    expect(sunsetShadeAtHour(18.5)).toBeCloseTo(0.6);
+    expect(sunsetShadeAtHour(19.5)).toBeCloseTo(0.3);
+    expect(sunsetShadeAtHour(20.5)).toBe(0);
+  });
+
+  it("is never there at night, in the morning or by day", () => {
+    for (const hour of [0, 5, 6.5, 12, 16, 23]) expect(sunsetShadeAtHour(hour)).toBe(0);
+  });
+});
+
+describe("readingDepth", () => {
+  it("leaves the hero alone and is full after 1.6 screens", () => {
+    expect(readingDepth(0)).toBe(0);
+    expect(readingDepth(0.8)).toBeCloseTo(0.5);
+    expect(readingDepth(1.6)).toBe(1);
+    expect(readingDepth(4)).toBe(1);
+  });
+});
+
 describe("dayness", () => {
-  it("rises 6:12 → 7:12, holds through the day, falls 16:36 → 17:36", () => {
+  it("rises 6:12 → 7:12, holds through the day, falls 17:06 → 17:36", () => {
     expect(dayness(6.2)).toBe(0);
     expect(dayness(6.7)).toBeCloseTo(0.5);
     expect(dayness(7.2)).toBeCloseTo(1);
     expect(dayness(12)).toBe(1);
-    expect(dayness(17.1)).toBeCloseTo(0.5);
+    expect(dayness(17.1)).toBe(1);
+    expect(dayness(17.35)).toBeCloseTo(0.5);
     expect(dayness(17.6)).toBeCloseTo(0);
     expect(dayness(18.5)).toBe(0);
     expect(dayness(0)).toBe(0);
@@ -140,6 +178,8 @@ describe("dial helpers", () => {
     expect(hourName(5.3)).toBe("dawn");
     expect(hourName(7)).toBe("sunrise");
     expect(hourName(13)).toBe("midday");
+    expect(hourName(17.5)).toBe("afternoon");
+    expect(hourName(17.75)).toBe("golden hour");
     expect(hourName(18.5)).toBe("golden hour");
     expect(hourName(20)).toBe("dusk");
     expect(hourName(23)).toBe("night");
