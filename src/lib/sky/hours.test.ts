@@ -5,6 +5,7 @@ import {
   formatHour,
   glideHour,
   hourName,
+  mistAtHour,
   isDarkHour,
   grainAtHour,
   hourAtScroll,
@@ -16,10 +17,10 @@ import {
 } from "./hours";
 import { afternoon, dusk, goldenHour, midday, midnight, night, type SkyKeyframe } from "./palette";
 
-/** Everything but the sun's position and the stars, which hours.ts works out on its own. */
-const colorsOf = (k: SkyKeyframe & { sunX?: number }) => {
-  const { sunX, sunY, stars, ...rest } = k;
-  void [sunX, sunY, stars];
+/** Everything but the sun's position, the stars and the mist, which hours.ts works out on its own. */
+const colorsOf = (k: SkyKeyframe & { sunX?: number; mist?: number }) => {
+  const { sunX, sunY, stars, mist, ...rest } = k;
+  void [sunX, sunY, stars, mist];
   return rest;
 };
 
@@ -88,6 +89,18 @@ describe("grainAtHour", () => {
   it("is 0.07 in daylight and 0.22 under full stars", () => {
     expect(grainAtHour(12)).toBe(0.07);
     expect(grainAtHour(0)).toBeCloseTo(0.22);
+  });
+});
+
+describe("mistAtHour", () => {
+  it("is thickest in the early morning and gone by noon", () => {
+    expect(mistAtHour(8)).toBeGreaterThan(mistAtHour(10));
+    expect(mistAtHour(10)).toBeGreaterThan(0);
+    expect(mistAtHour(12)).toBe(0);
+  });
+
+  it("is never there while the text is cream", () => {
+    for (const hour of [0, 5, 6.2, 18.5, 19.6, 21, 23]) expect(mistAtHour(hour)).toBe(0);
   });
 });
 

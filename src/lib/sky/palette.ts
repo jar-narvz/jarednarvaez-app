@@ -122,27 +122,29 @@ export const sunrise: SkyKeyframe = {
   ...EVENING_VIGNETTE,
 };
 
+// Midday and afternoon are the "lighter sea" (Jared, 2026-12-28): navy text runs over the water and
+// the headlands, which were as dark as the text. Paler, they keep it at 4.5:1 or better.
 export const midday: SkyKeyframe = {
-  sky: ["#4F86C6", "#74A4D8", "#9CC2E6", "#C4DDF0", "#E2EEF6"],
+  sky: ["#7FAEDD", "#98C0E8", "#B2D2EE", "#CFE3F3", "#E2EEF6"],
   clouds: ["#F6F4F0", "#F6F4F0", "#F6F4F0", "#F6F4F0", "#F6F4F0"],
   sun: "#FFFBEE",
   sunY: 187.4,
-  water: ["#6E9CC4", "#3F6E9C", "#2A4E78"],
-  land: "#4A5A6E",
-  near: "#4A5A6E",
+  water: ["#A9CADF", "#8FB8D4", "#8BB4D1"],
+  land: "#A8B8C5",
+  near: "#9FB2C1",
   reflection: 0.55,
   stars: 0,
   ...EVENING_VIGNETTE,
 };
 
 export const afternoon: SkyKeyframe = {
-  sky: ["#5A7FB8", "#86A2CC", "#B8C4D8", "#E6D8C4", "#F4E2C4"],
+  sky: ["#86A6D2", "#A0B8DA", "#C2CDDE", "#E6D8C4", "#F4E2C4"],
   clouds: ["#F4E6D8", "#F4E6D8", "#F4E6D8", "#F4E6D8", "#F4E6D8"],
   sun: "#FFFBEE",
   sunY: 207.5,
-  water: ["#8AA0BC", "#566E92", "#344868"],
-  land: "#4A4458",
-  near: "#4A4458",
+  water: ["#B4C2D4", "#9FB0C8", "#9FB0CA"],
+  land: "#B7B1C1",
+  near: "#B0AABB",
   reflection: 0.55,
   stars: 0,
   ...EVENING_VIGNETTE,

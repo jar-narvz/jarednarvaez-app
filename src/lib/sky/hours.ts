@@ -75,14 +75,24 @@ export function dayness(hour: number) {
   return 1;
 }
 
+/**
+ * How much morning mist lies over the scene, 0–1 (Jared, 2026-12-28). The sea is still dark from
+ * sunrise when the text turns navy, so the mist comes in with the day theme and burns off as the
+ * sea lightens, gone by noon.
+ */
+export function mistAtHour(hour: number) {
+  const h = wrapHour(hour);
+  return h >= 12 ? 0 : dayness(h) * clamp01((12 - h) / 5.2);
+}
+
 /** The hour that scroll progress t stands for: golden hour (0) → dusk (0.5) → night (1). */
 export function hourAtScroll(t: number) {
   const p = clamp01(t);
   return p < 0.5 ? 18.5 + 1.1 * (p / 0.5) : 19.6 + 1.4 * ((p - 0.5) / 0.5);
 }
 
-/** A keyframe plus the sun's x, which only moves in the fixed modes (scroll mode keeps it put). */
-export type HourSky = SkyKeyframe & { sunX: number };
+/** A keyframe plus what only the fixed modes have: a moving sun x (scroll mode keeps it put) and mist. */
+export type HourSky = SkyKeyframe & { sunX: number; mist: number };
 
 /** The sky at any hour: neighboring keyframes mixed channel by channel, the sun on its arc. */
 export function keyframeAtHour(hour: number): HourSky {
@@ -97,6 +107,7 @@ export function keyframeAtHour(hour: number): HourSky {
     sunX: sun.x,
     sunY: sun.y,
     stars: starsAtHour(h),
+    mist: mistAtHour(h),
   };
 }
 
