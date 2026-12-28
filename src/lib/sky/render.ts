@@ -45,7 +45,8 @@ function view(scene: SkyScene, width: number, height: number) {
 /**
  * Draws keyframe `k` of `scene` onto `target`, sized to cover a width × height area (CSS pixels).
  * `time` (seconds) moves the clouds and the star twinkle. `visitors` are the left stars (and your
- * own) to draw. No white stars are drawn inside `textBoxes` (starless.ts). Returns the low-res
+ * own) to draw. No white stars are drawn inside `textBoxes`, and no stars but your own inside
+ * `pageText` (starless.ts). Returns the low-res
  * frame it drew, so connect can find the visitor stars on screen, and the constellation's star
  * glow (by id) for the soft glow layer.
  */
@@ -59,6 +60,7 @@ export function renderSky(
   visitors: VisitorSky = NO_VISITORS,
   textBoxes: readonly PixelBox[] = [],
   constellation: ShownConstellation | null = null,
+  pageText: readonly PixelBox[] = [],
 ): { frame: SkyFrame; glow: ReadonlyMap<string, number> } | null {
   if (width <= 0 || height <= 0) return null;
   const v = view(scene, width, height);
@@ -85,11 +87,12 @@ export function renderSky(
   lc.drawImage(mid, 0, 0, target.width, target.height);
 
   // 3. Stars, in the rows of the low-res canvas that show the scene's star band.
+  const clear = [...textBoxes, ...pageText];
   const starRows = Math.round(((scene.starBand - v.y) / v.h) * target.height);
-  drawStars(lc, target.width, Math.max(0, starRows), k.stars, time, textBoxes);
+  drawStars(lc, target.width, Math.max(0, starRows), k.stars, time, clear);
   const frame = { width: target.width, horizonRow: ((scene.horizon - v.y) / v.h) * target.height };
-  const glow = drawConstellation(lc, constellation, visitors, frame, k.stars, performance.now(), textBoxes);
-  drawVisitorStars(lc, visitors, frame, k.stars, time, glow);
+  const glow = drawConstellation(lc, constellation, visitors, frame, k.stars, performance.now(), clear);
+  drawVisitorStars(lc, visitors, frame, k.stars, time, glow, pageText);
 
   // 4. Pixelate: done by the browser via `image-rendering: pixelated` on the target canvas.
   return { frame, glow };

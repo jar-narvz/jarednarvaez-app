@@ -26,6 +26,7 @@ export function isBehindText(x: number, y: number, boxes: readonly PixelBox[]) {
 }
 
 const elements = new Set<HTMLElement>();
+let pageText: readonly HTMLElement[] = [];
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach((listener) => listener());
 
@@ -39,6 +40,16 @@ export function keepStarsOut(el: HTMLElement) {
   };
 }
 
+/**
+ * Phones: the page's own text, which visitors' gold stars stay out from behind too (your own star
+ * always shows). Separate from keepStarsOut because a star's label sits right on its star, and
+ * must not hide it. Replaces the last list; pass [] to clear.
+ */
+export function setPageText(els: readonly HTMLElement[]) {
+  pageText = els;
+  changed();
+}
+
 /** Calls `listener` when an element starts or stops keeping stars out (so a still sky repaints). */
 export function onStarlessChange(listener: () => void) {
   listeners.add(listener);
@@ -47,12 +58,18 @@ export function onStarlessChange(listener: () => void) {
   };
 }
 
-/** The registered elements' boxes on the sky right now (only those on screen). */
-export function textBoxes(pixel: number): PixelBox[] {
+/** The elements' boxes on the sky right now (only those on screen). */
+function boxesOf(els: Iterable<HTMLElement>, pixel: number): PixelBox[] {
   const boxes: PixelBox[] = [];
-  for (const el of elements) {
+  for (const el of els) {
     const r = el.getBoundingClientRect();
     if (r.width && r.height && r.bottom > 0 && r.top < window.innerHeight) boxes.push(boxFor(r, pixel));
   }
   return boxes;
 }
+
+/** Boxes white stars stay out of (keepStarsOut). */
+export const textBoxes = (pixel: number) => boxesOf(elements, pixel);
+
+/** Boxes every star but your own stays out of (setPageText). */
+export const pageTextBoxes = (pixel: number) => boxesOf(pageText, pixel);

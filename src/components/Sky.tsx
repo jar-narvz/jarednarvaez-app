@@ -28,13 +28,16 @@ import {
   publishSkyFrame,
 } from "@/lib/stars/live";
 import { getSkyMode, localHour, onSkyModeChange, publishShownHour, takeGlide } from "@/lib/sky/skyHour";
-import { onStarlessChange, textBoxes } from "@/lib/sky/starless";
+import { onStarlessChange, pageTextBoxes, textBoxes } from "@/lib/sky/starless";
 import { isSubpage } from "@/lib/sky/subpageTheme";
 import { textDayness, themeAt } from "@/lib/sky/theme";
 import { GRAIN_FRAME_MS, grainFrames } from "@/lib/sky/texture";
 
 /** The sky's values that can differ from the 24-hour clock's (scroll mode keeps the prototype's). */
 type Moment = { hour: number; sunX: number; stars: number; grain: number; accent: string };
+
+/** Film grain on phones, as a share of the desktop's: text there has no calm side (2026-12-28). */
+const PHONE_GRAIN = 0.5;
 
 /** How far down the page the visitor is: 0 at the top (golden hour), 1 at the bottom (night). */
 function scrollProgress() {
@@ -161,10 +164,11 @@ export default function Sky() {
       painted = { hour, sunX: k.sunX ?? sunAt(18.5).x, stars: k.stars, grain: grainLevel, accent: eveningAccent };
       publishShownHour(hour);
       // Portrait screens (phones) get the tall version of the coast.
-      const scene = w < h ? tallCoastScene : coastScene;
+      const tall = w < h;
+      const scene = tall ? tallCoastScene : coastScene;
       const visitors = getVisitorSky();
       const boxes = textBoxes(PIXEL);
-      const drawn = renderSky(sky, w, h, scene, k, time, visitors, boxes, getConstellation());
+      const drawn = renderSky(sky, w, h, scene, k, time, visitors, boxes, getConstellation(), pageTextBoxes(PIXEL));
       copyTop(sky, fadeSkyRef.current);
       if (drawn) {
         publishSkyFrame(drawn.frame, k.stars);
@@ -181,7 +185,7 @@ export default function Sky() {
       }
       // The variables only change with scroll or the hour, so skip rewriting them on still
       // frames. Written in scroll mode too, so leaving a fixed hour puts the evening back.
-      const moment = `${t} ${fixed} ${glide ? hour : ""}`;
+      const moment = `${t} ${fixed} ${glide ? hour : ""} ${tall}`;
       if (moment !== lastMoment) {
         lastMoment = moment;
         const theme = themeAt(textDayness(day), eveningAccent);
@@ -190,7 +194,7 @@ export default function Sky() {
         root.setProperty("--underline", theme.underline);
         root.setProperty("--tint", theme.tint);
         root.setProperty("--text-shadow", theme.textShadow);
-        root.setProperty("--grain", String(grainLevel));
+        root.setProperty("--grain", String(tall ? grainLevel * PHONE_GRAIN : grainLevel));
       }
     };
 

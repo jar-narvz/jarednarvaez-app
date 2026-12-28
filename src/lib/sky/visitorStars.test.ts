@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   drawableStars,
+  drawVisitorStars,
   FLARE_MS,
   flareProgress,
   glowing,
@@ -10,7 +11,9 @@ import {
   pixelToSky,
   skyToPixel,
   visitorStarAlpha,
+  type VisitorSky,
 } from "./visitorStars";
+import type { VisitorStar } from "@/lib/stars/types";
 
 describe("skyToPixel", () => {
   it("maps x across the visible sky and y down to the horizon (desktop)", () => {
@@ -144,5 +147,28 @@ describe("glowing", () => {
     expect(flare.center).toBeCloseTo(1.15 + 0.42);
     expect(flare.arm).toBe(1);
     expect(flare.outer).toBeCloseTo(0.51);
+  });
+});
+
+describe("drawVisitorStars", () => {
+  const frame = { width: 100, horizonRow: 100 };
+  const star = (id: string, x: number) => ({ id, x, y: 0.5, city: "Berkeley", at: 0 }) as unknown as VisitorStar;
+  const behindText = [{ x0: 40, y0: 40, x1: 60, y1: 60 }];
+  /** The star centers painted, by x (each cross starts with its center). */
+  const painted = (sky: VisitorSky, pageText = behindText) => {
+    const fillRect = vi.fn();
+    drawVisitorStars({ fillRect } as unknown as CanvasRenderingContext2D, sky, frame, 1, 0, new Map(), pageText);
+    return fillRect.mock.calls.map(([x]) => x);
+  };
+
+  it("leaves out other visitors' stars behind page text, and only those", () => {
+    const xs = painted({ stars: [star("a", 0.5), star("b", 0.8)], mine: null });
+    expect(xs).toContain(80);
+    expect(xs).not.toContain(50);
+    expect(painted({ stars: [star("a", 0.5)], mine: null }, [])).toContain(50);
+  });
+
+  it("always shows your own star, even behind text", () => {
+    expect(painted({ stars: [], mine: { star: star("me", 0.5), placedAt: -Infinity } })).toContain(50);
   });
 });
