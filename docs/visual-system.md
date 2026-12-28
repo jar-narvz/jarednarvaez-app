@@ -495,7 +495,7 @@ const starBrightness=t=>t<.35?0:t<.65?.3*(t-.35)/.3:.3+.7*(t-.65)/.35;
 
 - **What:** one plain line, "designed and built by Jared Narvaez", at the very bottom under connect (full night). No italic, no links, no "back to top".
 - **Placement:** left-aligned on the site's side margin (96px on desktop, the phone margin on phones), lined up with the contact block; 28px from the bottom plus the phone's safe-area inset.
-- **Type:** Schibsted Grotesk 12px, cream at ~60%, with the site's plum text shadow.
+- **Type:** Schibsted Grotesk 12px, ink at ~90% (was ~60%; 2026-12-28), with the site's plum text shadow.
 - **Behavior:** static, no animation. Keeps the bottom-right corner clear for the leave-a-star hint.
 - **Reference:** footer options mockup, option A (https://claude.ai/artifact/MKUiG4qex5UYqGdSG4TYRg).
 
@@ -511,7 +511,7 @@ const starBrightness=t=>t<.35?0:t<.65?.3*(t-.35)/.3:.3+.7*(t-.65)/.35;
 
 | Palette | Sky | Clouds | Sun glow | Vignette | Stars | Grain |
 |---|---|---|---|---|---|---|
-| Teal sea, dark | `#0E1E2A` `#123A44` `#1E5A5E` `#3E8A7E` `#E8B48A` | `#163640` `#1E4C52` `#2A6A68` `#4E9A88` `#C49A7A` | `#F7C27E`, y 300 | `#0A1A22` at 0.5 | 0.2 | 0.12 |
+| Teal sea, dark *("deeper sand", 2026-12-28)* | `#0E1E2A` `#123A44` `#1B4F55` `#2A6660` `#8C5E4C` | `#163640` `#1E4C52` `#245C5C` `#2F7468` `#86604F` | `#94643F`, y 300 | `#0A1A22` at 0.5 | 0.2 | 0.12 |
 | Teal sea, light | `#9CCBC4` `#B8DCD6` `#CFE6E2` `#E8F2EE` `#F4E2C4` | `#F6F4F0` ×4, `#F4E6D8` | `#FFFBEE`, y 300 | day cream haze | 0 | 0.07 |
 | Blue hour, dark *(tentative)* | `#07081A` `#141634` `#1C2550` `#3A4A7A` `#7A6A94` | `#1E1E40` `#26244E` `#2A2856` `#3A4A7A` `#6A6088` | `#C08A9A`, y 320 | plum `#2A1630` at 0.45 | 0.6 | 0.18 |
 | Blue hour, light *(tentative)* | `#8A9AC4` `#9CC2E6` `#C4DDF0` `#E2EEF6` `#FAD0A8` | `#F6F4F0` `#F6F4F0` `#F4C8C0` `#F6F4F0` `#F4C8C0` | `#FFE6C0`, y 300 | day cream haze | 0 | 0.07 |
