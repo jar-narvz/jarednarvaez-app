@@ -1,0 +1,23 @@
+/* A soft glow behind the open dial (TimeDial.tsx), in the live tint: plum by evening, cream by day.
+   The dial sits right on the sunset's bright cloud, where cream text all but vanished. It has no
+   edge, so it reads as the sky dimming, not a panel. Phones have their frosted panel instead. */
+@media (min-width: 768px) {
+  .time-dial::before {
+    --strength: 64%;
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -110px -130px;
+    pointer-events: none;
+    /* Eased stops, like SkyFade.css: nearly even behind the dial, then a long fade to nothing. */
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--tint) var(--strength), transparent) 30%,
+      color-mix(in srgb, var(--tint) calc(var(--strength) * 0.92), transparent) 45%,
+      color-mix(in srgb, var(--tint) calc(var(--strength) * 0.7), transparent) 58%,
+      color-mix(in srgb, var(--tint) calc(var(--strength) * 0.38), transparent) 72%,
+      color-mix(in srgb, var(--tint) calc(var(--strength) * 0.12), transparent) 87%,
+      transparent
+    );
+  }
+}

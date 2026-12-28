@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { motion, useIsPresent } from "motion/react";
 import { formatHour, hourName, isDarkHour, wrapHour } from "@/lib/sky/hours";
 import { getShownHour, onShownHourChange, setSkyMode } from "@/lib/sky/skyHour";
 import { useSkyMode } from "@/components/SkyControls";
+import "./TimeDial.css";
 
 // The full time dial (docs/visual-system.md → 24-hour sky → Mode behavior; drawing from the
 // approved mockup): grows down at the nav's right edge, floating on the sky (a frosted panel on
@@ -48,6 +49,7 @@ export default function TimeDial({
   onClose: () => void;
 }) {
   const sky = useSkyMode();
+  const isPresent = useIsPresent();
   const panelRef = useRef<HTMLDivElement>(null);
   const dialRef = useRef<SVGSVGElement>(null);
   const handleRef = useRef<SVGGElement>(null);
@@ -70,6 +72,17 @@ export default function TimeDial({
       }),
     [],
   );
+
+  // On desktop, page text fades into the sky around the open dial (SkyFade.css). It comes back as
+  // the dial starts to shrink, not once it's gone.
+  useEffect(() => {
+    if (!isPresent) return;
+    const root = document.documentElement;
+    root.dataset.dial = "open";
+    return () => {
+      delete root.dataset.dial;
+    };
+  }, [isPresent]);
 
   // Clicking anywhere outside the dial (and its mini dial button) closes it.
   useEffect(() => {
@@ -123,7 +136,7 @@ export default function TimeDial({
       // At the nav's right edge, under the header. On phones a frosted-glass panel sits behind it
       // (15% tint, 8px blur), since there's no open sky there and the dial would land on the hero
       // text (Jared, 2026-10-20). On desktop it floats on the open sky with no panel, as specified.
-      className="pointer-events-auto absolute top-[calc(100%+10px)] right-(--margin) flex origin-top-right flex-col items-center gap-2.5 text-ink [text-shadow:var(--text-shadow)] max-md:rounded-3xl max-md:bg-tint/15 max-md:p-3 max-md:backdrop-blur-sm"
+      className="time-dial pointer-events-auto absolute top-[calc(100%+10px)] right-(--margin) flex origin-top-right flex-col items-center gap-2.5 text-ink [text-shadow:var(--text-shadow)] max-md:rounded-3xl max-md:bg-tint/15 max-md:p-3 max-md:backdrop-blur-sm"
       initial={reduceMotion ? false : { scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1, transition: reduceMotion ? { duration: 0 } : OPEN }}
       exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { scale: 0, opacity: 0, transition: CLOSE }}
@@ -158,14 +171,14 @@ export default function TimeDial({
             strokeOpacity={major ? 0.8 : 0.4}
           />
         ))}
-        <g fontSize="10" fill="currentColor" opacity="0.75">
+        <g fontSize="10" fill="currentColor">
           <text x={C} y="17" textAnchor="middle">noon</text>
           <text x={C} y="181" textAnchor="middle">midnight</text>
           <text x="19" y="98" textAnchor="end">6a</text>
           <text x="171" y="98">6p</text>
         </g>
         <text ref={timeRef} x={C} y="93" textAnchor="middle" fontSize="22" fill="currentColor" className="font-serif" />
-        <text ref={nameRef} x={C} y="111" textAnchor="middle" fontSize="11" fill="currentColor" opacity="0.8" />
+        <text ref={nameRef} x={C} y="111" textAnchor="middle" fontSize="11" fill="currentColor" />
         {/* The sun handle: accent circle with a cream (day) or dark (night) center. */}
         <g ref={handleRef}>
           <circle r="11" className="fill-accent" />
@@ -182,7 +195,7 @@ export default function TimeDial({
         >
           my time
         </button>
-        <button type="button" onClick={onClose} className={`${DIAL_BUTTON} border-transparent opacity-80`}>
+        <button type="button" onClick={onClose} className={`${DIAL_BUTTON} border-transparent`}>
           close
         </button>
       </div>
