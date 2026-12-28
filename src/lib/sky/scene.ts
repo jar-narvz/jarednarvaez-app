@@ -85,6 +85,33 @@ function drawVignette(
   }
 }
 
+/** A plum shade over the text: centered at (x, y), nearly even to half its radius, then fading to 0. */
+type TextShade = { x: number; y: number; radius: number; strength: number };
+
+// The vignette alone left the hero line under 4.5:1 contrast at golden hour, so a second, flatter
+// shade sits over the text (Jared, 2026-12-28). On desktop it's gone before the sun at x=500. On
+// phones the text runs the full width, across the clouds and the sun's glow, so it's stronger and
+// ends before the sun's reflection. Evening only: the day theme has its own haze.
+const TEXT_SHADE: TextShade = { x: 170, y: 200, radius: 300, strength: 0.3 };
+const TALL_TEXT_SHADE: TextShade = { x: 130, y: 390, radius: 330, strength: 0.55 };
+
+function drawTextShade(
+  ctx: CanvasRenderingContext2D,
+  k: DrawnSky,
+  { x, y, radius, strength }: TextShade,
+  width: number,
+  height: number,
+) {
+  const alpha = strength * (1 - (k.day ?? 0));
+  if (alpha <= 0) return;
+  const shade = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  shade.addColorStop(0, withAlpha(k.vignette, alpha));
+  shade.addColorStop(0.5, withAlpha(k.vignette, alpha * 0.92));
+  shade.addColorStop(1, withAlpha(k.vignette, 0));
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, width, height);
+}
+
 function drawCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number) {
   const sunX = k.sunX ?? SUN_X;
   const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
@@ -144,6 +171,7 @@ function drawCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number) {
 
   // Plum vignette behind the name, so text stays readable.
   drawVignette(ctx, k, 100, 150, 380, W, H);
+  drawTextShade(ctx, k, TEXT_SHADE, W, H);
 }
 
 export const coastScene: SkyScene = { width: W, height: H, starBand: STAR_BAND, horizon: HORIZON, draw: drawCoast };
@@ -156,24 +184,6 @@ const TH = 760;
 const T_HORIZON = 600;
 const NARROW = TW / W;
 const DROP = T_HORIZON - HORIZON;
-
-// A second, flatter plum shade over the text column. Phone text runs the full width, across the
-// clouds and the sun's glow, so the vignette alone left the hero line at ~2.3:1 contrast. Nearly
-// even through the middle, so clouds behind text calm down; gone before the sun's reflection, which
-// stays bright. Evening only: the day theme has its own haze. ("calmest", Jared, 2026-12-28.)
-const TEXT_SHADE = { x: 130, y: 390, radius: 330, strength: 0.55 };
-
-function drawTextShade(ctx: CanvasRenderingContext2D, k: DrawnSky) {
-  const { x, y, radius } = TEXT_SHADE;
-  const strength = TEXT_SHADE.strength * (1 - (k.day ?? 0));
-  if (strength <= 0) return;
-  const shade = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  shade.addColorStop(0, withAlpha(k.vignette, strength));
-  shade.addColorStop(0.5, withAlpha(k.vignette, strength * 0.92));
-  shade.addColorStop(1, withAlpha(k.vignette, 0));
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, TW, TH);
-}
 
 function drawTallCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number) {
   const sunX = k.sunX ?? SUN_X;
@@ -230,7 +240,7 @@ function drawTallCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number)
   ctx.fill();
 
   drawVignette(ctx, k, 56, 300, 300, TW, TH);
-  drawTextShade(ctx, k);
+  drawTextShade(ctx, k, TALL_TEXT_SHADE, TW, TH);
 }
 
 // Stars fill the same share of the sky as on desktop, measured from the top down to the horizon.

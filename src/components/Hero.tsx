@@ -28,8 +28,9 @@ export default function Hero() {
           <em className="block">{hero.surname}</em>
         </h1>
 
-        {/* 20px, up from the 18px prototype value (chosen by Jared in /lab, 2026-10-19). */}
-        <p className="max-w-[46ch] text-[20px] text-ink/78 portrait:text-ink">{hero.heroLine}</p>
+        {/* 20px, up from the 18px prototype value (chosen by Jared in /lab, 2026-10-19), at full
+            strength since 2026-12-28 (was 78%), for contrast at golden hour. */}
+        <p className="max-w-[46ch] text-[20px] text-ink">{hero.heroLine}</p>
 
         <p className="flex items-center gap-2 text-[14px] text-accent">
           <Sparkle twinkle />
