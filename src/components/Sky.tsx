@@ -12,6 +12,7 @@ import {
   horizonBandAtScroll,
   hourAtScroll,
   keyframeAtHour,
+  readableHour,
   readingDepth,
   shorterWay,
   starsAtHour,
@@ -38,6 +39,9 @@ import { GRAIN_FRAME_MS, grainFrames } from "@/lib/sky/texture";
 
 /** The sky's values that can differ from the 24-hour clock's (scroll mode keeps the prototype's). */
 type Moment = { hour: number; sunX: number; stars: number; grain: number; shade: number; band: number; accent: string };
+
+/** A clock step longer than this, in hours (3 minutes), glides instead of jumping. */
+const CLOCK_JUMP = 0.05;
 
 /** Film grain on phones, as a share of the desktop's: text there has no calm side (2026-12-28). */
 const PHONE_GRAIN = 0.5;
@@ -82,10 +86,14 @@ export default function Sky() {
     let time = 0;
     let lastMoment = "";
     // "My time": the visitor's clock, refreshed every 30s (docs/visual-system.md → Mode behavior).
-    let clockHour = localHour();
+    // It skips the middle of sunrise and sunset (hours.ts → readableHour), gliding across the gap.
+    let clockHour = readableHour(localHour());
     const clock = window.setInterval(() => {
-      clockHour = localHour();
-      if (getSkyMode().mode === "local") schedulePaint();
+      const before = clockHour;
+      clockHour = readableHour(localHour());
+      if (getSkyMode().mode !== "local") return;
+      if (Math.abs(shorterWay(before, clockHour)) > CLOCK_JUMP) glideTo(clockHour);
+      schedulePaint();
     }, 30_000);
 
     /** The hour the sky holds in the fixed modes, or null in scroll mode. */
@@ -108,6 +116,13 @@ export default function Sky() {
     let glide: { from: Moment; start: number; delta: number } | null = null;
     // What was last painted, so a glide can start from exactly there (even mid-glide).
     let painted: Moment | null = null;
+    /** Glides from what's on screen now to `target`. Jumps under Reduce Motion or before the first paint. */
+    const glideTo = (target: number) => {
+      glide =
+        painted && !reducedMotion.matches
+          ? { from: painted, start: performance.now(), delta: shorterWay(painted.hour, target) }
+          : null;
+    };
     // The glow canvas: its device pixels per CSS pixel, and whether it has anything on it.
     let glowScale = 1;
     let glowShowing = false;
@@ -283,15 +298,11 @@ export default function Sky() {
     pageObserver.observe(document.body);
     window.addEventListener("scroll", schedulePaint, { passive: true });
     const stopSkyMode = onSkyModeChange(() => {
-      if (getSkyMode().mode === "local") clockHour = localHour();
+      if (getSkyMode().mode === "local") clockHour = readableHour(localHour());
       // Glide from what's on screen now, unless the change was a drag on the dial (or Reduce
       // Motion is on), which jumps and cancels any glide in progress.
-      if (takeGlide() && painted && !reducedMotion.matches) {
-        const target = fixedHour() ?? hourAtScroll(scrollProgress());
-        glide = { from: painted, start: performance.now(), delta: shorterWay(painted.hour, target) };
-      } else {
-        glide = null;
-      }
+      if (takeGlide()) glideTo(fixedHour() ?? hourAtScroll(scrollProgress()));
+      else glide = null;
       schedulePaint();
     });
     // Text starting or stopping to keep stars out (the hover label) repaints a still sky too.
