@@ -154,12 +154,12 @@ function RoleRow({
         {/* Bullets, then the role's tech tags (none for non-technical roles). */}
         <div
           className={`mt-2 mb-0.5 transition-[opacity,translate] delay-100 duration-300 ease-[ease] motion-reduce:transition-none ${
-            open ? "translate-y-0 opacity-92" : "-translate-y-1 opacity-0"
+            open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
           }`}
         >
-          {/* Bullet text in the dates' grey: cream at 82% inside this 92% block ≈ the dates' 75%
-              (Jared, 2026-10-19). The dots keep the full ink color. */}
-          <ul className="list-disc space-y-2 pl-4.5 text-[15px] leading-[1.6] text-ink/82 day:text-ink marker:text-ink">
+          {/* Bullets at full ink, so they stay readable over the sunset (Jared, 2026-12-29;
+              they were in the dates' grey before). */}
+          <ul className="list-disc space-y-2 pl-4.5 text-[15px] leading-[1.6]">
             {role.bullets.map((bullet) => (
               <li key={bullet}>{bullet}</li>
             ))}

@@ -19,7 +19,7 @@ export default function Intro() {
         {intro.lead.after}
       </p>
 
-      <p className="mt-4.5 max-w-[62ch] text-[17px] leading-[1.65] text-ink/92 portrait:text-ink day:text-ink">{intro.paragraph}</p>
+      <p className="mt-4.5 max-w-[62ch] text-[17px] leading-[1.65]">{intro.paragraph}</p>
 
       <dl className="mt-9 grid max-w-160 grid-cols-2 gap-5 sm:grid-cols-4">
         {intro.facts.map((fact) => (
