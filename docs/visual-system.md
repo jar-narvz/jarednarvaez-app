@@ -14,7 +14,7 @@ The site is one evening. The background is fixed and shifts as you scroll: golde
 - **Phones:** option C, the coast recomposed for a tall portrait screen. The sun sets the same way as on desktop. A 380×760 design space: horizon at 600, x narrowed ×380/680, vignette centered at (56, 300) with radius 300.
 - **Phone readability (decided 2026-12-28, "calmest"):** on portrait screens the home page's text runs across the whole sky, so four things change. Desktop keeps the values elsewhere in this doc.
   - **Text shade:** a second plum layer over the vignette, painted before the blur: radial, centered at (130, 390), radius 330 in the 380×760 space, strength 0.55 at the center, 92% of that halfway out, 0 at the edge. It fades out with dayness; the day theme keeps only its cream haze.
-  - **Text strength:** full ink instead of the dimmed values for the hero line, intro paragraph and fact labels, tech stack line, experience dates, project numbers and type/year, contact line, and the leave-a-star hint and privacy note. Experience bullets, nav and footer keep theirs, and so does the contact block on subpages.
+  - **Text strength:** full ink instead of the dimmed values for the hero line, intro paragraph and fact labels, tech stack line, experience dates, project numbers and type/year, contact line, and the leave-a-star hint and privacy note. Nav and footer keep theirs, and so does the contact block on subpages.
   - **Stars:** no white or visitor stars behind the page's text (scrolling tech rows count as whole rows). The visitor's own star always shows, and star labels never hide visitor stars.
   - **Grain:** half opacity, 0.035 → 0.11.
 - **Vignette:** part of each sky keyframe (color, strength, reach) and blends with it. All evening keyframes: plum at 0.45. The day theme adds its own keyframes.
@@ -60,7 +60,7 @@ The full 24-hour cycle (dawn, sunrise, midday, afternoon, deep midnight) is unde
 | 19.6 | Dusk | `#1E1C44` `#4E3270` `#A24E78` `#E2846E` `#F0A070` | `#5E3A66` `#2E2448` `#1E1A38` | `#8A4E7A` | `#241838` |
 | 21 | Night | `#0B0C20` `#141634` `#1C1D44` `#2E2A56` `#3A2C5E` | `#1E1A3A` `#120F28` `#0B0B1C` | `#2A2850` | `#08081A` |
 
-Blend channel by channel (straight RGB) between neighboring keyframes. **Quick sunset (decided 2026-12-28):** afternoon holds until 17:00 and golden hour is there by 17:36, then holds to 18:30. **Quick sunrise (2026-12-28):** the same in reverse; dawn holds from 5:18 to 6:30 and sunrise is there by 6:48. Golden hour, dusk and night match the evening keyframes above; where `docs/reference/sky-prototype.html` has richer geometry for those three, it still wins.
+Blend channel by channel (straight RGB) between neighboring keyframes. **Quick sunset (decided 2026-12-28, tightened 2026-12-29):** afternoon holds until 17:15 and golden hour is there by 17:30, then holds to 18:30, so the change fits between two of the dial's 15-minute stops. **Quick sunrise (2026-12-28):** the same in reverse; dawn holds from 5:18 to 6:30 and sunrise is there by 6:48. Golden hour, dusk and night match the evening keyframes above; where `docs/reference/sky-prototype.html` has richer geometry for those three, it still wins.
 
 ### Sun, stars, grain
 
@@ -70,12 +70,13 @@ Blend channel by channel (straight RGB) between neighboring keyframes. **Quick s
 
 ### Day text theme and blending
 
-- **Dayness** ramps 0 → 1 from 6:30 to 6:48 and 1 → 0 from 17:06 to 17:36 (were 6:12 to 7:12 and 16:36 to 17:36; 2026-12-28). The text switches between navy and cream in the middle tenth of each ramp, around 6:39 and 17:21.
+- **Dayness** ramps 0 → 1 from 6:30 to 6:48 and 1 → 0 from 17:15 to 17:30 (were 6:12 to 7:12 and 16:36 to 17:36; 2026-12-28 and 29). The text switches between navy and cream in the middle tenth of each ramp, around 6:39 and 17:22.
 - Everything blends with dayness: ink cream `#FFF6EA` ↔ navy `#1F1A3A`; shadow plum glow ↔ soft cream glow; accent (evening accent) ↔ plum `#4E3270`; link underlines Sun gold ↔ plum; tinted fills (pills, cells, copy pill) plum tint ↔ cream tint; vignette plum 0.45 fading by ~72% ↔ cream "morning haze" 0.72 fading by ~88%.
 - **Lighter sea (decided 2026-12-28):** midday and afternoon use a paler sky, water and headlands (table above), so navy text stays readable over the sea.
 - **Morning mist (2026-12-28):** cream `#FFF6EA` over the whole scene, 0.3 in the sky rising to 0.62 from the horizon down. It comes in with dayness and burns off evenly from 6:48 to noon. A thinner late-afternoon mist (0.6 of that) gathers from 15:30 to 16:45 and goes with dayness at sunset. None at other hours.
-- **Dawn and sunset shade while reading (decided 2026-12-28, "smoother + lighter"):** in the fixed modes, plum `#2A1630` over the whole scene, painted before the blur: 0.3 at the top, 0.6 at 30% of the way to the horizon, 0.75 at the horizon, 0.45 at the bottom, all × 0.6. By hour it comes in as dayness falls (17:06 → 17:36), is full until 18:30 and gone by 20:30; before sunrise it gathers from 2:30, is full by 5:00 and goes with the sunrise (6:30 → 6:48). By scroll it eases in (smoothstep) from the top of the page to 1.6 screens down, so the hero keeps its full sunset. Scroll mode has none.
-- **Text strength by day (2026-12-28):** dimmed home page text (nav, dates, bullets, labels, project numbers, hints) goes to full ink while the sky is light. The footer stays at ~90%.
+- **Dawn and sunset shade while reading (decided 2026-12-28, "smoother + lighter"):** in the fixed modes, plum `#2A1630` over the whole scene, painted before the blur: 0.3 at the top, 0.6 at 30% of the way to the horizon, 0.75 at the horizon, 0.45 at the bottom, all × 0.6. By hour it comes in as dayness falls (17:15 → 17:30), is full until 18:30 and gone by 20:30; before sunrise it gathers from 2:30, is full by 5:00 and goes with the sunrise (6:30 → 6:48). By scroll it eases in (smoothstep) from the top of the page to 1.6 screens down, so the hero keeps its full sunset. Scroll mode has the horizon band instead (below).
+- **Horizon band in scroll mode (decided 2026-12-29, "softer horizon"):** plum `#2A1630` over just the bright strip around the horizon, painted before the blur: 0 at the top, 0.1 at 45% of the way to the horizon, 0.6 at 75%, 0.75 at the horizon, 0.5 at 40% of the way from there to the bottom, 0.15 at the bottom, all × 0.6. It eases in like the shade above (smoothstep, 0 to 1.6 screens), holds until 45% of the page, then fades evenly to nothing by 75%. The scroll blending's timing is unchanged.
+- **Text strength by day (2026-12-28):** dimmed home page text (nav, dates, labels, project numbers, hints) goes to full ink while the sky is light. The footer stays at ~90%.
 - Drive it all from CSS variables written once per frame (ink, ink RGB for lines, accent, underline, tint, shadow, vignette opacities).
 
 ### Mode behavior
@@ -157,7 +158,7 @@ Drew's work-section pattern, made ours with star markers: the section starts **c
   - Line 2: dates · location (Schibsted 14px, ~75% cream, tabular numerals, letter-spacing 0.02em). No mono font.
   - Right: the same 30px round "+" toggle as the header.
   - Marker: 12px sparkle centered on the rail, aligned with line 1.
-- **Details (when open):** 2–3 bullets, Schibsted ~15px, line-height 1.6, text in the same grey as the dates line (~75% cream; changed 2026-10-19 from ~92%) with the dots at full cream, 8px between bullets (added 2026-10-19 so long bullets don't run together). Under the bullets, the role's tech tags in the same small pills as projects (decided 2026-10-16). No project link.
+- **Details (when open):** 2–3 bullets, Schibsted ~15px, line-height 1.6, text and dots in full-strength cream (changed 2026-12-29 from the dates line's ~75% grey, for readability over the sunset), 8px between bullets (added 2026-10-19 so long bullets don't run together). Under the bullets, the role's tech tags in the same small pills as projects (decided 2026-10-16). No project link.
 - **Star states:** current role = full opacity + slow twinkle (opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite; reuse the site's sparkle twinkle). Past roles = 55% opacity. Any open role = full opacity + soft glow (`drop-shadow(0 0 4px accent)`).
 - **Order:** newest first.
 
@@ -178,7 +179,7 @@ Drew's work-section pattern, made ours with star markers: the section starts **c
 | Section opens | Row *i* fades up (opacity 0 → 1, translateY 8px → 0) | 450ms | 250 + 180·*i* ms | ease |
 | Section closes | Everything above in reverse; rows and stars go bottom-up | same | 60ms stagger, last row first | same |
 | Role opens / closes | Row toggle rotates 45°; details height 0 ↔ auto (CSS grid rows 0fr ↔ 1fr) | 400ms | 0 | `cubic-bezier(.4,0,.2,1)` |
-| Role opens | Bullets fade in (opacity 0 → 0.92, translateY -4px → 0); star brightens + glow | 300ms | 100ms | ease |
+| Role opens | Bullets fade in (opacity 0 → 1, translateY -4px → 0); star brightens + glow | 300ms | 100ms | ease |
 
 The whole open sequence is about 1 second for 3 roles. Metaphor: opening the section is like stars coming out one by one.
 
@@ -583,7 +584,7 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 | Sky | White pixel stars fade in and twinkle | Darkness | Brightness 0 → 0.3 → 1; each twinkles 20–100% of its brightness | Shown, no twinkle |
 | Sky | Cloud drift | Always | Sideways sway up to 14 units, one sway ~42s | Still |
 | Sky modes *(after launch)* | Hour change (light/dark button, "my time", sunset pill) animates the shorter way around the clock; sun moves along its arc | Mode or hour change | ~1.2s smoothstep | Instant |
-| Sky modes *(after launch)* | Day text theme blend (ink cream ↔ navy, accent ↔ plum, vignette plum ↔ cream haze, tints) | Hour | Follows dayness ramp (6:30–6:48, 17:06–17:36) | Stays on |
+| Sky modes *(after launch)* | Day text theme blend (ink cream ↔ navy, accent ↔ plum, vignette plum ↔ cream haze, tints) | Hour | Follows dayness ramp (6:30–6:48, 17:15–17:30) | Stays on |
 | Nav (every page) | Hide on scroll down, return on scroll up, stepping aside for a story's stars | Scroll down 6px / up 30px; pointing at a star or jumping | Opacity 350ms ease + 10px drift 450ms `cubic-bezier(.4,0,.2,1)`; stays visible while the menu or dial is open | Instant |
 | Nav (every page) | The sky fade behind it flows down and back up, dissolving the text behind | With the nav | 450ms `cubic-bezier(.4,0,.2,1)` | Instant |
 | Nav (phones) | Full-screen menu opens: backdrop fades in, links rise 10px and fade in one by one; closes with a fade | "menu" / "close" / link tap | Open 250ms fade; links 350ms ease, delay 60 + 40·*i* ms; close 200ms fade | Instant |
@@ -600,7 +601,8 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 | Nav *(after launch)* | Mini dial's gold dot travels around its ring to the current hour | Every frame | Follows the sky | Stays (it shows state) |
 | Nav *(after launch)* | Time dial grows down from the mini dial / shrinks back | Mini dial click / "close" / click outside | Open: scale 0 → 1 from top-right, 450ms `cubic-bezier(.3,1.3,.5,1)`. Close: scale → 0 + fade, 220ms ease-in | Instant |
 | Nav *(after launch)* | Page text fades into the sky around the open dial (desktop) | Dial opens / starts to close | 300ms ease | Instant |
-| Sky modes *(after launch)* | Dawn and sunset shade comes in as you scroll off the hero, about 2:30–6:48 and 17:06–20:30 | Scroll | Smoothstep over 1.6 screens | Stays on |
+| Sky modes *(after launch)* | Dawn and sunset shade comes in as you scroll off the hero, about 2:30–6:48 and 17:15–20:30 | Scroll | Smoothstep over 1.6 screens | Stays on |
+| Sky (scroll mode) | Horizon band comes in as you scroll off the hero, then goes before night | Scroll | In: smoothstep over 1.6 screens. Out: linear, 45% → 75% of the page | Stays on |
 | Hero (and labels) | Sparkle twinkle | Always | Opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite | Still |
 | Tech stack | Two pill rows loop, alternating directions; pause on hover | Always / hover | Linear, about 26 and 23 px/s (rows 1–2); loop time follows row length | Rows stay still |
 | Experience + projects | Round "+" toggles rotate 45° into "×", border turns accent | Click | 400ms `cubic-bezier(.3,1.4,.5,1)` | Instant |
