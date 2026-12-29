@@ -9,7 +9,7 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /**
  * How much of the sky's dayness ramp the text takes to switch between cream and navy: the middle
- * tenth (option C, Jared's pick in /lab/sky, 2026-10-20), 2 minutes at sunrise and 3 at sunset.
+ * tenth (option C, Jared's pick in /lab/sky, 2026-10-20), about 2 minutes at sunrise and 1.5 at sunset.
  * Over the full ramp, as first specified, the text sat at a mid-grey that nearly matched the sky for
  * much of it. The sky and vignette keep the full ramp.
  */

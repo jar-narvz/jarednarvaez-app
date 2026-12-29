@@ -28,10 +28,10 @@ export function wrapHour(hour: number) {
 }
 
 // Hour → keyframe, in order around the clock. Midnight is at both ends so 21 → 24 blends night
-// into midnight. The afternoon holds until 17:00 and golden hour is there by 17:36 (Jared,
-// 2026-12-28): spread over the hours from 16:00 to 18:30, the sky was too dark for navy text and too
-// pale for cream for most of them. Sunrise is quick too, 6:30 to 6:48, for the
-// same reason, and fits between two of the dial's 15-minute stops.
+// into midnight. The afternoon holds until 17:15 and golden hour is there by 17:30 (Jared,
+// 2026-12-29): spread over the hours from 16:00 to 18:30, the sky was too dark for navy text and too
+// pale for cream for most of them. Sunrise is quick too, 6:30 to 6:48, for the same reason. Both
+// fit between two of the dial's 15-minute stops, so no stop lands on the change.
 const DAY_CYCLE: [number, SkyKeyframe][] = [
   [0, midnight],
   [5.3, dawn],
@@ -39,8 +39,8 @@ const DAY_CYCLE: [number, SkyKeyframe][] = [
   [6.8, sunrise],
   [12, midday],
   [16, afternoon],
-  [17, afternoon],
-  [17.6, goldenHour],
+  [17.25, afternoon],
+  [17.5, goldenHour],
   [18.5, goldenHour],
   [19.6, dusk],
   [21, night],
@@ -71,13 +71,13 @@ export const grainAtHour = (hour: number) => 0.07 + 0.15 * starsAtHour(hour);
 
 /**
  * How much of the day text theme applies, 0–1: rises 6:30 → 6:48 with the sun and
- * falls 17:06 → 17:36 as it sets. The text colors, tints and vignette blend with it.
+ * falls 17:15 → 17:30 as it sets. The text colors, tints and vignette blend with it.
  */
 export function dayness(hour: number) {
   const h = wrapHour(hour);
-  if (h < 6.5 || h > 17.6) return 0;
+  if (h < 6.5 || h > 17.5) return 0;
   if (h < 6.8) return (h - 6.5) / 0.3;
-  if (h > 17.1) return (17.6 - h) / 0.5;
+  if (h > 17.25) return (17.5 - h) / 0.25;
   return 1;
 }
 
@@ -97,7 +97,7 @@ export function mistAtHour(hour: number) {
  * How strong the plum shade over dawn and sunset is at full reading depth, 0–1. At sunset it comes
  * in as the text turns cream, is full until 18:30 and gone by 20:30; before sunrise it gathers from
  * 2:30, is full by 5:00 and goes as the text turns navy. Without it cream text vanishes crossing
- * the sun and the horizon. Fixed modes only: in scroll mode the sky darkens as you go anyway.
+ * the sun and the horizon. Fixed modes only: scroll mode has horizonBandAtScroll instead.
  */
 export function horizonShadeAtHour(hour: number) {
   const h = wrapHour(hour);
@@ -111,6 +111,15 @@ export function horizonShadeAtHour(hour: number) {
  * (over half a screen it was; Jared, 2026-12-28).
  */
 export const readingDepth = (screens: number) => smoothstep(screens, 0, 1.6);
+
+/**
+ * How strong scroll mode's plum band at the horizon is, 0–1 (Jared, 2026-12-29). It comes in with
+ * the reading depth, holds until 45% down the page and is gone by 75%, where the sky is dark enough
+ * without it. The band dims the sunset's bright strip instead of bringing the night sooner.
+ */
+export function horizonBandAtScroll(t: number, screens: number) {
+  return 0.6 * readingDepth(screens) * clamp01((0.75 - t) / 0.3);
+}
 
 /** The hour that scroll progress t stands for: golden hour (0) → dusk (0.5) → night (1). */
 export function hourAtScroll(t: number) {
@@ -145,7 +154,7 @@ const HOUR_NAMES: [number, string][] = [
   [6.8, "sunrise"],
   [12, "midday"],
   [16, "afternoon"],
-  [17.6, "golden hour"],
+  [17.5, "golden hour"],
   [19.6, "dusk"],
   [21, "night"],
 ];

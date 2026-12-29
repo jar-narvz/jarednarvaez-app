@@ -8,6 +8,7 @@ import {
   mistAtHour,
   isDarkHour,
   grainAtHour,
+  horizonBandAtScroll,
   hourAtScroll,
   keyframeAtHour,
   readingDepth,
@@ -39,10 +40,10 @@ describe("keyframeAtHour", () => {
     expect(colorsOf(keyframeAtHour(16))).toEqual(colorsOf(afternoon));
   });
 
-  it("holds the afternoon until 17:00, then sets to golden hour by 17:36", () => {
-    expect(colorsOf(keyframeAtHour(17))).toEqual(colorsOf(afternoon));
-    expect(keyframeAtHour(17.3).sky[0]).toBe(mixColor(afternoon.sky[0], goldenHour.sky[0], 0.5));
-    expect(colorsOf(keyframeAtHour(17.6))).toEqual(colorsOf(goldenHour));
+  it("holds the afternoon until 17:15, then sets to golden hour by 17:30", () => {
+    expect(colorsOf(keyframeAtHour(17.25))).toEqual(colorsOf(afternoon));
+    expect(keyframeAtHour(17.375).sky[0]).toBe(mixColor(afternoon.sky[0], goldenHour.sky[0], 0.5));
+    expect(colorsOf(keyframeAtHour(17.5))).toEqual(colorsOf(goldenHour));
   });
 
   it("holds dawn until 6:30, then rises to sunrise by 6:48", () => {
@@ -110,7 +111,7 @@ describe("mistAtHour", () => {
   it("gathers thinly late in the afternoon and goes at sunset", () => {
     expect(mistAtHour(15.5)).toBe(0);
     expect(mistAtHour(17)).toBeCloseTo(0.6);
-    expect(mistAtHour(17.6)).toBeCloseTo(0);
+    expect(mistAtHour(17.5)).toBe(0);
   });
 
   it("is thickest in the early morning and gone by noon", () => {
@@ -126,8 +127,8 @@ describe("mistAtHour", () => {
 
 describe("horizonShadeAtHour", () => {
   it("comes in as the text turns cream, holds to 18:30 and is gone by 20:30", () => {
-    expect(horizonShadeAtHour(17)).toBe(0);
-    expect(horizonShadeAtHour(17.6)).toBeCloseTo(0.6);
+    expect(horizonShadeAtHour(17.25)).toBe(0);
+    expect(horizonShadeAtHour(17.5)).toBeCloseTo(0.6);
     expect(horizonShadeAtHour(18.5)).toBeCloseTo(0.6);
     expect(horizonShadeAtHour(19.5)).toBeCloseTo(0.3);
     expect(horizonShadeAtHour(20.5)).toBe(0);
@@ -155,16 +156,31 @@ describe("readingDepth", () => {
 });
 
 describe("dayness", () => {
-  it("rises 6:30 → 6:48, holds through the day, falls 17:06 → 17:36", () => {
+  it("rises 6:30 → 6:48, holds through the day, falls 17:15 → 17:30", () => {
     expect(dayness(6.5)).toBe(0);
     expect(dayness(6.65)).toBeCloseTo(0.5);
     expect(dayness(6.8)).toBeCloseTo(1);
     expect(dayness(12)).toBe(1);
-    expect(dayness(17.1)).toBe(1);
-    expect(dayness(17.35)).toBeCloseTo(0.5);
-    expect(dayness(17.6)).toBeCloseTo(0);
+    expect(dayness(17.25)).toBe(1);
+    expect(dayness(17.375)).toBeCloseTo(0.5);
+    expect(dayness(17.5)).toBe(0);
     expect(dayness(18.5)).toBe(0);
     expect(dayness(0)).toBe(0);
+  });
+});
+
+describe("horizonBandAtScroll", () => {
+  it("leaves the hero alone and comes in as you scroll into the text", () => {
+    expect(horizonBandAtScroll(0, 0)).toBe(0);
+    expect(horizonBandAtScroll(0.1, 0.8)).toBeCloseTo(0.3);
+    expect(horizonBandAtScroll(0.2, 1.6)).toBeCloseTo(0.6);
+  });
+
+  it("holds to 45% of the page and is gone by 75%", () => {
+    expect(horizonBandAtScroll(0.45, 4)).toBeCloseTo(0.6);
+    expect(horizonBandAtScroll(0.6, 5)).toBeCloseTo(0.3);
+    expect(horizonBandAtScroll(0.75, 6)).toBe(0);
+    expect(horizonBandAtScroll(1, 8)).toBe(0);
   });
 });
 
@@ -191,8 +207,8 @@ describe("dial helpers", () => {
     expect(hourName(5.3)).toBe("dawn");
     expect(hourName(7)).toBe("sunrise");
     expect(hourName(13)).toBe("midday");
-    expect(hourName(17.5)).toBe("afternoon");
-    expect(hourName(17.75)).toBe("golden hour");
+    expect(hourName(17.25)).toBe("afternoon");
+    expect(hourName(17.5)).toBe("golden hour");
     expect(hourName(18.5)).toBe("golden hour");
     expect(hourName(20)).toBe("dusk");
     expect(hourName(23)).toBe("night");
