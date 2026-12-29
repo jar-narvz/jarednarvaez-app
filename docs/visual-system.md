@@ -82,7 +82,7 @@ Blend channel by channel (straight RGB) between neighboring keyframes. **Quick s
 ### Mode behavior
 
 - **Light/dark button (nav):** shows a moon when the sky is light (or in scroll mode) and jumps to night (0:00); shows a sun at night and jumps to midday (12:00).
-- **My time:** the "my time" button inside the dial sets the sky to the visitor's clock and refreshes every ~30s. Clicking it again returns to scroll mode. (No separate local-time button in the nav.)
+- **My time:** the "my time" button inside the dial sets the sky to the visitor's clock and refreshes every ~30s. It skips the middle of sunrise and sunset, where neither text color reads (decided 2026-12-29): from 6:35 to 6:43 and from 17:21 to 17:27 it holds at the nearer end, then glides across at the halfway point (~1.2s; instant under Reduce Motion). The dial shows the hour of the sky, so it holds too. Clicking it again returns to scroll mode. (No separate local-time button in the nav.)
 - **Transitions:** when the mode or hour changes, the sky animates along the **shorter way around the 24-hour clock** over ~1.2s (smoothstep), so the sun visibly moves (e.g. golden hour → dusk → night, or night → sunrise → midday). Reduce Motion: jump instantly.
 - **"sunset" pill** appears whenever the visitor is not in scroll mode and returns them to it (the sky animates back to golden hour / scroll position).
 - **Connect in daytime:** visitor stars invisible, hint reads "stars come out at night", placing disabled.
@@ -583,7 +583,7 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 | Sky | Film grain | Always | 4 noise frames cycled every ~70ms, overlay, opacity 0.07 → 0.22 (half that on phones' home page) | Frozen on one frame |
 | Sky | White pixel stars fade in and twinkle | Darkness | Brightness 0 → 0.3 → 1; each twinkles 20–100% of its brightness | Shown, no twinkle |
 | Sky | Cloud drift | Always | Sideways sway up to 14 units, one sway ~42s | Still |
-| Sky modes *(after launch)* | Hour change (light/dark button, "my time", sunset pill) animates the shorter way around the clock; sun moves along its arc | Mode or hour change | ~1.2s smoothstep | Instant |
+| Sky modes *(after launch)* | Hour change (light/dark button, "my time", sunset pill, "my time" crossing the middle of sunrise or sunset) animates the shorter way around the clock; sun moves along its arc | Mode or hour change | ~1.2s smoothstep | Instant |
 | Sky modes *(after launch)* | Day text theme blend (ink cream ↔ navy, accent ↔ plum, vignette plum ↔ cream haze, tints) | Hour | Follows dayness ramp (6:30–6:48, 17:15–17:30) | Stays on |
 | Nav (every page) | Hide on scroll down, return on scroll up, stepping aside for a story's stars | Scroll down 6px / up 30px; pointing at a star or jumping | Opacity 350ms ease + 10px drift 450ms `cubic-bezier(.4,0,.2,1)`; stays visible while the menu or dial is open | Instant |
 | Nav (every page) | The sky fade behind it flows down and back up, dissolving the text behind | With the nav | 450ms `cubic-bezier(.4,0,.2,1)` | Instant |
