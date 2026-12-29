@@ -8,9 +8,9 @@ import { DAY_VIGNETTE, type SkyKeyframe } from "./palette";
  * What a scene draws: a keyframe, plus what only the fixed-hour sky sets: the sun's x, the mist and
  * the horizon shade, 0–1 (hours.ts), and dayness, 0–1, which fades the plum vignette into the day's
  * cream one. Without them, as in scroll mode, the sun stays at x=500, the vignette is plum and
- * there's no mist or shade.
+ * there's no mist or shade. Scroll mode has the horizon band instead.
  */
-export type DrawnSky = SkyKeyframe & { sunX?: number; day?: number; mist?: number; shade?: number };
+export type DrawnSky = SkyKeyframe & { sunX?: number; day?: number; mist?: number; shade?: number; band?: number };
 
 /** A scene the render pipeline can draw: its design-space size and how to paint it at `time` (seconds). */
 export type SkyScene = {
@@ -126,6 +126,25 @@ function drawHorizonShade(ctx: CanvasRenderingContext2D, k: DrawnSky, width: num
   ctx.fillRect(0, 0, width, height);
 }
 
+/**
+ * Plum over just the bright strip around the horizon in scroll mode, so the pinks and purples above
+ * keep their color (hours.ts → horizonBandAtScroll).
+ */
+function drawHorizonBand(ctx: CanvasRenderingContext2D, k: DrawnSky, width: number, height: number, horizon: number) {
+  const band = k.band ?? 0;
+  if (band <= 0) return;
+  const at = horizon / height;
+  const layer = ctx.createLinearGradient(0, 0, 0, height);
+  layer.addColorStop(0, withAlpha(k.vignette, 0));
+  layer.addColorStop(at * 0.45, withAlpha(k.vignette, 0.1 * band));
+  layer.addColorStop(at * 0.75, withAlpha(k.vignette, 0.6 * band));
+  layer.addColorStop(at, withAlpha(k.vignette, 0.75 * band));
+  layer.addColorStop(at + (1 - at) * 0.4, withAlpha(k.vignette, 0.5 * band));
+  layer.addColorStop(1, withAlpha(k.vignette, 0.15 * band));
+  ctx.fillStyle = layer;
+  ctx.fillRect(0, 0, width, height);
+}
+
 /** Cream mist over the whole scene, thickest over the sea and headlands (hours.ts → mistAtHour). */
 function drawMist(ctx: CanvasRenderingContext2D, k: DrawnSky, width: number, height: number, horizon: number) {
   const mist = k.mist ?? 0;
@@ -200,6 +219,7 @@ function drawCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number) {
   drawVignette(ctx, k, 100, 150, 380, W, H);
   drawTextShade(ctx, k, TEXT_SHADE, W, H);
   drawHorizonShade(ctx, k, W, H, HORIZON);
+  drawHorizonBand(ctx, k, W, H, HORIZON);
   drawMist(ctx, k, W, H, HORIZON);
 }
 
@@ -271,6 +291,7 @@ function drawTallCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number)
   drawVignette(ctx, k, 56, 300, 300, TW, TH);
   drawTextShade(ctx, k, TALL_TEXT_SHADE, TW, TH);
   drawHorizonShade(ctx, k, TW, TH, T_HORIZON);
+  drawHorizonBand(ctx, k, TW, TH, T_HORIZON);
   drawMist(ctx, k, TW, TH, T_HORIZON);
 }
 
