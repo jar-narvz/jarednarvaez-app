@@ -11,6 +11,7 @@ import {
   horizonBandAtScroll,
   hourAtScroll,
   keyframeAtHour,
+  readableHour,
   readingDepth,
   shorterWay,
   starsAtHour,
@@ -19,6 +20,7 @@ import {
   wrapHour,
 } from "./hours";
 import { afternoon, dawn, dusk, goldenHour, midday, midnight, night, sunrise, type SkyKeyframe } from "./palette";
+import { textDayness } from "./theme";
 
 /** Everything but the sun's position, the stars and the mist, which hours.ts works out on its own. */
 const colorsOf = (k: SkyKeyframe & { sunX?: number; mist?: number }) => {
@@ -166,6 +168,29 @@ describe("dayness", () => {
     expect(dayness(17.5)).toBe(0);
     expect(dayness(18.5)).toBe(0);
     expect(dayness(0)).toBe(0);
+  });
+});
+
+describe("readableHour", () => {
+  const at = (h: number, m: number) => h + m / 60;
+
+  it("leaves the clock alone outside the middle of sunrise and sunset", () => {
+    for (const h of [0, 6.5, at(6, 35), at(6, 43), 12, at(17, 21), at(17, 27), 23.9]) {
+      expect(readableHour(h)).toBe(h);
+    }
+  });
+
+  it("holds at the nearer end in between", () => {
+    expect(readableHour(at(6, 38))).toBeCloseTo(at(6, 35));
+    expect(readableHour(at(6, 40))).toBeCloseTo(at(6, 43));
+    expect(readableHour(at(17, 23))).toBeCloseTo(at(17, 21));
+    expect(readableHour(at(17, 25))).toBeCloseTo(at(17, 27));
+  });
+
+  it("never shows a sky where the text is between its two colors", () => {
+    for (let minute = 0; minute < 24 * 60; minute++) {
+      expect([0, 1]).toContain(textDayness(dayness(readableHour(minute / 60))));
+    }
   });
 });
 

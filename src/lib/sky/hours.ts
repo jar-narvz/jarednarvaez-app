@@ -81,6 +81,25 @@ export function dayness(hour: number) {
   return 1;
 }
 
+// The middle of sunrise and of sunset, where the sky is too dark for navy text and too pale for
+// cream (Jared, 2026-12-29). No dial stop lands in them.
+const UNREADABLE: [number, number][] = [
+  [6 + 35 / 60, 6 + 43 / 60],
+  [17 + 21 / 60, 17 + 27 / 60],
+];
+
+/**
+ * The hour "my time" shows for a clock hour: the same one, except in the middle of sunrise and
+ * sunset, where it holds at whichever end is nearer. The sky is at most 4 minutes off.
+ */
+export function readableHour(hour: number) {
+  const h = wrapHour(hour);
+  for (const [start, end] of UNREADABLE) {
+    if (h > start && h < end) return h < (start + end) / 2 ? start : end;
+  }
+  return h;
+}
+
 /**
  * How much mist lies over the scene, 0–1 (Jared, 2026-12-28). It keeps the sea light enough for navy
  * text. In the morning the sea is still dark from sunrise when the text turns navy, so the mist
