@@ -4,8 +4,8 @@ import Sparkle from "@/components/Sparkle";
 import { hero } from "@/data/hero";
 
 // The hero (docs/visual-system.md → Hero layout): editorial left on the sky's plum vignette,
-// right side open to the sun. Order: portrait → stacked name → hero line → "currently" line →
-// link buttons (added 2026-10-17).
+// right side open to the sun. Order: portrait → stacked name → hero line → what he does and is
+// looking for (added 2026-12-30) → "currently" line → link buttons (added 2026-10-17).
 // The name is the only focal point; nothing here is bigger or brighter than it.
 // Layout values follow docs/reference/home-mockup.html.
 export default function Hero() {
@@ -31,6 +31,12 @@ export default function Hero() {
         {/* 20px, up from the 18px prototype value (chosen by Jared in /lab, 2026-10-19), at full
             strength since 2026-12-28 (was 78%), for contrast at golden hour. */}
         <p className="max-w-[46ch] text-[20px] text-ink">{hero.heroLine}</p>
+
+        {/* Closer to the hero line than the 22px gap, so the two read together. Each sentence gets
+            its own line, and wraps evenly on phones, to stay left of the sun. */}
+        <p className="-mt-3 max-w-[46ch] text-[16px] leading-[1.55] text-ink">
+          {hero.does} <span className="block text-balance">{hero.wants}</span>
+        </p>
 
         <p className="flex items-center gap-2 text-[14px] text-accent">
           <Sparkle twinkle />
