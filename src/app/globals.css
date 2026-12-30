@@ -36,7 +36,7 @@
   --block-w: 1000px;
 
   /* Padding above and below the collapsible sections (experience, projects), which sit between
-     dividers: tight, so the closed sections read as a pair of rows (option C, chosen by Jared in
+     dividers: tight, so the two sections read as a pair (option C, chosen by Jared in
      /lab, 2026-10-19; was the shared clamp(72px, 12vh, 140px)). */
   --collapsible-py: 32px;
 

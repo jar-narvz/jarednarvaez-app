@@ -29,13 +29,13 @@ These feed the nav's résumé link and the connect section at the bottom of the 
 
 ## Hero
 
-The first screen, at golden hour: portrait, the stacked name, then these two lines. The name is the only focal point, so both lines stay short and quiet.
+The first screen, at golden hour: portrait, the stacked name, then these lines. The name is the only focal point, so they stay short and quiet.
 
 | Field | Where it shows | Guide | Your content |
 | --- | --- | --- | --- |
 | Hero line | Under the name, 20px | One sentence that carries both the engineer and the person. Up to ~90 characters (wraps to 2 lines at ~46) | creating experiences, sharing memories |
-| Does + wants | Under the hero line, 16px, a line each | What Jared builds, then what he's looking for. The same words as the page description | Builds fullstack and AI/ML projects. Open to 2027 full-time roles and Spring 2027 co-ops. |
-| Currently line | Below the hero line, small, gold, with a twinkling sparkle | What Jared is up to right now, e.g. a role or what he's building. Up to ~50 characters. Live widgets (now playing, location) come after launch | CS + DS @ Berkeley, prev @ PhysaFlow |
+| Does + wants | Under the hero line, 16px, a line each | What Jared builds, then what he's looking for. Based on the page description | Building fullstack and AI/ML projects. Open to 2027 full-time roles and Spring 2027 co-ops. |
+| Currently line | Below the hero line, small, gold, with a twinkling sparkle | What Jared is up to right now, e.g. a role or what he's building. Up to ~50 characters. Live widgets (now playing, location) come after launch | CS + DS @ Berkeley ’27, prev @ PhysaFlow |
 | Portrait alt text | Read aloud by screen readers | Describes the photo in a few words, e.g. "Jared smiling outdoors at sunset" | Jared Narvaez smiling by the ocean at sunset |
 
 ## Intro (about)
@@ -44,7 +44,7 @@ Right under the hero. Recruiters skim the four facts; everyone else reads the le
 
 | Field | Where it shows | Guide | Your content |
 | --- | --- | --- | --- |
-| Lead sentence | Big serif line, ~32px | One sentence, ~10–20 words (wraps at ~30 characters per line, so 2–3 lines) | Hey! I'm Jared. I'm studying Computer Science and Data Science at UC Berkeley, and I love dancing, hiking and eating! |
+| Lead sentence | Big serif line, ~32px | One sentence, ~10–20 words (wraps at ~30 characters per line, so 2–3 lines) | Hey! I'm Jared. I'm studying Computer Science with a Data Science minor at UC Berkeley, and I love dancing, hiking and eating! |
 | Underlined phrase | Inside the lead, with a gold underline | A few words copied exactly from the lead sentence, the warmest part | dancing, hiking and eating |
 | Paragraph | Body text under the lead | Who Jared is, what he studies, what he cares about. ~50–90 words, one paragraph | Previously interning at PhysaFlow, I am currently an Undergraduate Researcher at UC Berkeley CDSS and working as a Data Assistant at VSPA. I'm also serving as the Vice President of External Relations for the Pilipinx Association of Scientists, Architects, and Engineers, and I love to dance on my school dance teams. Outside of school I love exploring the Bay Area, whether that's a new trailhead or the newest trending restaurant on TikTok. |
 | Fact: studying | Row of four short facts | Up to ~28 characters, e.g. a degree and school | CS + Data Science @ Berkeley |
