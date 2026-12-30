@@ -40,7 +40,7 @@ export default function Hero() {
 
         <p className="flex items-center gap-2 text-[14px] text-accent">
           <Sparkle twinkle />
-          {hero.currently}
+          <span className="text-balance">{hero.currently}</span>
         </p>
 
         <HeroLinks />

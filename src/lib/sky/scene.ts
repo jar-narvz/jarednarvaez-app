@@ -95,7 +95,7 @@ type TextShade = { x: number; y: number; radius: number; strength: number };
 // centered lower, on the hero's small lines (lower and stronger since 2026-12-30, when the hero got
 // longer). Evening only: the day theme has its own haze.
 const TEXT_SHADE: TextShade = { x: 170, y: 200, radius: 300, strength: 0.3 };
-const TALL_TEXT_SHADE: TextShade = { x: 130, y: 440, radius: 330, strength: 0.68 };
+const TALL_TEXT_SHADE: TextShade = { x: 145, y: 440, radius: 335, strength: 0.7 };
 
 function drawTextShade(
   ctx: CanvasRenderingContext2D,
