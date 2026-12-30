@@ -156,8 +156,9 @@ export default function TimeDial({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
-        // Focus ring for keyboard users only, round like the dial.
-        className="block cursor-grab touch-none rounded-full [filter:drop-shadow(var(--text-shadow))] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:cursor-grabbing"
+        // Focus ring for keyboard users only, round like the dial. outline-solid is needed: outline-none
+        // also turns off the style outline-2 would use.
+        className="block cursor-grab touch-none rounded-full [filter:drop-shadow(var(--text-shadow))] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent active:cursor-grabbing"
       >
         <circle cx={C} cy={C} r={R} fill="none" stroke="currentColor" strokeOpacity="0.45" />
         {TICKS.map(({ outer, inner, major }, i) => (
