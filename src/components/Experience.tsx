@@ -24,6 +24,10 @@ const ROW_STAGGER = { base: 250, step: 180 };
 const STAR_LEAD_MS = 80;
 /** How many of the newest roles always show. */
 const TOP = 3;
+/** How long the older roles take to fold away. */
+const FOLD_MS = 450;
+/** "show less" stays at least this far down the screen (px) as they fold. */
+const HOLD_TOP = 200;
 const OLDER_ID = "experience-older";
 
 export default function Experience() {
@@ -38,6 +42,21 @@ export default function Experience() {
     // Older roles close as they go.
     if (showAll) setOpenRoles((prev) => new Set([...prev].filter((i) => i < TOP)));
     setShowAll(!showAll);
+  }
+
+  /** "show less" folds the list above it, so hold the button on screen instead of letting it slide off. */
+  function toggleFromEnd(button: HTMLElement) {
+    const folding = showAll;
+    toggleAll();
+    if (!folding) return;
+    const top = Math.min(button.getBoundingClientRect().top, HOLD_TOP);
+    const until = performance.now() + FOLD_MS + 150;
+    const hold = () => {
+      const over = button.getBoundingClientRect().top - top;
+      if (over < 0) window.scrollBy({ top: over, behavior: "instant" });
+      if (performance.now() < until) requestAnimationFrame(hold);
+    };
+    requestAnimationFrame(hold);
   }
 
   function toggleRole(i: number) {
@@ -89,7 +108,7 @@ export default function Experience() {
         <ol>{roles.slice(0, TOP).map((_, i) => row(i, arrived, i, TOP))}</ol>
         {/* Collapse clips at its edge, so it starts at the rail to leave the stars whole. */}
         <div className="-ml-6">
-          <Collapse open={showAll} id={OLDER_ID} durationMs={450}>
+          <Collapse open={showAll} id={OLDER_ID} durationMs={FOLD_MS}>
             <ol className="pl-6">{roles.slice(TOP).map((_, i) => row(TOP + i, showAll, i, older))}</ol>
           </Collapse>
         </div>
@@ -100,7 +119,7 @@ export default function Experience() {
         type="button"
         aria-expanded={showAll}
         aria-controls={OLDER_ID}
-        onClick={toggleAll}
+        onClick={(e) => toggleFromEnd(e.currentTarget)}
         style={{ transitionDelay: `${arrived ? ROW_STAGGER.base + TOP * ROW_STAGGER.step : 0}ms` }}
         className={`relative mt-2.5 mb-1 ml-6 cursor-pointer border-b border-underline pb-px text-[15px] font-medium text-accent transition-opacity duration-400 ease-[ease] after:absolute after:-inset-x-2 after:-inset-y-2.5 motion-reduce:transition-none ${
           arrived ? "opacity-100" : "opacity-0"
