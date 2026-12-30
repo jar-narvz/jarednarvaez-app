@@ -35,7 +35,7 @@ The first screen, at golden hour: portrait, the stacked name, then these lines. 
 | --- | --- | --- | --- |
 | Hero line | Under the name, 20px | One sentence that carries both the engineer and the person. Up to ~90 characters (wraps to 2 lines at ~46) | creating experiences, sharing memories |
 | Does + wants | Under the hero line, 16px, a line each | What Jared builds, then what he's looking for. Based on the page description | Building fullstack and AI/ML projects. Open to 2027 full-time roles and Spring 2027 co-ops. |
-| Currently line | Below the hero line, small, gold, with a twinkling sparkle | What Jared is up to right now, e.g. a role or what he's building. Up to ~50 characters. Live widgets (now playing, location) come after launch | CS + DS @ Berkeley ’27, prev @ PhysaFlow |
+| Currently line | Below the hero line, small, gold, with a twinkling sparkle | What Jared is up to right now, e.g. a role or what he's building. Up to ~50 characters. Live widgets (now playing, location) come after launch | CS + DS @ Berkeley, prev @ PhysaFlow |
 | Portrait alt text | Read aloud by screen readers | Describes the photo in a few words, e.g. "Jared smiling outdoors at sunset" | Jared Narvaez smiling by the ocean at sunset |
 
 ## Intro (about)
