@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { STORIES } from "@/content/projects";
 import { projects } from "@/data/projects";
+import { notFoundMetadata } from "@/lib/notFoundMetadata";
 import { readingMinutes, storyMeta, storySlugs } from "@/lib/story";
 import StoryPage from "./StoryPage";
 
@@ -39,7 +40,8 @@ const findProject = (slug: string) => projects.find((p) => p.slug === slug);
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = findProject(slug);
-  if (!project) return {};
+  // The same check as the page's: these show the 404 page.
+  if (!project || !storySlugs(includeDrafts).includes(slug)) return notFoundMetadata;
   // Title lowercase like the other subpages'.
   const title = `${project.title.toLowerCase()} · jared narvaez`;
   return { title, openGraph: { title }, twitter: { title } };

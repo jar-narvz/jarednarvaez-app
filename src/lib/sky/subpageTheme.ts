@@ -5,11 +5,14 @@
 import { isDarkHour } from "./hours";
 import type { SkyMode } from "./skyHour";
 
-/** Pages with their own fixed background (SubpageSky). Everywhere else gets the home sky. */
-const SUBPAGES = ["/projects", "/resume"];
-
+/**
+ * Whether a page has its own fixed background (SubpageSky): every page but home. That includes
+ * addresses that don't exist, which show the 404 page. The dev-only lab keeps the home sky; in
+ * production its address is a 404 too.
+ */
 export function isSubpage(pathname: string) {
-  return SUBPAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const lab = process.env.NODE_ENV !== "production" && (pathname === "/lab" || pathname.startsWith("/lab/"));
+  return pathname !== "/" && !lab;
 }
 
 /**
