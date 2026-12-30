@@ -135,9 +135,10 @@ function ProjectRow({
           sectionOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
         }`}
       >
-        {/* Row header: number · title · type/year. On phones type/year drops under the title. */}
-        <div className="group grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 py-3.5 max-sm:grid-cols-[28px_minmax(0,1fr)]">
-          <span className="text-[13px] text-ink/60 portrait:text-ink day:text-ink tabular-nums">
+        {/* Row header: number · title, with type/year under the title. At the right edge it crossed the
+            setting sun, where even full ink was too faint (Jared, 2026-12-30). */}
+        <div className="group grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3.5 py-3.5 max-sm:grid-cols-[28px_minmax(0,1fr)]">
+          <span className="text-[13px] text-ink/70 portrait:text-ink day:text-ink tabular-nums">
             {String(index + 1).padStart(2, "0")}
           </span>
           {/* Ink, turning accent on hover only: with every project open, the spec's "accent while
@@ -145,10 +146,8 @@ function ProjectRow({
           <h3 className="font-serif text-[clamp(24px,3vw,30px)] leading-[1.15] font-normal tracking-[-0.015em] transition-colors duration-300 group-hover:text-accent motion-reduce:transition-none">
             {project.title}
           </h3>
-          <p className="text-right text-[13px] leading-[1.4] text-ink/70 portrait:text-ink day:text-ink max-sm:col-start-2 max-sm:row-start-2 max-sm:text-left">
-            {project.type}
-            <br />
-            {project.year}
+          <p className="col-start-2 text-[13px] leading-[1.4] text-ink/70 portrait:text-ink day:text-ink">
+            {[project.type, project.year].filter(Boolean).join(" · ")}
           </p>
         </div>
 
@@ -161,7 +160,7 @@ function ProjectRow({
             <Link
               href={`/projects/${project.slug}`}
               aria-label={project.title}
-              className="absolute inset-0 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="absolute inset-0 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           )}
           <ProjectImage
