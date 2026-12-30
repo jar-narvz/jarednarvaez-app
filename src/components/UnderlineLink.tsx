@@ -14,7 +14,8 @@ export default function UnderlineLink({
   ariaLabel?: string;
   children: React.ReactNode;
 }) {
-  const className = "border-b border-underline pb-px text-[15px] font-medium text-accent";
+  // The invisible border around it is a bigger tap target.
+  const className = "relative after:absolute after:-inset-x-2 after:-inset-y-2.5 border-b border-underline pb-px text-[15px] font-medium text-accent";
 
   if (newTab) {
     return (

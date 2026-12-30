@@ -59,7 +59,7 @@ export default function SubpageHeader({
             {/* Phones: the links live behind this button, before the toggle. */}
             <button
               type="button"
-              className="cursor-pointer md:hidden"
+              className="relative cursor-pointer after:absolute after:-inset-x-2 after:-inset-y-3 md:hidden"
               aria-expanded={open}
               aria-controls="phone-menu"
               onClick={() => setOpen((o) => !o)}
@@ -96,7 +96,7 @@ function LightDarkToggle({ dark, onFlip, reduceMotion }: { dark: boolean; onFlip
         setSwapped(true);
         onFlip();
       }}
-      className="-m-1 ml-4 grid cursor-pointer place-items-center p-1 text-ink/82 [filter:drop-shadow(var(--text-shadow))] hover:text-ink md:ml-8"
+      className="relative -m-1 ml-4 grid after:absolute after:-inset-x-1.5 after:-inset-y-2.5 cursor-pointer place-items-center p-1 text-ink/82 [filter:drop-shadow(var(--text-shadow))] hover:text-ink md:ml-8"
     >
       <motion.span
         key={dark ? "sun" : "moon"}

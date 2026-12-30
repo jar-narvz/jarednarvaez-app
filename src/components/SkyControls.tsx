@@ -38,9 +38,10 @@ export const shiftTransition = (reduceMotion: boolean) => ({
   layout: { duration: reduceMotion ? 0 : PILL_S, ease: CSS_EASE },
 });
 
-// Icon buttons at ~82% ink, full on hover, with the text shadow's glow so they read over the sky.
+// Icon buttons at ~82% ink, full on hover, with the text shadow's glow so they read over the sky. The
+// invisible border around each is a bigger tap target.
 const ICON_BUTTON =
-  "grid cursor-pointer place-items-center p-1 text-ink/82 [filter:drop-shadow(var(--text-shadow))] hover:text-ink";
+  "relative after:absolute after:-inset-x-1.5 after:-inset-y-2.5 grid cursor-pointer place-items-center p-1 text-ink/82 [filter:drop-shadow(var(--text-shadow))] hover:text-ink";
 
 export default function SkyControls({
   dialOpen,

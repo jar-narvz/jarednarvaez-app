@@ -95,7 +95,8 @@ export default function Nav() {
                   type="button"
                   layout="position"
                   transition={shiftTransition(!!reduceMotion)}
-                  className="mr-1 cursor-pointer md:hidden"
+                  // The invisible border around it is a bigger tap target.
+                  className="relative mr-1 cursor-pointer after:absolute after:-inset-x-2 after:-inset-y-3 md:hidden"
                   aria-expanded={open}
                   aria-controls="phone-menu"
                   onClick={() => setOpen((o) => !o)}
@@ -120,14 +121,21 @@ export default function Nav() {
 }
 
 /**
- * While a phone menu is open: Escape closes it, and the page can't scroll underneath. It also
+ * While a phone menu is open: Escape closes it (and goes back to its button), and the page can't
+ * scroll or take focus underneath. It also
  * closes if the screen widens to the desktop nav (e.g. a phone turned sideways), since the "close"
  * button disappears at that width. Shared with the subpage header.
  */
 export function usePhoneMenu(open: boolean, setOpen: (open: boolean) => void) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      document.querySelector<HTMLElement>('[aria-controls="phone-menu"]')?.focus();
+    };
+    const page = document.querySelectorAll<HTMLElement>("main, footer");
+    page.forEach((el) => (el.inert = true));
     const desktop = window.matchMedia("(min-width: 768px)");
     const onWiden = () => desktop.matches && setOpen(false);
     document.addEventListener("keydown", onKey);
@@ -137,6 +145,7 @@ export function usePhoneMenu(open: boolean, setOpen: (open: boolean) => void) {
       document.removeEventListener("keydown", onKey);
       desktop.removeEventListener("change", onWiden);
       document.body.style.overflow = "";
+      page.forEach((el) => (el.inert = false));
     };
   }, [open, setOpen]);
 }

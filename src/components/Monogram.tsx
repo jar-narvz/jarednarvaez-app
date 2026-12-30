@@ -10,7 +10,7 @@ export default function Monogram({ href, onClick }: { href: "#" | "/"; onClick?:
     "aria-label": "jared narvaez, home",
     onClick,
     className:
-      "pointer-events-auto font-serif text-[20px] leading-none font-normal tracking-[-0.03em] text-ink/82 [text-shadow:var(--text-shadow)] transition-colors hover:text-ink",
+      "pointer-events-auto relative after:absolute after:-inset-3 font-serif text-[20px] leading-none font-normal tracking-[-0.03em] text-ink/82 [text-shadow:var(--text-shadow)] transition-colors hover:text-ink",
   };
   const mark = "jn";
   return href === "#" ? (
