@@ -3,6 +3,7 @@
 // evening text theme, light the day theme. /projects and the write-ups use teal sea; blue hour
 // (the scrapbook, tentative) joins when /scrapbook is designed.
 
+import { grainAtHour, keyframeAtHour } from "./hours";
 import { dusk, type SkyKeyframe } from "./palette";
 
 export type SubpageLook = { sky: SkyKeyframe; grain: number };
@@ -40,4 +41,13 @@ export const TEAL_SEA: SubpagePalette = {
     }),
     grain: 0.07,
   },
+};
+
+/**
+ * The 404 page: the home page's own sky at midnight (dark) or midday (light), drawn with its coast.
+ * An unknown address isn't part of projects, so it gets the home page's sky, not the teal sea.
+ */
+export const HOME_COAST: SubpagePalette = {
+  dark: { sky: keyframeAtHour(0), grain: grainAtHour(0) },
+  light: { sky: keyframeAtHour(12), grain: grainAtHour(12) },
 };

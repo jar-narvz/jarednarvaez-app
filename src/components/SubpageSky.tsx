@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import SkyFade, { copyTop } from "@/components/SkyFade";
 import { abstractScene, tallAbstractScene } from "@/lib/sky/abstractScene";
 import { SUN_GOLD } from "@/lib/sky/palette";
-import { renderSky } from "@/lib/sky/render";
+import { PIXEL, renderSky } from "@/lib/sky/render";
+import { coastScene, tallCoastScene } from "@/lib/sky/scene";
 import { getSkyMode } from "@/lib/sky/skyHour";
+import { onStarlessChange, pageTextBoxes } from "@/lib/sky/starless";
 import type { SubpagePalette } from "@/lib/sky/subpagePalettes";
 import { homeChoice } from "@/lib/sky/subpageTheme";
 import { themeAt } from "@/lib/sky/theme";
@@ -50,7 +52,16 @@ export function useSubpageDark() {
   return [dark, () => setFlipped(!dark)] as const;
 }
 
-export default function SubpageSky({ palette, dark }: { palette: SubpagePalette; dark: boolean }) {
+/** `coast` draws the home page's coast instead of the abstract scene (the 404 page). */
+export default function SubpageSky({
+  palette,
+  dark,
+  coast = false,
+}: {
+  palette: SubpagePalette;
+  dark: boolean;
+  coast?: boolean;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const grainRef = useRef<HTMLCanvasElement>(null);
@@ -86,7 +97,8 @@ export default function SubpageSky({ palette, dark }: { palette: SubpagePalette;
       if (!w || !h) return;
       const { look, day } = lookRef.current;
       // Portrait screens (phones) get the tall version, like the home page's tall coast.
-      renderSky(sky, w, h, w < h ? tallAbstractScene : abstractScene, { ...look.sky, day }, time);
+      const [wide, tall] = coast ? [coastScene, tallCoastScene] : [abstractScene, tallAbstractScene];
+      renderSky(sky, w, h, w < h ? tall : wide, { ...look.sky, day }, time, undefined, pageTextBoxes(PIXEL));
       copyTop(sky, fadeSkyRef.current);
     };
     paintRef.current = paint;
@@ -135,14 +147,17 @@ export default function SubpageSky({ palette, dark }: { palette: SubpagePalette;
 
     const observer = new ResizeObserver(resize);
     observer.observe(frame);
+    // Text starting to keep stars out (the 404 page) repaints a still sky too.
+    const stopStarless = onStarlessChange(paint);
     updateMotion();
     reducedMotion.addEventListener("change", updateMotion);
     return () => {
       observer.disconnect();
+      stopStarless();
       cancelAnimationFrame(loop);
       reducedMotion.removeEventListener("change", updateMotion);
     };
-  }, []);
+  }, [coast]);
 
   // Same frame as the home sky: h-lvh so it doesn't jump when a phone's URL bar hides.
   return (
