@@ -9,11 +9,15 @@ import {
   GLIDE_S,
   glideHour,
   grainAtHour,
+  horizonBandAtScroll,
   hourAtScroll,
   keyframeAtHour,
+  readableHour,
+  readingDepth,
   shorterWay,
   starsAtHour,
   sunAt,
+  horizonShadeAtHour,
 } from "@/lib/sky/hours";
 import { drawStarGlow } from "@/lib/sky/constellation";
 import { SUN_GOLD } from "@/lib/sky/palette";
@@ -28,13 +32,19 @@ import {
   publishSkyFrame,
 } from "@/lib/stars/live";
 import { getSkyMode, localHour, onSkyModeChange, publishShownHour, takeGlide } from "@/lib/sky/skyHour";
-import { onStarlessChange, textBoxes } from "@/lib/sky/starless";
+import { onStarlessChange, pageTextBoxes, textBoxes } from "@/lib/sky/starless";
 import { isSubpage } from "@/lib/sky/subpageTheme";
 import { textDayness, themeAt } from "@/lib/sky/theme";
 import { GRAIN_FRAME_MS, grainFrames } from "@/lib/sky/texture";
 
 /** The sky's values that can differ from the 24-hour clock's (scroll mode keeps the prototype's). */
-type Moment = { hour: number; sunX: number; stars: number; grain: number; accent: string };
+type Moment = { hour: number; sunX: number; stars: number; grain: number; shade: number; band: number; accent: string };
+
+/** A clock step longer than this, in hours (3 minutes), glides instead of jumping. */
+const CLOCK_JUMP = 0.05;
+
+/** Film grain on phones, as a share of the desktop's: text there has no calm side (2026-12-28). */
+const PHONE_GRAIN = 0.5;
 
 /** How far down the page the visitor is: 0 at the top (golden hour), 1 at the bottom (night). */
 function scrollProgress() {
@@ -76,10 +86,14 @@ export default function Sky() {
     let time = 0;
     let lastMoment = "";
     // "My time": the visitor's clock, refreshed every 30s (docs/visual-system.md → Mode behavior).
-    let clockHour = localHour();
+    // It skips the middle of sunrise and sunset (hours.ts → readableHour), gliding across the gap.
+    let clockHour = readableHour(localHour());
     const clock = window.setInterval(() => {
-      clockHour = localHour();
-      if (getSkyMode().mode === "local") schedulePaint();
+      const before = clockHour;
+      clockHour = readableHour(localHour());
+      if (getSkyMode().mode !== "local") return;
+      if (Math.abs(shorterWay(before, clockHour)) > CLOCK_JUMP) glideTo(clockHour);
+      schedulePaint();
     }, 30_000);
 
     /** The hour the sky holds in the fixed modes, or null in scroll mode. */
@@ -102,6 +116,13 @@ export default function Sky() {
     let glide: { from: Moment; start: number; delta: number } | null = null;
     // What was last painted, so a glide can start from exactly there (even mid-glide).
     let painted: Moment | null = null;
+    /** Glides from what's on screen now to `target`. Jumps under Reduce Motion or before the first paint. */
+    const glideTo = (target: number) => {
+      glide =
+        painted && !reducedMotion.matches
+          ? { from: painted, start: performance.now(), delta: shorterWay(painted.hour, target) }
+          : null;
+    };
     // The glow canvas: its device pixels per CSS pixel, and whether it has anything on it.
     let glowScale = 1;
     let glowShowing = false;
@@ -111,17 +132,21 @@ export default function Sky() {
       const { clientWidth: w, clientHeight: h } = frame;
       if (!w || !h) return;
       const t = scrollProgress();
+      const screens = window.scrollY / h;
       const fixed = fixedHour();
-      let k: DrawnSky = keyframeAt(t);
+      let k: DrawnSky = { ...keyframeAt(t), band: horizonBandAtScroll(t, screens) };
       let grainLevel = grainAt(t);
       // Scroll mode never reaches daytime, so its dayness is 0 and its colors stay the evening's.
       let day = 0;
       let eveningAccent = accentAt(t);
       let hour = hourAtScroll(t);
+      // The fixed dawn and evening skies dim a little once you scroll into the text.
+      const depth = readingDepth(screens);
+      const shadeAt = (x: number) => depth * horizonShadeAtHour(x);
       if (fixed !== null) {
         hour = fixed;
         day = dayness(fixed);
-        k = { ...keyframeAtHour(fixed), day };
+        k = { ...keyframeAtHour(fixed), day, shade: shadeAt(fixed) };
         grainLevel = grainAtHour(fixed);
         eveningAccent = SUN_GOLD;
       }
@@ -132,8 +157,9 @@ export default function Sky() {
           glide = null;
         } else {
           // Colors, sun height and dayness follow the clock as it turns. Scroll mode keeps the
-          // prototype's fixed sun x, its own star curve and its Starlight accent, so those blend
-          // from where the glide started to where it ends: nothing jumps when it lands.
+          // prototype's fixed sun x, its own star curve, its horizon band instead of the shade, and its
+          // Starlight accent, so those blend from where the glide started to where it ends: nothing
+          // jumps when it lands.
           const e = smoothstep(progress, 0, 1);
           const { from } = glide;
           hour = glideHour(from.hour, glide.delta, progress);
@@ -142,6 +168,8 @@ export default function Sky() {
             sunX: k.sunX ?? sunAt(18.5).x,
             stars: k.stars,
             grain: grainLevel,
+            shade: k.shade ?? 0,
+            band: k.band ?? 0,
             accent: eveningAccent,
           };
           const settle = (clock: (h: number) => number, pick: (m: Moment) => number) =>
@@ -152,19 +180,22 @@ export default function Sky() {
             day,
             sunX: settle((x) => sunAt(x).x, (m) => m.sunX),
             stars: Math.min(1, Math.max(0, settle(starsAtHour, (m) => m.stars))),
+            shade: Math.min(1, Math.max(0, settle(shadeAt, (m) => m.shade))),
+            band: (1 - e) * from.band + e * to.band,
           };
           grainLevel = settle(grainAtHour, (m) => m.grain);
           eveningAccent = mixColor(from.accent, eveningAccent, e);
         }
       }
 
-      painted = { hour, sunX: k.sunX ?? sunAt(18.5).x, stars: k.stars, grain: grainLevel, accent: eveningAccent };
+      painted = { hour, sunX: k.sunX ?? sunAt(18.5).x, stars: k.stars, grain: grainLevel, shade: k.shade ?? 0, band: k.band ?? 0, accent: eveningAccent };
       publishShownHour(hour);
       // Portrait screens (phones) get the tall version of the coast.
-      const scene = w < h ? tallCoastScene : coastScene;
+      const tall = w < h;
+      const scene = tall ? tallCoastScene : coastScene;
       const visitors = getVisitorSky();
       const boxes = textBoxes(PIXEL);
-      const drawn = renderSky(sky, w, h, scene, k, time, visitors, boxes, getConstellation());
+      const drawn = renderSky(sky, w, h, scene, k, time, visitors, boxes, getConstellation(), pageTextBoxes(PIXEL));
       copyTop(sky, fadeSkyRef.current);
       if (drawn) {
         publishSkyFrame(drawn.frame, k.stars);
@@ -181,16 +212,17 @@ export default function Sky() {
       }
       // The variables only change with scroll or the hour, so skip rewriting them on still
       // frames. Written in scroll mode too, so leaving a fixed hour puts the evening back.
-      const moment = `${t} ${fixed} ${glide ? hour : ""}`;
+      const moment = `${t} ${fixed} ${glide ? hour : ""} ${tall}`;
       if (moment !== lastMoment) {
         lastMoment = moment;
         const theme = themeAt(textDayness(day), eveningAccent);
+        document.documentElement.dataset.sky = day > 0.5 ? "day" : "evening";
         root.setProperty("--ink", theme.ink);
         root.setProperty("--accent", theme.accent);
         root.setProperty("--underline", theme.underline);
         root.setProperty("--tint", theme.tint);
         root.setProperty("--text-shadow", theme.textShadow);
-        root.setProperty("--grain", String(grainLevel));
+        root.setProperty("--grain", String(tall ? grainLevel * PHONE_GRAIN : grainLevel));
       }
     };
 
@@ -266,15 +298,11 @@ export default function Sky() {
     pageObserver.observe(document.body);
     window.addEventListener("scroll", schedulePaint, { passive: true });
     const stopSkyMode = onSkyModeChange(() => {
-      if (getSkyMode().mode === "local") clockHour = localHour();
+      if (getSkyMode().mode === "local") clockHour = readableHour(localHour());
       // Glide from what's on screen now, unless the change was a drag on the dial (or Reduce
       // Motion is on), which jumps and cancels any glide in progress.
-      if (takeGlide() && painted && !reducedMotion.matches) {
-        const target = fixedHour() ?? hourAtScroll(scrollProgress());
-        glide = { from: painted, start: performance.now(), delta: shorterWay(painted.hour, target) };
-      } else {
-        glide = null;
-      }
+      if (takeGlide()) glideTo(fixedHour() ?? hourAtScroll(scrollProgress()));
+      else glide = null;
       schedulePaint();
     });
     // Text starting or stopping to keep stars out (the hover label) repaints a still sky too.
@@ -299,6 +327,7 @@ export default function Sky() {
       cancelAnimationFrame(loop);
       cancelAnimationFrame(pending);
       reducedMotion.removeEventListener("change", updateMotion);
+      delete document.documentElement.dataset.sky;
     };
   }, [home]);
 

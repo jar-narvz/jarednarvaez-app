@@ -25,7 +25,19 @@ export function isBehindText(x: number, y: number, boxes: readonly PixelBox[]) {
   return boxes.some((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1);
 }
 
+/**
+ * A piece of the page's text. With `lines` (ranges over its text), only the lines themselves are
+ * cleared; without, its whole box is. `within` is the frame a scrolling row is cut off by: only the
+ * part inside it is cleared.
+ */
+export type PageText = {
+  el: Pick<HTMLElement, "getBoundingClientRect">;
+  within?: Pick<HTMLElement, "getBoundingClientRect">;
+  lines?: readonly Pick<Range, "getClientRects">[];
+};
+
 const elements = new Set<HTMLElement>();
+let pageText: readonly PageText[] = [];
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach((listener) => listener());
 
@@ -39,6 +51,16 @@ export function keepStarsOut(el: HTMLElement) {
   };
 }
 
+/**
+ * The page's own text, which visitors' gold stars stay out from behind too (your own star
+ * always shows). Separate from keepStarsOut because a star's label sits right on its star, and
+ * must not hide it. Replaces the last list; pass [] to clear.
+ */
+export function setPageText(text: readonly PageText[]) {
+  pageText = text;
+  changed();
+}
+
 /** Calls `listener` when an element starts or stops keeping stars out (so a still sky repaints). */
 export function onStarlessChange(listener: () => void) {
   listeners.add(listener);
@@ -47,12 +69,32 @@ export function onStarlessChange(listener: () => void) {
   };
 }
 
-/** The registered elements' boxes on the sky right now (only those on screen). */
-export function textBoxes(pixel: number): PixelBox[] {
+type Rect = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
+
+const onScreen = (r: Rect) => r.right > r.left && r.bottom > r.top && r.bottom > 0 && r.top < window.innerHeight;
+
+const overlap = (a: Rect, b: Rect): Rect => ({
+  left: Math.max(a.left, b.left),
+  top: Math.max(a.top, b.top),
+  right: Math.min(a.right, b.right),
+  bottom: Math.min(a.bottom, b.bottom),
+});
+
+/** The text's boxes on the sky right now (only those on screen). */
+export function boxesOf(text: Iterable<PageText>, pixel: number): PixelBox[] {
   const boxes: PixelBox[] = [];
-  for (const el of elements) {
-    const r = el.getBoundingClientRect();
-    if (r.width && r.height && r.bottom > 0 && r.top < window.innerHeight) boxes.push(boxFor(r, pixel));
+  for (const { el, lines, within } of text) {
+    const box = el.getBoundingClientRect();
+    const whole: Rect = within ? overlap(box, within.getBoundingClientRect()) : box;
+    if (!onScreen(whole)) continue;
+    const rects = lines ? lines.flatMap((line) => [...line.getClientRects()]).filter(onScreen) : [whole];
+    for (const r of rects) boxes.push(boxFor(r, pixel));
   }
   return boxes;
 }
+
+/** Boxes white stars stay out of (keepStarsOut). */
+export const textBoxes = (pixel: number) => boxesOf([...elements].map((el) => ({ el })), pixel);
+
+/** Boxes every star but your own stays out of (setPageText). */
+export const pageTextBoxes = (pixel: number) => boxesOf(pageText, pixel);

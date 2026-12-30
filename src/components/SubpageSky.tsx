@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import SkyFade, { copyTop } from "@/components/SkyFade";
 import { abstractScene, tallAbstractScene } from "@/lib/sky/abstractScene";
 import { SUN_GOLD } from "@/lib/sky/palette";
-import { renderSky } from "@/lib/sky/render";
-import { getSkyMode } from "@/lib/sky/skyHour";
+import { PIXEL, renderSky } from "@/lib/sky/render";
+import { coastScene, tallCoastScene } from "@/lib/sky/scene";
+import { getSkyMode, type SkyMode } from "@/lib/sky/skyHour";
+import { onStarlessChange, pageTextBoxes } from "@/lib/sky/starless";
 import type { SubpagePalette } from "@/lib/sky/subpagePalettes";
 import { homeChoice } from "@/lib/sky/subpageTheme";
 import { themeAt } from "@/lib/sky/theme";
@@ -30,27 +32,43 @@ function useDeviceDark() {
   );
 }
 
+/** The last flip on a subpage, and the home sky it was made under. Kept in memory, like the sky mode. */
+let lastFlip: { dark: boolean; under: SkyMode } | null = null;
+
 /**
  * Light or dark for this subpage, and a flip for its toggle: the visitor's choice from the home
- * page if they made one, else the device's setting (followed live), until they flip it here.
+ * page if they made one, else the device's setting (followed live), until they flip it. A flip
+ * carries to the other subpages, until they pick a new sky on the home page (2026-12-30).
  */
 export function useSubpageDark() {
   const deviceDark = useDeviceDark();
-  const [home, setHome] = useState<boolean | null>(null);
-  const [flipped, setFlipped] = useState<boolean | null>(null);
+  const [choice, setChoice] = useState<boolean | null>(null);
 
   // The sky mode lives in memory and survives client-side navigation from the home page; read it
   // after hydration, since the server always renders the default.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
-    setHome(homeChoice(getSkyMode()));
+    setChoice(lastFlip?.under === getSkyMode() ? lastFlip.dark : homeChoice(getSkyMode()));
   }, []);
 
-  const dark = flipped ?? home ?? deviceDark;
-  return [dark, () => setFlipped(!dark)] as const;
+  const dark = choice ?? deviceDark;
+  const flip = () => {
+    lastFlip = { dark: !dark, under: getSkyMode() };
+    setChoice(!dark);
+  };
+  return [dark, flip] as const;
 }
 
-export default function SubpageSky({ palette, dark }: { palette: SubpagePalette; dark: boolean }) {
+/** `coast` draws the home page's coast instead of the abstract scene (the 404 page). */
+export default function SubpageSky({
+  palette,
+  dark,
+  coast = false,
+}: {
+  palette: SubpagePalette;
+  dark: boolean;
+  coast?: boolean;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const grainRef = useRef<HTMLCanvasElement>(null);
@@ -86,7 +104,8 @@ export default function SubpageSky({ palette, dark }: { palette: SubpagePalette;
       if (!w || !h) return;
       const { look, day } = lookRef.current;
       // Portrait screens (phones) get the tall version, like the home page's tall coast.
-      renderSky(sky, w, h, w < h ? tallAbstractScene : abstractScene, { ...look.sky, day }, time);
+      const [wide, tall] = coast ? [coastScene, tallCoastScene] : [abstractScene, tallAbstractScene];
+      renderSky(sky, w, h, w < h ? tall : wide, { ...look.sky, day }, time, undefined, pageTextBoxes(PIXEL));
       copyTop(sky, fadeSkyRef.current);
     };
     paintRef.current = paint;
@@ -135,14 +154,17 @@ export default function SubpageSky({ palette, dark }: { palette: SubpagePalette;
 
     const observer = new ResizeObserver(resize);
     observer.observe(frame);
+    // Text starting to keep stars out (the 404 page) repaints a still sky too.
+    const stopStarless = onStarlessChange(paint);
     updateMotion();
     reducedMotion.addEventListener("change", updateMotion);
     return () => {
       observer.disconnect();
+      stopStarless();
       cancelAnimationFrame(loop);
       reducedMotion.removeEventListener("change", updateMotion);
     };
-  }, []);
+  }, [coast]);
 
   // Same frame as the home sky: h-lvh so it doesn't jump when a phone's URL bar hides.
   return (

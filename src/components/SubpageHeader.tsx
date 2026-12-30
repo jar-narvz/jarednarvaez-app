@@ -18,14 +18,23 @@ import { links } from "@/data/links";
 
 // projects and résumé on every subpage now that both are pages (Jared, 2026-11-08). Pages go
 // through Next's Link (NavLink), so the light/dark choice carries over between them.
-const LINKS: NavItem[] = [
+const PAGES: NavItem[] = [
   { label: "home", href: "/" },
   { label: "projects", href: "/projects" },
   { label: "résumé", href: links.resume },
-  { label: "contact", href: "#contact" },
 ];
 
-export default function SubpageHeader({ dark, onFlip }: { dark: boolean; onFlip: () => void }) {
+export default function SubpageHeader({
+  dark,
+  onFlip,
+  contactHref = "#contact",
+}: {
+  dark: boolean;
+  onFlip: () => void;
+  /** Where "contact" goes, for a page without its own contact block. */
+  contactHref?: string;
+}) {
+  const items = [...PAGES, { label: "contact", href: contactHref }];
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   usePhoneMenu(open, setOpen);
@@ -40,7 +49,7 @@ export default function SubpageHeader({ dark, onFlip }: { dark: boolean; onFlip:
             {/* Desktop: the links in a row. */}
             <nav aria-label="Main" className="hidden md:block">
               <ul className="flex items-center gap-7">
-                {LINKS.map((link) => (
+                {items.map((link) => (
                   <li key={link.label}>
                     <NavLink link={link} className="transition-colors hover:text-ink" />
                   </li>
@@ -50,7 +59,7 @@ export default function SubpageHeader({ dark, onFlip }: { dark: boolean; onFlip:
             {/* Phones: the links live behind this button, before the toggle. */}
             <button
               type="button"
-              className="cursor-pointer md:hidden"
+              className="relative cursor-pointer after:absolute after:-inset-x-2 after:-inset-y-3 md:hidden"
               aria-expanded={open}
               aria-controls="phone-menu"
               onClick={() => setOpen((o) => !o)}
@@ -66,7 +75,7 @@ export default function SubpageHeader({ dark, onFlip }: { dark: boolean; onFlip:
       {/* Outside the header, like the home nav's: a fixed menu inside the moving header would be
           pinned to the header instead of the screen. */}
       <AnimatePresence>
-        {open && <PhoneMenu links={LINKS} reduceMotion={!!reduceMotion} onPick={() => setOpen(false)} />}
+        {open && <PhoneMenu links={items} reduceMotion={!!reduceMotion} onPick={() => setOpen(false)} />}
       </AnimatePresence>
     </>
   );
@@ -87,7 +96,7 @@ function LightDarkToggle({ dark, onFlip, reduceMotion }: { dark: boolean; onFlip
         setSwapped(true);
         onFlip();
       }}
-      className="-m-1 ml-4 grid cursor-pointer place-items-center p-1 text-ink/82 [filter:drop-shadow(var(--text-shadow))] hover:text-ink md:ml-8"
+      className="relative -m-1 ml-4 grid after:absolute after:-inset-x-1.5 after:-inset-y-2.5 cursor-pointer place-items-center p-1 text-ink/82 [filter:drop-shadow(var(--text-shadow))] hover:text-ink md:ml-8"
     >
       <motion.span
         key={dark ? "sun" : "moon"}

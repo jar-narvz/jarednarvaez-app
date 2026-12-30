@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
+import PdfSheet from "@/components/PdfSheet";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
@@ -33,7 +34,12 @@ if (typeof ReadableStream !== "undefined" && !(ReadableStream.prototype as Itera
   };
 }
 
-const LETTER = 11 / 8.5; // page height / width
+/** The PDF's links are empty boxes over the page, so name each by where it goes, for screen readers. */
+function nameLinks(box: HTMLElement | null) {
+  box?.querySelectorAll<HTMLAnchorElement>(".annotationLayer a[href]").forEach((a) => {
+    a.setAttribute("aria-label", a.href.replace(/^(mailto:|tel:|https?:\/\/(www\.)?)/, "").replace(/\/$/, ""));
+  });
+}
 
 export default function PdfPages({ file }: { file: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -51,15 +57,16 @@ export default function PdfPages({ file }: { file: string }) {
   }, []);
 
   // A blank sheet the size of the page holds the space while pdf.js loads, so nothing jumps.
-  const sheet = (
-    <div className="bg-[#FFFFFF]" style={{ width, height: width * LETTER }} aria-hidden="true" />
-  );
+  const sheet = <PdfSheet />;
 
   return (
     <div ref={boxRef} className="w-full">
-      {width > 0 && (
+      {width === 0 ? (
+        sheet
+      ) : (
         <Document
           file={file}
+          externalLinkTarget="_blank"
           onLoadSuccess={({ numPages }) => setPages(numPages)}
           loading={sheet}
           error={<p className="text-[15px] text-ink/80">The résumé didn&apos;t load here.</p>}
@@ -67,7 +74,7 @@ export default function PdfPages({ file }: { file: string }) {
         >
           {Array.from({ length: pages }, (_, i) => (
             <div key={i} className="overflow-hidden rounded-[4px] shadow-[0_6px_16px_rgba(42,22,48,0.35)]">
-              <Page pageNumber={i + 1} width={width} loading={sheet} />
+              <Page pageNumber={i + 1} width={width} loading={sheet} onRenderAnnotationLayerSuccess={() => nameLinks(boxRef.current)} />
             </div>
           ))}
         </Document>

@@ -5,11 +5,12 @@ import { withAlpha } from "./blend";
 import { DAY_VIGNETTE, type SkyKeyframe } from "./palette";
 
 /**
- * What a scene draws: a keyframe, plus two things only the fixed-hour sky sets: the sun's x
- * (hours.ts) and dayness, 0–1, which fades the plum vignette into the day's cream one. Without
- * them, as in scroll mode, the sun stays at x=500 and the vignette is plum.
+ * What a scene draws: a keyframe, plus what only the fixed-hour sky sets: the sun's x, the mist and
+ * the horizon shade, 0–1 (hours.ts), and dayness, 0–1, which fades the plum vignette into the day's
+ * cream one. Without them, as in scroll mode, the sun stays at x=500, the vignette is plum and
+ * there's no mist or shade. Scroll mode has the horizon band instead.
  */
-export type DrawnSky = SkyKeyframe & { sunX?: number; day?: number };
+export type DrawnSky = SkyKeyframe & { sunX?: number; day?: number; mist?: number; shade?: number; band?: number };
 
 /** A scene the render pipeline can draw: its design-space size and how to paint it at `time` (seconds). */
 export type SkyScene = {
@@ -85,6 +86,79 @@ function drawVignette(
   }
 }
 
+/** A plum shade over the text: centered at (x, y), nearly even to half its radius, then fading to 0. */
+type TextShade = { x: number; y: number; radius: number; strength: number };
+
+// The vignette alone left the hero line under 4.5:1 contrast at golden hour, so a second, flatter
+// shade sits over the text (Jared, 2026-12-28). On desktop it's gone before the sun at x=500. On
+// phones the text runs the full width, across the clouds and the sun's glow, so it's stronger and
+// centered lower, on the hero's small lines (lower and stronger since 2026-12-30, when the hero got
+// longer). Evening only: the day theme has its own haze.
+const TEXT_SHADE: TextShade = { x: 170, y: 200, radius: 300, strength: 0.3 };
+const TALL_TEXT_SHADE: TextShade = { x: 145, y: 440, radius: 335, strength: 0.7 };
+
+function drawTextShade(
+  ctx: CanvasRenderingContext2D,
+  k: DrawnSky,
+  { x, y, radius, strength }: TextShade,
+  width: number,
+  height: number,
+) {
+  const alpha = strength * (1 - (k.day ?? 0));
+  if (alpha <= 0) return;
+  const shade = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  shade.addColorStop(0, withAlpha(k.vignette, alpha));
+  shade.addColorStop(0.5, withAlpha(k.vignette, alpha * 0.92));
+  shade.addColorStop(1, withAlpha(k.vignette, 0));
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, width, height);
+}
+
+/** Plum over the whole dawn or sunset, strongest at the horizon, where the sun and its glow are (hours.ts → horizonShadeAtHour). */
+function drawHorizonShade(ctx: CanvasRenderingContext2D, k: DrawnSky, width: number, height: number, horizon: number) {
+  const shade = k.shade ?? 0;
+  if (shade <= 0) return;
+  const layer = ctx.createLinearGradient(0, 0, 0, height);
+  layer.addColorStop(0, withAlpha(k.vignette, 0.3 * shade));
+  layer.addColorStop((horizon / height) * 0.3, withAlpha(k.vignette, 0.6 * shade));
+  layer.addColorStop(horizon / height, withAlpha(k.vignette, 0.75 * shade));
+  layer.addColorStop(1, withAlpha(k.vignette, 0.45 * shade));
+  ctx.fillStyle = layer;
+  ctx.fillRect(0, 0, width, height);
+}
+
+/**
+ * Plum over just the bright strip around the horizon in scroll mode, so the pinks and purples above
+ * keep their color (hours.ts → horizonBandAtScroll).
+ */
+function drawHorizonBand(ctx: CanvasRenderingContext2D, k: DrawnSky, width: number, height: number, horizon: number) {
+  const band = k.band ?? 0;
+  if (band <= 0) return;
+  const at = horizon / height;
+  const layer = ctx.createLinearGradient(0, 0, 0, height);
+  layer.addColorStop(0, withAlpha(k.vignette, 0));
+  layer.addColorStop(at * 0.45, withAlpha(k.vignette, 0.1 * band));
+  layer.addColorStop(at * 0.75, withAlpha(k.vignette, 0.6 * band));
+  layer.addColorStop(at, withAlpha(k.vignette, 0.75 * band));
+  layer.addColorStop(at + (1 - at) * 0.4, withAlpha(k.vignette, 0.85 * band));
+  layer.addColorStop(1, withAlpha(k.vignette, 0.8 * band));
+  ctx.fillStyle = layer;
+  ctx.fillRect(0, 0, width, height);
+}
+
+/** Cream mist over the whole scene, thickest over the sea and headlands (hours.ts → mistAtHour). */
+function drawMist(ctx: CanvasRenderingContext2D, k: DrawnSky, width: number, height: number, horizon: number) {
+  const mist = k.mist ?? 0;
+  if (mist <= 0) return;
+  const layer = ctx.createLinearGradient(0, 0, 0, height);
+  layer.addColorStop(0, withAlpha(DAY_VIGNETTE.color, 0.3 * mist));
+  layer.addColorStop((horizon / height) * 0.7, withAlpha(DAY_VIGNETTE.color, 0.3 * mist));
+  layer.addColorStop(horizon / height, withAlpha(DAY_VIGNETTE.color, 0.62 * mist));
+  layer.addColorStop(1, withAlpha(DAY_VIGNETTE.color, 0.62 * mist));
+  ctx.fillStyle = layer;
+  ctx.fillRect(0, 0, width, height);
+}
+
 function drawCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number) {
   const sunX = k.sunX ?? SUN_X;
   const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
@@ -144,6 +218,10 @@ function drawCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number) {
 
   // Plum vignette behind the name, so text stays readable.
   drawVignette(ctx, k, 100, 150, 380, W, H);
+  drawTextShade(ctx, k, TEXT_SHADE, W, H);
+  drawHorizonShade(ctx, k, W, H, HORIZON);
+  drawHorizonBand(ctx, k, W, H, HORIZON);
+  drawMist(ctx, k, W, H, HORIZON);
 }
 
 export const coastScene: SkyScene = { width: W, height: H, starBand: STAR_BAND, horizon: HORIZON, draw: drawCoast };
@@ -212,6 +290,10 @@ function drawTallCoast(ctx: CanvasRenderingContext2D, k: DrawnSky, time: number)
   ctx.fill();
 
   drawVignette(ctx, k, 56, 300, 300, TW, TH);
+  drawTextShade(ctx, k, TALL_TEXT_SHADE, TW, TH);
+  drawHorizonShade(ctx, k, TW, TH, T_HORIZON);
+  drawHorizonBand(ctx, k, TW, TH, T_HORIZON);
+  drawMist(ctx, k, TW, TH, T_HORIZON);
 }
 
 // Stars fill the same share of the sky as on desktop, measured from the top down to the horizon.

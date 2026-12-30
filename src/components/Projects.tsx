@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Collapse from "@/components/Collapse";
 import CollapsibleHeader from "@/components/CollapsibleHeader";
 import ScreenshotViewer from "@/components/ScreenshotViewer";
@@ -18,9 +18,10 @@ import {
 import { GithubIcon } from "@/icons/lineIcons";
 import { staggerDelay } from "@/lib/stagger";
 import { isLinkedStory } from "@/lib/story";
+import { useArrived } from "@/lib/useArrived";
 
-// Projects (docs/visual-system.md → Projects): an editorial numbered index, collapsed by default
-// like experience but animated differently on purpose. Opening, the rule above row i draws left →
+// Projects (docs/visual-system.md → Projects): an editorial numbered index, open by default like
+// experience (2026-12-30) but animated differently on purpose. Opening, as you scroll to it, the rule above row i draws left →
 // right at 50 + 160·i ms and the row fades up with its soft cell at 150 + 160·i ms; 200ms later
 // the cell's screenshot comes into focus. Then the closing rule draws. Since 2026-10-30 every
 // project shows open with the section (2 projects, no per-project "+"). Closing runs in reverse.
@@ -44,13 +45,16 @@ const PLACEHOLDER_GRADIENTS = [
 
 export default function Projects() {
   const projects = featuredProjects();
-  const [open, setOpen] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(true);
+  const revealed = useArrived(section) && open;
 
   // After the last row: the closing rule draws, then "all projects →" fades in. Closing, they go first.
   const afterLastMs = ROW_STAGGER.base + projects.length * ROW_STAGGER.step;
 
   return (
     <section
+      ref={section}
       id="projects"
       className="pl-(--content-l) pr-(--content-r) py-(--collapsible-py) [text-shadow:var(--text-shadow)]"
     >
@@ -70,18 +74,18 @@ export default function Projects() {
                 key={project.slug}
                 project={project}
                 index={i}
-                sectionOpen={open}
-                delayMs={staggerDelay(i, projects.length, open, ROW_STAGGER)}
+                sectionOpen={revealed}
+                delayMs={staggerDelay(i, projects.length, revealed, ROW_STAGGER)}
               />
             ))}
           </ol>
-          <Rule drawn={open} delayMs={open ? afterLastMs - RULE_LEAD_MS : 0} />
+          <Rule drawn={revealed} delayMs={revealed ? afterLastMs - RULE_LEAD_MS : 0} />
 
           {showAllProjectsLink && (
             <p
-              style={{ transitionDelay: `${open ? afterLastMs + ALL_LINK_LAG_MS : 0}ms` }}
+              style={{ transitionDelay: `${revealed ? afterLastMs + ALL_LINK_LAG_MS : 0}ms` }}
               className={`mt-4.5 transition-opacity duration-400 ease-[ease] motion-reduce:transition-none ${
-                open ? "opacity-100" : "opacity-0"
+                revealed ? "opacity-100" : "opacity-0"
               }`}
             >
               <UnderlineLink href="/projects">all projects →</UnderlineLink>
@@ -135,9 +139,10 @@ function ProjectRow({
           sectionOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
         }`}
       >
-        {/* Row header: number · title · type/year. On phones type/year drops under the title. */}
-        <div className="group grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 py-3.5 max-sm:grid-cols-[28px_minmax(0,1fr)]">
-          <span className="text-[13px] text-ink/60 tabular-nums">
+        {/* Row header: number · title, with type/year under the title. At the right edge it crossed the
+            setting sun, where even full ink was too faint (Jared, 2026-12-30). */}
+        <div className="group grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3.5 py-3.5 max-sm:grid-cols-[28px_minmax(0,1fr)]">
+          <span className="text-[13px] text-ink/70 portrait:text-ink day:text-ink tabular-nums">
             {String(index + 1).padStart(2, "0")}
           </span>
           {/* Ink, turning accent on hover only: with every project open, the spec's "accent while
@@ -145,10 +150,8 @@ function ProjectRow({
           <h3 className="font-serif text-[clamp(24px,3vw,30px)] leading-[1.15] font-normal tracking-[-0.015em] transition-colors duration-300 group-hover:text-accent motion-reduce:transition-none">
             {project.title}
           </h3>
-          <p className="text-right text-[13px] leading-[1.4] text-ink/70 max-sm:col-start-2 max-sm:row-start-2 max-sm:text-left">
-            {project.type}
-            <br />
-            {project.year}
+          <p className="col-start-2 text-[13px] leading-[1.4] text-ink/70 portrait:text-ink day:text-ink">
+            {[project.type, project.year].filter(Boolean).join(" · ")}
           </p>
         </div>
 
@@ -161,7 +164,7 @@ function ProjectRow({
             <Link
               href={`/projects/${project.slug}`}
               aria-label={project.title}
-              className="absolute inset-0 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="absolute inset-0 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           )}
           <ProjectImage
@@ -195,7 +198,7 @@ function ProjectRow({
                       <UnderlineLink
                         href={project.site}
                         newTab
-                        ariaLabel={`${project.title} link, opens in a new tab`}
+                        ariaLabel={`visit ${project.title}, opens in a new tab`}
                       >
                         {SITE_LINK_LABEL}
                       </UnderlineLink>

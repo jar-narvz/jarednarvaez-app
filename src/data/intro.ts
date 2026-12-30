@@ -5,7 +5,7 @@ export const intro = {
   // The lead is split so one phrase can carry the Sun gold underline.
   lead: {
     before:
-      "Hey! I'm Jared. I'm studying Computer Science and Data Science at UC Berkeley, and I love ",
+      "Hey! I'm Jared. I'm studying Computer Science with a Data Science minor at UC Berkeley, and I love ",
     underlined: "dancing, hiking and eating",
     after: "!",
   },

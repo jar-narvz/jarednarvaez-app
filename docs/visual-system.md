@@ -12,7 +12,13 @@ The site is one evening. The background is fixed and shifts as you scroll: golde
 - **Texture:** animated film grain that starts very faint at golden hour and builds as the sky darkens (lighter when bright), opacity 0.07 → 0.22. Grain only: the hybrid (dither → grain) was compared in the build and retired; shimmer dropped (reads as low resolution).
 - **Pixel size:** squares stay 4px on every screen (the low-res canvas is sized from the screen), not a fixed 170×95 canvas.
 - **Phones:** option C, the coast recomposed for a tall portrait screen. The sun sets the same way as on desktop. A 380×760 design space: horizon at 600, x narrowed ×380/680, vignette centered at (56, 300) with radius 300.
+- **Phone readability (decided 2026-12-28, "calmest"):** on portrait screens the home page's text runs across the whole sky, so four things change. Desktop keeps the values elsewhere in this doc.
+  - **Text shade:** a second plum layer over the vignette, painted before the blur: radial, centered at (145, 440), radius 335 in the 380×760 space, strength 0.7 at the center (was (130, 390) and 0.55 until the hero got longer, 2026-12-30), 92% of that halfway out, 0 at the edge. It fades out with dayness; the day theme keeps only its cream haze.
+  - **Text strength:** full ink instead of the dimmed values for the hero line, intro paragraph and fact labels, tech stack line, experience dates, project numbers and type/year, contact line, and the leave-a-star hint and privacy note. Nav and footer keep theirs, and so does the contact block on subpages.
+  - **Stars:** no white or visitor stars behind the page's text (scrolling tech rows count as whole rows). Every screen since 2026-12-30: wider ones clear only the lines of text and the visible part of each tech row, so the open sky beside short lines keeps its stars. The visitor's own star always shows, and star labels never hide visitor stars.
+  - **Grain:** half opacity, 0.035 → 0.11.
 - **Vignette:** part of each sky keyframe (color, strength, reach) and blends with it. All evening keyframes: plum at 0.45. The day theme adds its own keyframes.
+- **Desktop text shade (decided 2026-12-28):** a second plum layer over the vignette, painted before the blur: radial, centered at (170, 200), radius 300 in the 680×380 space, strength 0.3 at the center, 92% of that halfway out, 0 at the edge, so it's gone before the sun. Fades out with dayness.
 - **Scroll blending:** golden hour → dusk over the first half of the page, dusk → night over the second; the sun sinks as you go: about half set at dusk (halfway, where its color nearly matches the horizon glow) and fully below the horizon at night. Colors mix channel by channel (straight RGB), as in the prototype.
 - **Keyframes (sky top → horizon / water):**
 
@@ -48,13 +54,13 @@ The full 24-hour cycle (dawn, sunrise, midday, afternoon, deep midnight) is unde
 | 0 and 24 | Deep midnight | `#07081A` `#0E1030` `#161840` `#22244C` `#2C2650` | `#16142E` `#0E0C22` `#08081A` | `#1E1E40` | `#06061A` |
 | 5.3 | Dawn | `#1C2550` `#3A4A7A` `#7A6A94` `#C08A9A` `#E8B0A0` | `#4A4870` `#2C2E50` `#1A1C38` | `#6A6088` | `#1E1E36` |
 | 6.8 | Sunrise | `#4A6A9E` `#8A9AC4` `#E8B4B0` `#FAD0A8` `#FFE6C0` | `#C49AA8` `#7A7098` `#3E4470` | `#F4C8C0` | `#3A3050` |
-| 12 | Midday | `#4F86C6` `#74A4D8` `#9CC2E6` `#C4DDF0` `#E2EEF6` | `#6E9CC4` `#3F6E9C` `#2A4E78` | `#F6F4F0` | `#4A5A6E` |
-| 16 | Afternoon | `#5A7FB8` `#86A2CC` `#B8C4D8` `#E6D8C4` `#F4E2C4` | `#8AA0BC` `#566E92` `#344868` | `#F4E6D8` | `#4A4458` |
+| 12 | Midday | `#7FAEDD` `#98C0E8` `#B2D2EE` `#CFE3F3` `#E2EEF6` | `#A9CADF` `#8FB8D4` `#8BB4D1` | `#F6F4F0` | `#A8B8C5` (near headland `#9FB2C1`) |
+| 16 | Afternoon | `#86A6D2` `#A0B8DA` `#C2CDDE` `#E6D8C4` `#F4E2C4` | `#B4C2D4` `#9FB0C8` `#9FB0CA` | `#F4E6D8` | `#B7B1C1` (near headland `#B0AABB`) |
 | 18.5 | Golden hour | `#3A2E62` `#A4527A` `#E8846A` `#F7C27E` `#FBD9A0` | `#A85A78` `#5E3A66` `#36284F` | `#F2A88A` | `#4A2A52` |
 | 19.6 | Dusk | `#1E1C44` `#4E3270` `#A24E78` `#E2846E` `#F0A070` | `#5E3A66` `#2E2448` `#1E1A38` | `#8A4E7A` | `#241838` |
 | 21 | Night | `#0B0C20` `#141634` `#1C1D44` `#2E2A56` `#3A2C5E` | `#1E1A3A` `#120F28` `#0B0B1C` | `#2A2850` | `#08081A` |
 
-Blend channel by channel (straight RGB) between neighboring keyframes. Golden hour, dusk and night match the evening keyframes above; where `docs/reference/sky-prototype.html` has richer geometry for those three, it still wins.
+Blend channel by channel (straight RGB) between neighboring keyframes. **Quick sunset (decided 2026-12-28, tightened 2026-12-29):** afternoon holds until 17:15 and golden hour is there by 17:30, then holds to 18:30, so the change fits between two of the dial's 15-minute stops. **Quick sunrise (2026-12-28):** the same in reverse; dawn holds from 5:18 to 6:30 and sunrise is there by 6:48. Golden hour, dusk and night match the evening keyframes above; where `docs/reference/sky-prototype.html` has richer geometry for those three, it still wins.
 
 ### Sun, stars, grain
 
@@ -64,20 +70,25 @@ Blend channel by channel (straight RGB) between neighboring keyframes. Golden ho
 
 ### Day text theme and blending
 
-- **Dayness** ramps 0 → 1 from 6:12 to 7:12 and 1 → 0 from 16:36 to 17:36.
+- **Dayness** ramps 0 → 1 from 6:30 to 6:48 and 1 → 0 from 17:15 to 17:30 (were 6:12 to 7:12 and 16:36 to 17:36; 2026-12-28 and 29). The text switches between navy and cream in the middle tenth of each ramp, around 6:39 and 17:22.
 - Everything blends with dayness: ink cream `#FFF6EA` ↔ navy `#1F1A3A`; shadow plum glow ↔ soft cream glow; accent (evening accent) ↔ plum `#4E3270`; link underlines Sun gold ↔ plum; tinted fills (pills, cells, copy pill) plum tint ↔ cream tint; vignette plum 0.45 fading by ~72% ↔ cream "morning haze" 0.72 fading by ~88%.
+- **Lighter sea (decided 2026-12-28):** midday and afternoon use a paler sky, water and headlands (table above), so navy text stays readable over the sea.
+- **Morning mist (2026-12-28):** cream `#FFF6EA` over the whole scene, 0.3 in the sky rising to 0.62 from the horizon down. It comes in with dayness and burns off evenly from 6:48 to noon. A thinner late-afternoon mist (0.6 of that) gathers from 15:30 to 16:45 and goes with dayness at sunset. None at other hours.
+- **Dawn and sunset shade while reading (decided 2026-12-28, "smoother + lighter"):** in the fixed modes, plum `#2A1630` over the whole scene, painted before the blur: 0.3 at the top, 0.6 at 30% of the way to the horizon, 0.75 at the horizon, 0.45 at the bottom, all × 0.6. By hour it comes in as dayness falls (17:15 → 17:30), is full until 18:30 and gone by 20:30; before sunrise it gathers from 2:30, is full by 5:00 and goes with the sunrise (6:30 → 6:48). By scroll it eases in (smoothstep) from the top of the page to 1.6 screens down, so the hero keeps its full sunset. Scroll mode has the horizon band instead (below).
+- **Horizon band in scroll mode (decided 2026-12-29, "softer horizon"):** plum `#2A1630` over just the bright strip around the horizon, painted before the blur: 0 at the top, 0.1 at 45% of the way to the horizon, 0.6 at 75%, 0.75 at the horizon, 0.85 at 40% of the way from there to the bottom, 0.8 at the bottom, all × 0.6 (the last two were 0.5 and 0.15 until 2026-12-30: text crossing the sun's reflection was too faint on phones). It eases in like the shade above (smoothstep, 0 to 1.6 screens), holds until 45% of the page, then fades evenly to nothing by 75%. The scroll blending's timing is unchanged.
+- **Text strength by day (2026-12-28):** dimmed home page text (nav, dates, labels, project numbers, hints) goes to full ink while the sky is light. The footer stays at ~90%.
 - Drive it all from CSS variables written once per frame (ink, ink RGB for lines, accent, underline, tint, shadow, vignette opacities).
 
 ### Mode behavior
 
 - **Light/dark button (nav):** shows a moon when the sky is light (or in scroll mode) and jumps to night (0:00); shows a sun at night and jumps to midday (12:00).
-- **My time:** the "my time" button inside the dial sets the sky to the visitor's clock and refreshes every ~30s. Clicking it again returns to scroll mode. (No separate local-time button in the nav.)
+- **My time:** the "my time" button inside the dial sets the sky to the visitor's clock and refreshes every ~30s. It skips the middle of sunrise and sunset, where neither text color reads (decided 2026-12-29): from 6:35 to 6:43 and from 17:21 to 17:27 it holds at the nearer end, then glides across at the halfway point (~1.2s; instant under Reduce Motion). The dial shows the hour of the sky, so it holds too. Clicking it again returns to scroll mode. (No separate local-time button in the nav.)
 - **Transitions:** when the mode or hour changes, the sky animates along the **shorter way around the 24-hour clock** over ~1.2s (smoothstep), so the sun visibly moves (e.g. golden hour → dusk → night, or night → sunrise → midday). Reduce Motion: jump instantly.
 - **"sunset" pill** appears whenever the visitor is not in scroll mode and returns them to it (the sky animates back to golden hour / scroll position).
 - **Connect in daytime:** visitor stars invisible, hint reads "stars come out at night", placing disabled.
 - **Nav order (right side):** links → "sunset" pill (only when not in scroll mode) → light/dark button → **mini dial, last on the far right**. On phones: "menu" button, then the same sky controls, with the mini dial still rightmost (sky controls stay visible, not hidden in the menu).
 - **Mini dial (nav button):** 22px ring with an inner ring and a gold dot that sits at the sky's current hour (noon at top, midnight at bottom, 6 am left, 6 pm right), so it previews the time before it's clicked. The dot moves live as the visitor scrolls or changes modes.
-- **Dial (opens below the mini dial):** click the mini dial and the full dial grows down from it (scale 0 → 1 from its top-right, ~450ms, slight overshoot), floating on the sky with no panel or box. ~190px: a ring with 24 hour ticks (longer at 0, 6, 12, 18), labels noon / 6p / midnight / 6a, a center readout of the time (Newsreader ~22px) and its name (golden hour, dusk, night, midnight, dawn, sunrise, midday, afternoon), and a sun handle on the ring (accent circle, cream center by day, dark center at night). Drag the handle or click anywhere on the ring to set the hour (snaps to 15 min); the sky follows instantly. Arrow keys step 15 min. Below the dial: "my time" (local time toggle) and "close". Clicking outside closes it. The nav stays visible (doesn't hide on scroll) while the dial is open.
+- **Dial (opens below the mini dial):** click the mini dial and the full dial grows down from it (scale 0 → 1 from its top-right, ~450ms, slight overshoot), floating on the sky with no panel or box. On desktop (768px and up), page text fades into the sky around it over 300ms, and a soft glow in the live tint sits behind it: 64% at the center, a long eased fade, no visible edge (`TimeDial.css`, 2026-12-28). Phones have a frosted panel instead. All its text is full strength. ~190px: a ring with 24 hour ticks (longer at 0, 6, 12, 18), labels noon / 6p / midnight / 6a, a center readout of the time (Newsreader ~22px) and its name (golden hour, dusk, night, midnight, dawn, sunrise, midday, afternoon), and a sun handle on the ring (accent circle, cream center by day, dark center at night). Drag the handle or click anywhere on the ring to set the hour (snaps to 15 min); the sky follows instantly. Arrow keys step 15 min. Below the dial: "my time" (local time toggle) and "close". Clicking outside closes it. The nav stays visible (doesn't hide on scroll) while the dial is open.
 - **Accessibility:** the dial is a `role="slider"` (0–24) with `aria-valuetext` like "7:30 pm"; the mini dial is a button with `aria-expanded`. Reduce Motion: the dial appears without the grow animation.
 
 ## Color
@@ -108,9 +119,9 @@ Blend channel by channel (straight RGB) between neighboring keyframes. Golden ho
 ## Hero layout
 
 - **Placement:** editorial left, text block starts at the 96px left margin, vertically centered (slightly above middle). Sits on the left-side vignette. Right side left open to the sun and horizon.
-- **Order (top to bottom):** small round portrait (~84px, 2px cream border) → stacked name → hero line → "currently" line with sparkle.
-- **Supporting text (prototype values, tune later):** hero line Schibsted Grotesk 20px (was 18px; tuned 2026-10-19), cream at ~78%; "currently" line 14px in the accent color; nav top-right, 14px weight 500, cream at ~82%; the "jn" mark at top left (decided 2026-10-30, see Subpages → Mark).
-- **Nav:** about · experience · projects · résumé · contact, lowercase, 28px apart ("projects" goes to /projects, decided 2026-10-30); sky controls (16px line icons) after a wider gap; right edge on the 96px margin, 40px from the top (24px side margin on phones); hides on scroll down, returns after ~30px of scroll up, fading in almost in place (2026-12-27); no visible background: text behind it dissolves into a copy of the sky's own top strip, solid to 56px and gone by 166px (`SkyFade.tsx`, 2026-12-27); phone menu full screen, Newsreader 36px links over plum `#2A1630` at 60% with blur.
+- **Order (top to bottom):** small round portrait (~84px, 2px cream border) → stacked name → hero line → what he does and is looking for (added 2026-12-30) → "currently" line with sparkle.
+- **Supporting text (prototype values, tune later):** hero line Schibsted Grotesk 20px (was 18px; tuned 2026-10-19), full-strength cream (was ~78%; 2026-12-28); what he does and is looking for, Schibsted 16px, line-height 1.55, full-strength cream, 10px under the hero line, one sentence per line, wrapping evenly on phones (2026-12-30); "currently" line 14px in the accent color; nav top-right, 14px weight 500, cream at ~82%; the "jn" mark at top left (decided 2026-10-30, see Subpages → Mark).
+- **Nav:** about · experience · projects · résumé · contact, lowercase, 28px apart ("projects" goes to /projects, decided 2026-10-30); sky controls (16px line icons) after a wider gap; right edge on the 96px margin, 40px from the top (24px side margin on phones); hides on scroll down, returns after ~30px of scroll up, fading in almost in place (2026-12-27), or when a mouse rests in the top 48px, until it moves below 100px (2026-12-30); no visible background: text behind it dissolves into a copy of the sky's own top strip, solid to 56px and gone by 166px (`SkyFade.tsx`, 2026-12-27); phone menu full screen, Newsreader 36px links over plum `#2A1630` at 60% with blur.
 - **Rule:** the name is the only focal point. Nothing in the hero should be bigger or brighter than it.
 - **Phone margin:** 24px side margin, a placeholder until the hero step.
 
@@ -135,7 +146,7 @@ Blend channel by channel (straight RGB) between neighboring keyframes. Golden ho
 
 ### What it is
 
-Drew's work-section pattern, made ours with star markers: the section starts **collapsed**. A "+" opens a vertical **timeline** whose markers are the four-point **sparkle stars**. Each role has its own "+" to open its details. **Several roles can be open at once.** Sits around sunset on the scroll.
+Drew's work-section pattern, made ours with star markers: a vertical **timeline** whose markers are the four-point **sparkle stars**. The **newest 3 roles always show**; the header "+", or "3 more" under the list, brings out the older ones (decided 2026-12-30; the section started collapsed before). It sits right after about, before projects and the tech stack. Each role has its own "+" to open its details. **Several roles can be open at once.** Sits around sunset on the scroll.
 
 ### Layout
 
@@ -147,14 +158,16 @@ Drew's work-section pattern, made ours with star markers: the section starts **c
   - Line 2: dates · location (Schibsted 14px, ~75% cream, tabular numerals, letter-spacing 0.02em). No mono font.
   - Right: the same 30px round "+" toggle as the header.
   - Marker: 12px sparkle centered on the rail, aligned with line 1.
-- **Details (when open):** 2–3 bullets, Schibsted ~15px, line-height 1.6, text in the same grey as the dates line (~75% cream; changed 2026-10-19 from ~92%) with the dots at full cream, 8px between bullets (added 2026-10-19 so long bullets don't run together). Under the bullets, the role's tech tags in the same small pills as projects (decided 2026-10-16). No project link.
+- **Details (when open):** 2–3 bullets, Schibsted ~15px, line-height 1.6, text and dots in full-strength cream (changed 2026-12-29 from the dates line's ~75% grey, for readability over the sunset), 8px between bullets (added 2026-10-19 so long bullets don't run together). Under the bullets, the role's tech tags in the same small pills as projects (decided 2026-10-16). No project link.
 - **Star states:** current role = full opacity + slow twinkle (opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite; reuse the site's sparkle twinkle). Past roles = 55% opacity. Any open role = full opacity + soft glow (`drop-shadow(0 0 4px accent)`).
 - **Order:** newest first.
+- **"3 more" (added 2026-12-30):** under the last row, in line with the titles: the site's text link style (Schibsted 500, 15px, accent, Sun gold underline). Reads "show less" while the older roles show.
 
 ### Behavior
 
-- **Open section:** click the header "+" or anywhere on the header row (added 2026-10-19, like the role rows).
-- **Close section:** click it again. This closes every open role too.
+- **First view:** the rail, stars and rows play their opening when the section's top is a fifth of the way up the screen, once per visit.
+- **Show the older roles:** the header "+", anywhere on the header row, or "3 more". The two stay in sync.
+- **Hide them:** "×", the header row, or "show less". This closes any older role that was open; the newest 3 stay as they are.
 - **Open a role:** click its "+" or anywhere on the row. Each role toggles independently; opening one never closes another.
 - **Text color:** all colors follow the sky. Accent comes from the accent variable (Starlight → Sun gold); stars use the accent fill.
 
@@ -162,19 +175,20 @@ Drew's work-section pattern, made ours with star markers: the section starts **c
 
 | Moment | What moves | Duration | Delay | Easing |
 |---|---|---|---|---|
-| Section opens | Header toggle rotates 45° ("+" becomes "×"), border turns accent | 400ms | 0 | `cubic-bezier(.3,1.4,.5,1)` (slight overshoot) |
-| Section opens | Rail line draws down (scaleY 0 → 1, origin top) | 700ms | 0 | `cubic-bezier(.4,0,.2,1)` |
-| Section opens | Star *i* pops in (scale 0 → 1) | 500ms | 170 + 180·*i* ms | `cubic-bezier(.3,1.6,.5,1)` (pop) |
-| Section opens | Row *i* fades up (opacity 0 → 1, translateY 8px → 0) | 450ms | 250 + 180·*i* ms | ease |
-| Section closes | Everything above in reverse; rows and stars go bottom-up | same | 60ms stagger, last row first | same |
+| Older roles show | Header toggle rotates 45° ("+" becomes "×"), border turns accent; the list grows (450ms, `cubic-bezier(.4,0,.2,1)`) | 400ms | 0 | `cubic-bezier(.3,1.4,.5,1)` (slight overshoot) |
+| Section arrives | Rail line draws down (scaleY 0 → 1, origin top) | 700ms | 0 | `cubic-bezier(.4,0,.2,1)` |
+| Section arrives; older roles show | Star *i* pops in (scale 0 → 1) | 500ms | 170 + 180·*i* ms | `cubic-bezier(.3,1.6,.5,1)` (pop) |
+| Section arrives; older roles show | Row *i* fades up (opacity 0 → 1, translateY 8px → 0) | 450ms | 250 + 180·*i* ms | ease |
+| Section arrives | "3 more" fades in after the last row | 400ms | 790ms | ease |
+| Older roles hide | Their part of the above in reverse; rows and stars go bottom-up | same | 60ms stagger, last row first | same |
 | Role opens / closes | Row toggle rotates 45°; details height 0 ↔ auto (CSS grid rows 0fr ↔ 1fr) | 400ms | 0 | `cubic-bezier(.4,0,.2,1)` |
-| Role opens | Bullets fade in (opacity 0 → 0.92, translateY -4px → 0); star brightens + glow | 300ms | 100ms | ease |
+| Role opens | Bullets fade in (opacity 0 → 1, translateY -4px → 0); star brightens + glow | 300ms | 100ms | ease |
 
 The whole open sequence is about 1 second for 3 roles. Metaphor: opening the section is like stars coming out one by one.
 
 ### Accessibility
 
-- Both toggles are real `<button>`s with `aria-expanded` and `aria-controls`. Labels: "Show experience" / "Hide experience" and "Show details for {title}" / "Hide details for {title}".
+- Both toggles are real `<button>`s with `aria-expanded` and `aria-controls`. Labels: "Show older roles" / "Hide older roles" and "Show details for {title}" / "Hide details for {title}".
 - Keyboard: Tab reaches the header toggle, then each role toggle; Enter/Space toggles. Clicking the row is a mouse convenience; the button is the real control.
 - Collapsed content is hidden from screen readers and the tab order (`inert` or `hidden` once the close transition ends).
 - Toggles get a 44px tap area on phones (the visible circle stays 30px).
@@ -242,7 +256,7 @@ Sparkle path (12px, `viewBox="-7 -7 14 14"`): `M0,-6.5C.9,-1 1,-1 6.5,0C1,1 .9,.
 
 ### What it is
 
-A short, curated overview of the most important projects (2: Posting Triage and OpenStreetMap Route-Impact Pipeline, decided 2026-10-30) on the home page, laid out as an **editorial numbered index** (01, 02 with big serif titles). Like experience, the **whole section starts collapsed** behind a "+". **When it opens, every project shows open** in its soft **cell**, with no per-project "+" (decided 2026-10-30; replaces each project expanding on its own). The **cell links to the project's detail page** on the site once it is published (Jared, 2026-11-08: the cell only, not the title header); the GitHub icon, "visit →" and the screenshot (opens large) keep their own actions. There is no "view project →" label. Below the list, an "all projects →" link goes to the full projects page (`/projects`). Sits around sunset → dusk on the scroll.
+A short, curated overview of the most important projects (2: Posting Triage and OpenStreetMap Route-Impact Pipeline, decided 2026-10-30) on the home page, laid out as an **editorial numbered index** (01, 02 with big serif titles). The **section starts open**, playing its opening when you scroll to it, and the header toggle closes and reopens it (decided 2026-12-30; collapsed before). **Every project shows open** in its soft **cell**, with no per-project "+" (decided 2026-10-30; replaces each project expanding on its own). The **cell links to the project's detail page** on the site once it is published (Jared, 2026-11-08: the cell only, not the title header); the GitHub icon, "visit →" and the screenshot (opens large) keep their own actions. There is no "view project →" label. Below the list, an "all projects →" link goes to the full projects page (`/projects`). Sits around sunset → dusk on the scroll.
 
 **MVP:** The row links to a detail page only when that project's `story.published` is true (`src/data/projects.ts`).
 
@@ -250,14 +264,14 @@ A short, curated overview of the most important projects (2: Posting Triage and 
 
 - **Header (left, 96px margin):** "projects" label with sparkle (13px, accent) → Newsreader heading (~40px). The same 30px round "+" toggle as experience at the right end of the header row.
 - **Content column:** ~640px wide (placeholder, tune with real content), left of the sun, on the site-wide vignette.
-- **Project row header:** a grid of four columns: number (`01`, Schibsted 13px, ~60% cream, tabular numerals, ~36px column) · title (Newsreader ~30px, letter-spacing -0.015em) · type and year stacked, right-aligned (Schibsted 13px, ~70% cream) · "+" toggle (30px). 14px gaps, ~14px vertical padding. A 1px cream rule at ~22% sits above each row and one closes the list. Title turns accent color on hover and while its row is open.
+- **Project row header:** a grid of two columns: number (`01`, Schibsted 13px, ~70% cream, tabular numerals, ~36px column) · title (Newsreader ~30px, letter-spacing -0.015em), with type and year on one line under the title, "Personal project · 2026" (Schibsted 13px, ~70% cream; at the right edge until 2026-12-30, where they crossed the setting sun). 14px gaps, ~14px vertical padding. A 1px cream rule at ~22% sits above each row and one closes the list. Title turns accent color on hover and while its row is open.
 - **Expanded details (the cell):** indented to start under the title (~50px). Cell = the same material as the tech stack pills: dark plum tint at ~34% (cream tint in the day theme), 1px cream border at ~30%, 14px radius, 14px padding. Inside, a row: **image** (plain screenshot, ~200×124 at 16:10, 8px radius, no frame or tilt) + text column: summary (Schibsted ~15px, line-height 1.55, 1–2 lines) → tech tags (same pills as elsewhere, small) → links (the GitHub circle, "visit →").
 - **Below the list:** "all projects →" link (accent, Sun gold underline), 18px under the last rule.
-- **Phones:** the type/year column drops under the title; inside the cell the image stacks above the text at full cell width.
+- **Phones:** inside the cell the image stacks above the text at full cell width.
 
 ### Behavior
 
-- **Open section:** header "+" or anywhere on the header row (added 2026-10-19). **Close section:** click again.
+- **Close section:** header "×" or anywhere on the header row (added 2026-10-19). **Open it again:** the same.
 - **Projects:** shown open whenever the section is open (decided 2026-10-30; the per-project "+" and row toggle are gone).
 - **Links:** the cell → `/projects/[slug]` once published; no label (Jared, 2026-11-08: the cell only). "all projects →" → `/projects`. The nav's "projects" link goes to `/projects` (decided 2026-10-30).
 
@@ -440,12 +454,12 @@ The page ends at full night. On the left, a contact block. The open sky to the r
 - **Placing:** only inside the connect section, only when the sky is dark (see below), and only on open sky: not over the contact block, and not below ~90% of the way down to the horizon (clamped above the water). Click places the star at that spot. **One star per visitor.**
 - **Hover (connect only):** within ~3 sky pixels of a visitor star, show a small label above it: `City, Region · Mon YYYY · h:mm am/pm` (the visitor's local time when it was left; e.g. "Manila, PH · Oct 2026 · 8:15 pm"). Your own reads "you · City · just now" (or the saved date on later visits). Cursor becomes a pointer over a star; crosshair over open sky while placing is possible.
 - **Phones:** no hover, so tapping a star in connect shows its label for ~2s; tapping open sky places your star.
-- **Hint:** bottom-right of the section, Schibsted 13px, ~85% cream. When the sky is dark and you have no star: "**click the sky** to leave a star" ("click the sky" in Sun gold). After placing: the hint hides. When the sky isn't dark (a daytime hour in dial or my-time mode): "stars come out at night" (just text, no link). Final wording in the content pass.
+- **Hint:** bottom-right of the section, Schibsted 13px, ~85% cream. When the sky is dark and you have no star: "**click the sky** to leave a star" ("click the sky" in Sun gold). After placing: the hint hides. When the sky isn't dark (a daytime hour in dial or my-time mode): "stars come out at night" (just text, no link), at full strength, and by evening over a softly dimmed patch of sky (68% brightness at its center, no edge, stopping at the screen's edge), since it crosses the sun's reflection (decided 2026-12-30). Final wording in the content pass.
 - **No counter.**
 
 ### How it behaves across the page and sky modes
 
-- **Visitor stars are part of the sky,** the same fixed background behind the whole page. They're **visible everywhere** the sky is dark, exactly like the white stars, using the same brightness rule: 0 at golden hour → 0.3 at dusk → 1 at night. In scroll mode they fade in as you scroll toward connect; in dark (fixed night) mode they're visible behind every section.
+- **Visitor stars are part of the sky,** the same fixed background behind the whole page. They're **visible everywhere** the sky is dark (except behind text, see Background → Phone readability), exactly like the white stars, using the same brightness rule: 0 at golden hour → 0.3 at dusk → 1 at night. In scroll mode they fade in as you scroll toward connect; in dark (fixed night) mode they're visible behind every section.
 - **Interaction is scoped to connect only.** Outside the connect section, in every mode, visitor stars are pure decoration: no hit-testing, no tooltips, no cursor change. Only while the pointer is inside the connect section (and not over the contact block) do hover and placing work.
 - **"Dark enough" to place:** sky star brightness ≥ ~0.95 (scroll mode always reaches this at connect, which is pinned to full night). In fixed modes, placing works only when the chosen hour is night.
 - **Positions** are stored relative to the sky, not pixels: `x` = % of sky width, `y` = % of the height from the top of the sky to the horizon. Map them onto the current canvas (desktop coast or the tall phone coast) so a star sits in the same place on any screen.
@@ -489,7 +503,7 @@ const starBrightness=t=>t<.35?0:t<.65?.3*(t-.35)/.3:.3+.7*(t-.65)/.35;
 
 - **What:** one plain line, "designed and built by Jared Narvaez", at the very bottom under connect (full night). No italic, no links, no "back to top".
 - **Placement:** left-aligned on the site's side margin (96px on desktop, the phone margin on phones), lined up with the contact block; 28px from the bottom plus the phone's safe-area inset.
-- **Type:** Schibsted Grotesk 12px, cream at ~60%, with the site's plum text shadow.
+- **Type:** Schibsted Grotesk 12px, ink at ~90% (was ~60%; 2026-12-28), with the site's plum text shadow.
 - **Behavior:** static, no animation. Keeps the bottom-right corner clear for the leave-a-star hint.
 - **Reference:** footer options mockup, option A (https://claude.ai/artifact/MKUiG4qex5UYqGdSG4TYRg).
 
@@ -499,13 +513,13 @@ const starBrightness=t=>t<.35?0:t<.65?.3*(t-.35)/.3:.3+.7*(t-.65)/.35;
 - **Abstract scene:** the home page's pipeline (tiny canvas → blur → 4px pixels → film grain) with no coast. A five-stop sky gradient fills the whole screen top to bottom (stops 0, 0.35, 0.55, 0.85, 1); the coast's five clouds drift the same way; a soft radial sun glow sits low on the right (x 500 of 680, radius 110 design units, the sun color at 0.9 fading to 0); the left vignette is the palette's (dark) or the day's cream haze (light). Phones get a tall 380×760 version with the clouds narrowed, like the tall coast. White stars appear at the palette's star strength and twinkle like the home page's. Code: `src/lib/sky/abstractScene.ts`.
 - **Which palette:** /projects and the write-ups use **teal sea**; /scrapbook uses **blue hour** (tentative until the scrapbook is designed and seen behind real photos). In order, one evening: home (golden hour → night) → projects (the sun just under the sea) → scrapbook (blue hour).
 - **Light and dark:** each palette has a dark and a light version. Dark uses the evening text theme (cream ink, Sun gold accent, plum tint and shadow); light uses the day text theme (navy ink, plum accent, cream tint, haze and glow).
-- **Which version shows:** the visitor's light/dark choice from the home page if they made one, else the device's setting (`prefers-color-scheme`, followed live). A small toggle flips it.
+- **Which version shows:** the visitor's light/dark choice from the home page if they made one, else the device's setting (`prefers-color-scheme`, followed live). A small toggle flips it, and the flip carries to the other subpages until the visitor picks a new sky on the home page (2026-12-30).
 - **Toggle:** the home nav's light/dark button in the same spot and style: a moon in light mode, a sun in dark mode; the new icon spins in (motion inventory).
 - **Palettes** (sky top → bottom; clouds in the scene's order). Teal sea's colors are new to the site; blue hour uses only existing ones.
 
 | Palette | Sky | Clouds | Sun glow | Vignette | Stars | Grain |
 |---|---|---|---|---|---|---|
-| Teal sea, dark | `#0E1E2A` `#123A44` `#1E5A5E` `#3E8A7E` `#E8B48A` | `#163640` `#1E4C52` `#2A6A68` `#4E9A88` `#C49A7A` | `#F7C27E`, y 300 | `#0A1A22` at 0.5 | 0.2 | 0.12 |
+| Teal sea, dark *("deeper sand", 2026-12-28)* | `#0E1E2A` `#123A44` `#1B4F55` `#2A6660` `#8C5E4C` | `#163640` `#1E4C52` `#245C5C` `#2F7468` `#86604F` | `#94643F`, y 300 | `#0A1A22` at 0.5 | 0.2 | 0.12 |
 | Teal sea, light | `#9CCBC4` `#B8DCD6` `#CFE6E2` `#E8F2EE` `#F4E2C4` | `#F6F4F0` ×4, `#F4E6D8` | `#FFFBEE`, y 300 | day cream haze | 0 | 0.07 |
 | Blue hour, dark *(tentative)* | `#07081A` `#141634` `#1C2550` `#3A4A7A` `#7A6A94` | `#1E1E40` `#26244E` `#2A2856` `#3A4A7A` `#6A6088` | `#C08A9A`, y 320 | plum `#2A1630` at 0.45 | 0.6 | 0.18 |
 | Blue hour, light *(tentative)* | `#8A9AC4` `#9CC2E6` `#C4DDF0` `#E2EEF6` `#FAD0A8` | `#F6F4F0` `#F6F4F0` `#F4C8C0` `#F6F4F0` `#F4C8C0` | `#FFE6C0`, y 300 | day cream haze | 0 | 0.07 |
@@ -541,6 +555,15 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 - **Placeholders:** projects without an image show the home page's `[screenshot]` gradients, cycling through the three.
 - **Motion:** see the motion inventory. Each card fades up once as it scrolls into view (opacity 0 → 1, translateY 8px → 0, 450ms ease), delayed 150 + 160·*c* ms where *c* is its column among the columns showing (so on phones every card waits 150ms); 200ms after its card starts, the screenshot comes into focus (`blur(5px) brightness(1.15)` → none, 800ms ease). Reduce Motion: cards and screenshots show at once, sharp.
 
+### 404 (decided 2026-12-29)
+
+- **When:** any address that isn't a page, and unpublished project stories. A real 404 status.
+- **Sky:** the home page's coast, held at midnight (dark) or midday (light), with the subpages' light/dark rule and toggle. No visitor stars. White stars stay out from behind the text, the constellation and the nav.
+- **Header:** the subpage header; "contact" goes to the home page's contact section, since this page has none. The footer line sits at the bottom.
+- **Text:** "404" in Newsreader at the hero name's size (`clamp(52px, 7.5vw, 72px)`), "page not found" at 17px, then "home →" and "projects →" text links, on the content column's left, centered in the screen and nudged up 4vh like the hero.
+- **Constellation:** eight stars and one missing, with dashed lines (two pixels on, two off) to a ring of dots where it was. The leave-a-star constellation's style: 1-pixel lines on the 4px grid, cross stars, soft glow; the accent color (gold dark, plum light). Right of the text from 768px, above it on phones. Star spacing scales ×0.92 on phones, ×1.2 from 768px, ×1.5 from 1024px; the pixels stay 4px. Still, no animation.
+- **Later, maybe:** making the constellation playable. Three versions were tried (drag the star back, catch it as a shooting star, trace the lines) and set aside for now.
+
 ### Project detail pages (decided 2026-11-08)
 
 - **Pages:** `/projects/[slug]` for `posting-triage` and `route-impact` (personal, link row: GitHub circle + "visit →") and `secure-file-sharing` and `character-gpt` (write-ups: CS 161 and CS 188, no link row, class code stays private). One design for all four. Content is MDX holding only the essay; everything else comes from the project's entry in `src/data/projects.ts`.
@@ -549,7 +572,7 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 - **Meta line:** personal: `personal · {year} · {n} min read`; coursework: `{class} · {term} · {n} min read`. Styled as a section label (sparkle + 13px text in the accent, updated 2026-12-27). Reading time computed from the MDX word count (200 words/min, rounded up), not typed by hand.
 - **Link row:** the 32px GitHub circle, then "visit →", only for links the project has.
 - **Intro line (option A):** one or two sentences Jared writes, Newsreader italic ~18px, line-height 1.5, ~88% ink, directly under the title. For the write-ups it says what the page is. Placeholder until Jared writes it.
-- **Lead screenshot:** full column width, 16:10, 8px radius (the /projects screenshot style); opens large on click like the home cells' screenshots. Defaults to the project's `image`, loads eagerly (above the fold). Missing image: the `[screenshot]` gradient placeholder, labeled.
+- **Lead screenshot:** full column width, 16:10, 8px radius (the /projects screenshot style); opens large on click like the home cells' screenshots. Every image that opens large, here, on /projects and on the home page, opens whole with a note under it, "click to zoom" with a mouse and "tap to zoom" on touch. A click or tap zooms in on that spot (400ms, `cubic-bezier(.2,.8,.2,1)`; Reduce Motion: at once) until it fills the height or is twice the size, whichever is larger, and another zooms out. A mouse drags or scrolls to look around, a finger swipes, and two fingers pinch (touch screen or trackpad) up to 1.8× the filled height or 3× the size, whichever is larger. Zoomed in, the note moves to the bottom of the screen and reads "drag to look around, click to zoom out" or "swipe to look around, tap to zoom out" (decided 2026-12-30). Defaults to the project's `image`, loads eagerly (above the fold). Missing image: the `[screenshot]` gradient placeholder, labeled.
 - **Essay:** Jared's three parts in order (why he built it → how it connects to him → his design choices), each with a short heading phrase he writes (Newsreader 30px, weight 550, -0.01em, in the accent, 64px above; updated 2026-12-27). Body Schibsted 17px, line-height 1.7, 680px max column, centered in the content column. All copy is `[placeholder]` until Jared writes it.
 - **Inline pictures:** only where relevant, at the moment the text discusses it, with a one-line caption (13px at 70% ink).
 - **Rejected vs. chosen pair:** two images side by side (rejected left, dimmed; chosen right), each with a one-line caption; stacked on phones, rejected first. The dimmed image must still read as an image on the light sea.
@@ -569,12 +592,12 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 |---|---|---|---|---|
 | Sky | Scroll blending golden hour → dusk → night (colors, vignette, accent Starlight → Sun gold) | Page scroll | Follows scroll progress; channel-by-channel RGB; accent eases (smoothstep) over the first third | Stays on (only moves when the visitor scrolls) |
 | Sky | Sun sinks (y 268 → 300 → below horizon), reflection fades | Page scroll / hour | Follows scroll or the 24-hour sun arc | Stays on |
-| Sky | Film grain | Always | 4 noise frames cycled every ~70ms, overlay, opacity 0.07 → 0.22 | Frozen on one frame |
+| Sky | Film grain | Always | 4 noise frames cycled every ~70ms, overlay, opacity 0.07 → 0.22 (half that on phones' home page) | Frozen on one frame |
 | Sky | White pixel stars fade in and twinkle | Darkness | Brightness 0 → 0.3 → 1; each twinkles 20–100% of its brightness | Shown, no twinkle |
 | Sky | Cloud drift | Always | Sideways sway up to 14 units, one sway ~42s | Still |
-| Sky modes *(after launch)* | Hour change (light/dark button, "my time", sunset pill) animates the shorter way around the clock; sun moves along its arc | Mode or hour change | ~1.2s smoothstep | Instant |
-| Sky modes *(after launch)* | Day text theme blend (ink cream ↔ navy, accent ↔ plum, vignette plum ↔ cream haze, tints) | Hour | Follows dayness ramp (6:12–7:12, 16:36–17:36) | Stays on |
-| Nav (every page) | Hide on scroll down, return on scroll up, stepping aside for a story's stars | Scroll down 6px / up 30px; pointing at a star or jumping | Opacity 350ms ease + 10px drift 450ms `cubic-bezier(.4,0,.2,1)`; stays visible while the menu or dial is open | Instant |
+| Sky modes *(after launch)* | Hour change (light/dark button, "my time", sunset pill, "my time" crossing the middle of sunrise or sunset) animates the shorter way around the clock; sun moves along its arc | Mode or hour change | ~1.2s smoothstep | Instant |
+| Sky modes *(after launch)* | Day text theme blend (ink cream ↔ navy, accent ↔ plum, vignette plum ↔ cream haze, tints) | Hour | Follows dayness ramp (6:30–6:48, 17:15–17:30) | Stays on |
+| Nav (every page) | Hide on scroll down, return on scroll up or with a mouse at the top of the screen, stepping aside for a story's stars | Scroll down 6px / up 30px; mouse in the top 48px for 80ms, gone 300ms after it passes 100px; pointing at a star or jumping | Opacity 350ms ease + 10px drift 450ms `cubic-bezier(.4,0,.2,1)`; stays visible while the menu or dial is open | Instant |
 | Nav (every page) | The sky fade behind it flows down and back up, dissolving the text behind | With the nav | 450ms `cubic-bezier(.4,0,.2,1)` | Instant |
 | Nav (phones) | Full-screen menu opens: backdrop fades in, links rise 10px and fade in one by one; closes with a fade | "menu" / "close" / link tap | Open 250ms fade; links 350ms ease, delay 60 + 40·*i* ms; close 200ms fade | Instant |
 | Nav *(after launch)* | "sunset" pill slides in / out | Leaving / returning to scroll mode | translateX 8px → 0 + fade, 300ms | Instant |
@@ -589,12 +612,15 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 | Subpages *(after launch)* | Light/dark toggle icon swap: the new icon (sun or moon) spins in; the background and text switch palette version | Toggle click | rotate −90° → 0, scale 0.6 → 1, fade; 350ms `cubic-bezier(.3,1.4,.5,1)` | Instant |
 | Nav *(after launch)* | Mini dial's gold dot travels around its ring to the current hour | Every frame | Follows the sky | Stays (it shows state) |
 | Nav *(after launch)* | Time dial grows down from the mini dial / shrinks back | Mini dial click / "close" / click outside | Open: scale 0 → 1 from top-right, 450ms `cubic-bezier(.3,1.3,.5,1)`. Close: scale → 0 + fade, 220ms ease-in | Instant |
+| Nav *(after launch)* | Page text fades into the sky around the open dial (desktop) | Dial opens / starts to close | 300ms ease | Instant |
+| Sky modes *(after launch)* | Dawn and sunset shade comes in as you scroll off the hero, about 2:30–6:48 and 17:15–20:30 | Scroll | Smoothstep over 1.6 screens | Stays on |
+| Sky (scroll mode) | Horizon band comes in as you scroll off the hero, then goes before night | Scroll | In: smoothstep over 1.6 screens. Out: linear, 45% → 75% of the page | Stays on |
 | Hero (and labels) | Sparkle twinkle | Always | Opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite | Still |
 | Tech stack | Two pill rows loop, alternating directions; pause on hover | Always / hover | Linear, about 26 and 23 px/s (rows 1–2); loop time follows row length | Rows stay still |
 | Experience + projects | Round "+" toggles rotate 45° into "×", border turns accent | Click | 400ms `cubic-bezier(.3,1.4,.5,1)` | Instant |
-| Experience | Section opens: rail line draws down, stars pop in one by one, rows fade up; closes in reverse bottom-up | Header row or "+" | See Experience → Animation (line 700ms; star 500ms pop at 170 + 180·*i*; row 450ms at 250 + 180·*i*; close 60ms stagger) | Instant, all stars lit |
+| Experience | Rail line draws down, stars pop in one by one, rows fade up; the older roles come the same way and leave in reverse, bottom-up | Scrolling to it; header row, "+" or "3 more" for the older roles | See Experience → Animation (line 700ms; star 500ms pop at 170 + 180·*i*; row 450ms at 250 + 180·*i*; close 60ms stagger) | Instant, all stars lit |
 | Experience | Role opens: details slide open, bullets fade in, its star brightens with a glow; current role's star twinkles | Row "+" | Height 400ms; bullets 300ms after 100ms; twinkle 2.4s | Instant, no twinkle |
-| Projects | Section opens: rules draw left → right, rows fade up, closing rule then "all projects →" fade in | Header row or "+" | See Projects → Animation (rule 600ms; row 450ms at 150 + 160·*i*) | Instant |
+| Projects | Section opens: rules draw left → right, rows fade up, closing rule then "all projects →" fade in | Scrolling to it; header row or "+" | See Projects → Animation (rule 600ms; row 450ms at 150 + 160·*i*) | Instant |
 | Projects | Each cell comes in with its row; image focus pull (blur → sharp). Replaces "project opens" (2026-10-30: projects show open with the section) | Section opens | Image 800ms; delays set when built | Instant, image sharp |
 | Beyond code | Prints drop into place one by one (also on "reset") | Section enters view (once) / reset | 300ms `cubic-bezier(.3,1.4,.5,1)`, delay 120 + 90·*i* ms | Appear in place |
 | Beyond code | Print hover lift, grab (scale 1.05 + deeper shadow), drop (settles to a new random tilt ±6°) | Hover / drag | Hover shadow 200ms; drop 300ms overshoot | Drag works, no scale/tilt animation |

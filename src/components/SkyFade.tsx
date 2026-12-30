@@ -7,7 +7,7 @@ import "./SkyFade.css";
 // far down it reaches is in SkyFade.css, driven by NavShell's data-nav.
 
 /** How much of the sky is copied (px): the tallest fade in SkyFade.css, plus some room. */
-const HEIGHT = 200;
+const HEIGHT = 400;
 
 /** Copies the top of a full-screen sky layer into its canvas here. */
 export function copyTop(from: HTMLCanvasElement, to: HTMLCanvasElement | null) {

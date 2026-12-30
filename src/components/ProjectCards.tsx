@@ -111,12 +111,12 @@ function Card({ project, index, delayMs }: { project: Project; index: number; de
           {project.site && (
             linked ? (
               <span className="relative z-10">
-                <UnderlineLink href={project.site} newTab ariaLabel={`${project.title} link, opens in a new tab`}>
+                <UnderlineLink href={project.site} newTab ariaLabel={`visit ${project.title}, opens in a new tab`}>
                   {SITE_LINK_LABEL}
                 </UnderlineLink>
               </span>
             ) : (
-              <UnderlineLink href={project.site} newTab ariaLabel={`${project.title} link, opens in a new tab`}>
+              <UnderlineLink href={project.site} newTab ariaLabel={`visit ${project.title}, opens in a new tab`}>
                 {SITE_LINK_LABEL}
               </UnderlineLink>
             )
@@ -208,7 +208,8 @@ function Demo({
           alt={demo.alt}
           width={400}
           height={250}
-          unoptimized
+          // Only the GIF is sent as it is; its still is resized for the card.
+          unoptimized={inView && !reduceMotion}
           style={style}
           className={`bg-[#141414] object-contain ${className}`}
         />

@@ -10,7 +10,8 @@ import { links } from "@/data/links";
 // The contact block (docs/visual-system.md → Connect → Contact block), shared by the home page's
 // connect section and the end of every subpage (Subpages → Subpage header and contact block,
 // decided 2026-10-30): label → heading → line → email with a "copy" pill → LinkedIn · GitHub ·
-// Résumé. Layout values follow docs/reference/home-mockup.html.
+// Résumé. Layout values follow docs/reference/home-mockup.html. `brightOnPhones` is the home page's
+// full-strength phone text (2026-12-28); subpages have a calmer background and keep the dimmed line.
 
 /** How long the pill says "copied" (Motion inventory: instant swap, 1.4s). */
 const COPIED_MS = 1400;
@@ -21,12 +22,12 @@ const CONTACT_LINKS = [
   { label: "Résumé", href: links.resume },
 ];
 
-export default function ContactBlock({ ref }: { ref?: Ref<HTMLDivElement> }) {
+export default function ContactBlock({ ref, brightOnPhones }: { ref?: Ref<HTMLDivElement>; brightOnPhones?: boolean }) {
   return (
     <div ref={ref} className="w-[min(320px,100%)]">
       <SectionLabel>{connect.label}</SectionLabel>
       <SectionHeading>{connect.heading}</SectionHeading>
-      <p className="mt-2.5 text-[17px] text-ink/88">{connect.line}</p>
+      <p className={`mt-2.5 text-[17px] text-ink/88 ${brightOnPhones ? "portrait:text-ink day:text-ink" : ""}`}>{connect.line}</p>
 
       <p className="mt-4.5 flex flex-wrap items-center gap-2.5 text-[17px] font-medium">
         <span id="contact-email">{links.email}</span>
@@ -38,7 +39,7 @@ export default function ContactBlock({ ref }: { ref?: Ref<HTMLDivElement> }) {
           <li key={link.label}>
             {link.href.startsWith("/") ? (
               // Pages on this site (the /resume page) open in place.
-              <Link href={link.href} className="border-b border-underline pb-px">
+              <Link href={link.href} className="relative border-b border-underline pb-px after:absolute after:-inset-x-2 after:-inset-y-2.5">
                 {link.label}
               </Link>
             ) : (
@@ -46,7 +47,7 @@ export default function ContactBlock({ ref }: { ref?: Ref<HTMLDivElement> }) {
                 href={link.href}
                 // External destinations open in a new tab; "#" placeholders stay put.
                 {...(link.href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-                className="border-b border-underline pb-px"
+                className="relative border-b border-underline pb-px after:absolute after:-inset-x-2 after:-inset-y-2.5"
               >
                 {link.label}
               </a>
@@ -91,7 +92,7 @@ function CopyPill({ text, targetId }: { text: string; targetId: string }) {
         type="button"
         onClick={copy}
         aria-label="Copy email address"
-        className="cursor-pointer rounded-full border border-underline/50 bg-tint/30 px-2.5 py-0.75 text-[12px] font-normal text-accent"
+        className="relative cursor-pointer rounded-full border border-underline/50 after:absolute after:-inset-x-2 after:-inset-y-2 bg-tint/30 px-2.5 py-0.75 text-[12px] font-normal text-accent"
       >
         {status}
       </button>

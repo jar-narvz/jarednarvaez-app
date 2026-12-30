@@ -38,6 +38,7 @@ export default function MarqueeRow({
   return (
     <div
       ref={ref}
+      data-marquee
       style={
         {
           "--copies": copies,

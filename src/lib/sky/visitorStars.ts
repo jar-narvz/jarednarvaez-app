@@ -3,6 +3,7 @@
 // each one stays a crisp cross of 4px squares, and they share the white stars' brightness.
 
 import type { VisitorStar } from "@/lib/stars/types";
+import { isBehindText, type PixelBox } from "./starless";
 
 const GOLD = "255,212,138"; // Sun gold, #FFD48A
 /** The four touching pixels' strength, relative to the center. */
@@ -145,7 +146,8 @@ const phases = new Map<string, number>();
 /**
  * Paints the visitor stars onto the low-res sky canvas. `level` is the keyframe's star value;
  * `time` (seconds, the animation clock) drives the twinkle, your star's pulse and its flare.
- * `glow` brightens the stars a showing constellation has reached (by id, 0–1).
+ * `glow` brightens the stars a showing constellation has reached (by id, 0–1). Other visitors'
+ * stars inside `pageText` are left out (starless.ts); your own always shows.
  */
 export function drawVisitorStars(
   ctx: CanvasRenderingContext2D,
@@ -154,6 +156,7 @@ export function drawVisitorStars(
   level: number,
   time: number,
   glow: ReadonlyMap<string, number> = new Map(),
+  pageText: readonly PixelBox[] = [],
 ) {
   if (level <= 0) return;
   for (const star of stars) {
@@ -162,6 +165,7 @@ export function drawVisitorStars(
     let phase = phases.get(star.id);
     if (phase === undefined) phases.set(star.id, (phase = phaseOf(star.id)));
     const { x, y } = skyToPixel(star, frame);
+    if (isBehindText(x, y, pageText)) continue;
     const a = visitorStarAlpha(level, phase, time);
     const g = glow.get(star.id) ?? 0;
     if (!g) {

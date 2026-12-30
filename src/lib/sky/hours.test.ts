@@ -5,21 +5,27 @@ import {
   formatHour,
   glideHour,
   hourName,
+  mistAtHour,
   isDarkHour,
   grainAtHour,
+  horizonBandAtScroll,
   hourAtScroll,
   keyframeAtHour,
+  readableHour,
+  readingDepth,
   shorterWay,
   starsAtHour,
   sunAt,
+  horizonShadeAtHour,
   wrapHour,
 } from "./hours";
-import { afternoon, dusk, goldenHour, midday, midnight, night, type SkyKeyframe } from "./palette";
+import { afternoon, dawn, dusk, goldenHour, midday, midnight, night, sunrise, type SkyKeyframe } from "./palette";
+import { textDayness } from "./theme";
 
-/** Everything but the sun's position and the stars, which hours.ts works out on its own. */
-const colorsOf = (k: SkyKeyframe & { sunX?: number }) => {
-  const { sunX, sunY, stars, ...rest } = k;
-  void [sunX, sunY, stars];
+/** Everything but the sun's position, the stars and the mist, which hours.ts works out on its own. */
+const colorsOf = (k: SkyKeyframe & { sunX?: number; mist?: number }) => {
+  const { sunX, sunY, stars, mist, ...rest } = k;
+  void [sunX, sunY, stars, mist];
   return rest;
 };
 
@@ -34,6 +40,18 @@ describe("keyframeAtHour", () => {
     expect(colorsOf(keyframeAtHour(0))).toEqual(colorsOf(midnight));
     expect(colorsOf(keyframeAtHour(12))).toEqual(colorsOf(midday));
     expect(colorsOf(keyframeAtHour(16))).toEqual(colorsOf(afternoon));
+  });
+
+  it("holds the afternoon until 17:15, then sets to golden hour by 17:30", () => {
+    expect(colorsOf(keyframeAtHour(17.25))).toEqual(colorsOf(afternoon));
+    expect(keyframeAtHour(17.375).sky[0]).toBe(mixColor(afternoon.sky[0], goldenHour.sky[0], 0.5));
+    expect(colorsOf(keyframeAtHour(17.5))).toEqual(colorsOf(goldenHour));
+  });
+
+  it("holds dawn until 6:30, then rises to sunrise by 6:48", () => {
+    expect(colorsOf(keyframeAtHour(6.5))).toEqual(colorsOf(dawn));
+    expect(keyframeAtHour(6.65).sky[0]).toBe(mixColor(dawn.sky[0], sunrise.sky[0], 0.5));
+    expect(colorsOf(keyframeAtHour(6.8))).toEqual(colorsOf(sunrise));
   });
 
   it("is halfway between midday and afternoon at 14:00", () => {
@@ -91,16 +109,103 @@ describe("grainAtHour", () => {
   });
 });
 
+describe("mistAtHour", () => {
+  it("gathers thinly late in the afternoon and goes at sunset", () => {
+    expect(mistAtHour(15.5)).toBe(0);
+    expect(mistAtHour(17)).toBeCloseTo(0.6);
+    expect(mistAtHour(17.5)).toBe(0);
+  });
+
+  it("is thickest in the early morning and gone by noon", () => {
+    expect(mistAtHour(8)).toBeGreaterThan(mistAtHour(10));
+    expect(mistAtHour(10)).toBeGreaterThan(0);
+    expect(mistAtHour(12)).toBe(0);
+  });
+
+  it("is never there while the text is cream", () => {
+    for (const hour of [0, 5, 6.2, 18.5, 19.6, 21, 23]) expect(mistAtHour(hour)).toBe(0);
+  });
+});
+
+describe("horizonShadeAtHour", () => {
+  it("comes in as the text turns cream, holds to 18:30 and is gone by 20:30", () => {
+    expect(horizonShadeAtHour(17.25)).toBe(0);
+    expect(horizonShadeAtHour(17.5)).toBeCloseTo(0.6);
+    expect(horizonShadeAtHour(18.5)).toBeCloseTo(0.6);
+    expect(horizonShadeAtHour(19.5)).toBeCloseTo(0.3);
+    expect(horizonShadeAtHour(20.5)).toBe(0);
+  });
+
+  it("gathers before dawn, holds to 6:30 and goes with the sunrise", () => {
+    expect(horizonShadeAtHour(2.5)).toBe(0);
+    expect(horizonShadeAtHour(5)).toBeCloseTo(0.6);
+    expect(horizonShadeAtHour(6.5)).toBeCloseTo(0.6);
+    expect(horizonShadeAtHour(6.8)).toBeCloseTo(0);
+  });
+
+  it("is never there at night or by day", () => {
+    for (const hour of [0, 2, 7, 12, 16, 21, 23]) expect(horizonShadeAtHour(hour)).toBe(0);
+  });
+});
+
+describe("readingDepth", () => {
+  it("leaves the hero alone and is full after 1.6 screens", () => {
+    expect(readingDepth(0)).toBe(0);
+    expect(readingDepth(0.8)).toBeCloseTo(0.5);
+    expect(readingDepth(1.6)).toBe(1);
+    expect(readingDepth(4)).toBe(1);
+  });
+});
+
 describe("dayness", () => {
-  it("rises 6:12 → 7:12, holds through the day, falls 16:36 → 17:36", () => {
-    expect(dayness(6.2)).toBe(0);
-    expect(dayness(6.7)).toBeCloseTo(0.5);
-    expect(dayness(7.2)).toBeCloseTo(1);
+  it("rises 6:30 → 6:48, holds through the day, falls 17:15 → 17:30", () => {
+    expect(dayness(6.5)).toBe(0);
+    expect(dayness(6.65)).toBeCloseTo(0.5);
+    expect(dayness(6.8)).toBeCloseTo(1);
     expect(dayness(12)).toBe(1);
-    expect(dayness(17.1)).toBeCloseTo(0.5);
-    expect(dayness(17.6)).toBeCloseTo(0);
+    expect(dayness(17.25)).toBe(1);
+    expect(dayness(17.375)).toBeCloseTo(0.5);
+    expect(dayness(17.5)).toBe(0);
     expect(dayness(18.5)).toBe(0);
     expect(dayness(0)).toBe(0);
+  });
+});
+
+describe("readableHour", () => {
+  const at = (h: number, m: number) => h + m / 60;
+
+  it("leaves the clock alone outside the middle of sunrise and sunset", () => {
+    for (const h of [0, 6.5, at(6, 35), at(6, 43), 12, at(17, 21), at(17, 27), 23.9]) {
+      expect(readableHour(h)).toBe(h);
+    }
+  });
+
+  it("holds at the nearer end in between", () => {
+    expect(readableHour(at(6, 38))).toBeCloseTo(at(6, 35));
+    expect(readableHour(at(6, 40))).toBeCloseTo(at(6, 43));
+    expect(readableHour(at(17, 23))).toBeCloseTo(at(17, 21));
+    expect(readableHour(at(17, 25))).toBeCloseTo(at(17, 27));
+  });
+
+  it("never shows a sky where the text is between its two colors", () => {
+    for (let minute = 0; minute < 24 * 60; minute++) {
+      expect([0, 1]).toContain(textDayness(dayness(readableHour(minute / 60))));
+    }
+  });
+});
+
+describe("horizonBandAtScroll", () => {
+  it("leaves the hero alone and comes in as you scroll into the text", () => {
+    expect(horizonBandAtScroll(0, 0)).toBe(0);
+    expect(horizonBandAtScroll(0.1, 0.8)).toBeCloseTo(0.3);
+    expect(horizonBandAtScroll(0.2, 1.6)).toBeCloseTo(0.6);
+  });
+
+  it("holds to 45% of the page and is gone by 75%", () => {
+    expect(horizonBandAtScroll(0.45, 4)).toBeCloseTo(0.6);
+    expect(horizonBandAtScroll(0.6, 5)).toBeCloseTo(0.3);
+    expect(horizonBandAtScroll(0.75, 6)).toBe(0);
+    expect(horizonBandAtScroll(1, 8)).toBe(0);
   });
 });
 
@@ -127,6 +232,8 @@ describe("dial helpers", () => {
     expect(hourName(5.3)).toBe("dawn");
     expect(hourName(7)).toBe("sunrise");
     expect(hourName(13)).toBe("midday");
+    expect(hourName(17.25)).toBe("afternoon");
+    expect(hourName(17.5)).toBe("golden hour");
     expect(hourName(18.5)).toBe("golden hour");
     expect(hourName(20)).toBe("dusk");
     expect(hourName(23)).toBe("night");

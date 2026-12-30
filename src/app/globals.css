@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `day:` applies while the home sky is light (Sky.tsx sets data-sky). Dimmed text goes to full ink
+   there, since navy at 60–90% is too faint over the daytime sea (Jared, 2026-12-28). */
+@custom-variant day (&:where(:root[data-sky="day"] *));
+
 :root {
   /* Fixed palette (docs/visual-system.md → Color). These never change. */
   --cream: #fff6ea;
@@ -32,7 +36,7 @@
   --block-w: 1000px;
 
   /* Padding above and below the collapsible sections (experience, projects), which sit between
-     dividers: tight, so the closed sections read as a pair of rows (option C, chosen by Jared in
+     dividers: tight, so the two sections read as a pair (option C, chosen by Jared in
      /lab, 2026-10-19; was the shared clamp(72px, 12vh, 140px)). */
   --collapsible-py: 32px;
 

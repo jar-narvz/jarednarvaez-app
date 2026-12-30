@@ -12,7 +12,11 @@ describe("isSubpage", () => {
     expect(isSubpage("/")).toBe(false);
     expect(isSubpage("/lab")).toBe(false);
     expect(isSubpage("/lab/logo")).toBe(false);
-    expect(isSubpage("/projectsfoo")).toBe(false);
+  });
+
+  it("covers addresses that don't exist, which show the 404 page", () => {
+    expect(isSubpage("/projectsfoo")).toBe(true);
+    expect(isSubpage("/nope/nothing")).toBe(true);
   });
 });
 

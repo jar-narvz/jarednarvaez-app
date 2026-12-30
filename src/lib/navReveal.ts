@@ -22,3 +22,12 @@ export function revealAt({ hidden, anchor }: NavReveal, y: number, held = false)
   const highest = Math.min(anchor, y);
   return y - highest > HIDE_AFTER ? { hidden: true, anchor: y } : { hidden, anchor: highest };
 }
+
+/** A mouse this close to the top (px) brings the nav out, and past the nav's own row it goes again. */
+const HOVER_SHOW = 48;
+const HOVER_KEEP = 100;
+
+/** Whether a mouse at height `y` holds the nav out, given whether it already does. */
+export function hoverShows(y: number, showing: boolean) {
+  return y < (showing ? HOVER_KEEP : HOVER_SHOW);
+}
