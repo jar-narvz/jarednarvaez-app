@@ -147,7 +147,7 @@ const phases = new Map<string, number>();
  * Paints the visitor stars onto the low-res sky canvas. `level` is the keyframe's star value;
  * `time` (seconds, the animation clock) drives the twinkle, your star's pulse and its flare.
  * `glow` brightens the stars a showing constellation has reached (by id, 0–1). Other visitors'
- * stars inside `pageText` are left out (phones, starless.ts); your own always shows.
+ * stars inside `pageText` are left out (starless.ts); your own always shows.
  */
 export function drawVisitorStars(
   ctx: CanvasRenderingContext2D,

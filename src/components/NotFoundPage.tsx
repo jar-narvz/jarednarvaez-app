@@ -16,7 +16,8 @@ export default function NotFoundPage() {
 
   // The night sky is full of stars, so keep them out from behind the text and the constellation.
   useEffect(() => {
-    setPageText([...document.querySelectorAll<HTMLElement>("main :is(h1, p, svg), header :is(a, button)")]);
+    const text = document.querySelectorAll<HTMLElement>("main :is(h1, p, svg), header :is(a, button)");
+    setPageText([...text].map((el) => ({ el })));
     return () => setPageText([]);
   }, []);
 
