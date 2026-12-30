@@ -75,7 +75,7 @@ Blend channel by channel (straight RGB) between neighboring keyframes. **Quick s
 - **Lighter sea (decided 2026-12-28):** midday and afternoon use a paler sky, water and headlands (table above), so navy text stays readable over the sea.
 - **Morning mist (2026-12-28):** cream `#FFF6EA` over the whole scene, 0.3 in the sky rising to 0.62 from the horizon down. It comes in with dayness and burns off evenly from 6:48 to noon. A thinner late-afternoon mist (0.6 of that) gathers from 15:30 to 16:45 and goes with dayness at sunset. None at other hours.
 - **Dawn and sunset shade while reading (decided 2026-12-28, "smoother + lighter"):** in the fixed modes, plum `#2A1630` over the whole scene, painted before the blur: 0.3 at the top, 0.6 at 30% of the way to the horizon, 0.75 at the horizon, 0.45 at the bottom, all × 0.6. By hour it comes in as dayness falls (17:15 → 17:30), is full until 18:30 and gone by 20:30; before sunrise it gathers from 2:30, is full by 5:00 and goes with the sunrise (6:30 → 6:48). By scroll it eases in (smoothstep) from the top of the page to 1.6 screens down, so the hero keeps its full sunset. Scroll mode has the horizon band instead (below).
-- **Horizon band in scroll mode (decided 2026-12-29, "softer horizon"):** plum `#2A1630` over just the bright strip around the horizon, painted before the blur: 0 at the top, 0.1 at 45% of the way to the horizon, 0.6 at 75%, 0.75 at the horizon, 0.5 at 40% of the way from there to the bottom, 0.15 at the bottom, all × 0.6. It eases in like the shade above (smoothstep, 0 to 1.6 screens), holds until 45% of the page, then fades evenly to nothing by 75%. The scroll blending's timing is unchanged.
+- **Horizon band in scroll mode (decided 2026-12-29, "softer horizon"):** plum `#2A1630` over just the bright strip around the horizon, painted before the blur: 0 at the top, 0.1 at 45% of the way to the horizon, 0.6 at 75%, 0.75 at the horizon, 0.85 at 40% of the way from there to the bottom, 0.8 at the bottom, all × 0.6 (the last two were 0.5 and 0.15 until 2026-12-30: text crossing the sun's reflection was too faint on phones). It eases in like the shade above (smoothstep, 0 to 1.6 screens), holds until 45% of the page, then fades evenly to nothing by 75%. The scroll blending's timing is unchanged.
 - **Text strength by day (2026-12-28):** dimmed home page text (nav, dates, labels, project numbers, hints) goes to full ink while the sky is light. The footer stays at ~90%.
 - Drive it all from CSS variables written once per frame (ink, ink RGB for lines, accent, underline, tint, shadow, vignette opacities).
 
@@ -146,7 +146,7 @@ Blend channel by channel (straight RGB) between neighboring keyframes. **Quick s
 
 ### What it is
 
-Drew's work-section pattern, made ours with star markers: the section starts **collapsed**. A "+" opens a vertical **timeline** whose markers are the four-point **sparkle stars**. Each role has its own "+" to open its details. **Several roles can be open at once.** Sits around sunset on the scroll.
+Drew's work-section pattern, made ours with star markers: a vertical **timeline** whose markers are the four-point **sparkle stars**. The **newest 3 roles always show**; the header "+", or "3 more" under the list, brings out the older ones (decided 2026-12-30; the section started collapsed before). It sits right after about, before projects and the tech stack. Each role has its own "+" to open its details. **Several roles can be open at once.** Sits around sunset on the scroll.
 
 ### Layout
 
@@ -161,11 +161,13 @@ Drew's work-section pattern, made ours with star markers: the section starts **c
 - **Details (when open):** 2–3 bullets, Schibsted ~15px, line-height 1.6, text and dots in full-strength cream (changed 2026-12-29 from the dates line's ~75% grey, for readability over the sunset), 8px between bullets (added 2026-10-19 so long bullets don't run together). Under the bullets, the role's tech tags in the same small pills as projects (decided 2026-10-16). No project link.
 - **Star states:** current role = full opacity + slow twinkle (opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite; reuse the site's sparkle twinkle). Past roles = 55% opacity. Any open role = full opacity + soft glow (`drop-shadow(0 0 4px accent)`).
 - **Order:** newest first.
+- **"3 more" (added 2026-12-30):** under the last row, in line with the titles: the site's text link style (Schibsted 500, 15px, accent, Sun gold underline). Reads "show less" while the older roles show.
 
 ### Behavior
 
-- **Open section:** click the header "+" or anywhere on the header row (added 2026-10-19, like the role rows).
-- **Close section:** click it again. This closes every open role too.
+- **First view:** the rail, stars and rows play their opening when the section's top is a fifth of the way up the screen, once per visit.
+- **Show the older roles:** the header "+", anywhere on the header row, or "3 more". The two stay in sync.
+- **Hide them:** "×", the header row, or "show less". This closes any older role that was open; the newest 3 stay as they are.
 - **Open a role:** click its "+" or anywhere on the row. Each role toggles independently; opening one never closes another.
 - **Text color:** all colors follow the sky. Accent comes from the accent variable (Starlight → Sun gold); stars use the accent fill.
 
@@ -173,11 +175,12 @@ Drew's work-section pattern, made ours with star markers: the section starts **c
 
 | Moment | What moves | Duration | Delay | Easing |
 |---|---|---|---|---|
-| Section opens | Header toggle rotates 45° ("+" becomes "×"), border turns accent | 400ms | 0 | `cubic-bezier(.3,1.4,.5,1)` (slight overshoot) |
-| Section opens | Rail line draws down (scaleY 0 → 1, origin top) | 700ms | 0 | `cubic-bezier(.4,0,.2,1)` |
-| Section opens | Star *i* pops in (scale 0 → 1) | 500ms | 170 + 180·*i* ms | `cubic-bezier(.3,1.6,.5,1)` (pop) |
-| Section opens | Row *i* fades up (opacity 0 → 1, translateY 8px → 0) | 450ms | 250 + 180·*i* ms | ease |
-| Section closes | Everything above in reverse; rows and stars go bottom-up | same | 60ms stagger, last row first | same |
+| Older roles show | Header toggle rotates 45° ("+" becomes "×"), border turns accent; the list grows (450ms, `cubic-bezier(.4,0,.2,1)`) | 400ms | 0 | `cubic-bezier(.3,1.4,.5,1)` (slight overshoot) |
+| Section arrives | Rail line draws down (scaleY 0 → 1, origin top) | 700ms | 0 | `cubic-bezier(.4,0,.2,1)` |
+| Section arrives; older roles show | Star *i* pops in (scale 0 → 1) | 500ms | 170 + 180·*i* ms | `cubic-bezier(.3,1.6,.5,1)` (pop) |
+| Section arrives; older roles show | Row *i* fades up (opacity 0 → 1, translateY 8px → 0) | 450ms | 250 + 180·*i* ms | ease |
+| Section arrives | "3 more" fades in after the last row | 400ms | 790ms | ease |
+| Older roles hide | Their part of the above in reverse; rows and stars go bottom-up | same | 60ms stagger, last row first | same |
 | Role opens / closes | Row toggle rotates 45°; details height 0 ↔ auto (CSS grid rows 0fr ↔ 1fr) | 400ms | 0 | `cubic-bezier(.4,0,.2,1)` |
 | Role opens | Bullets fade in (opacity 0 → 1, translateY -4px → 0); star brightens + glow | 300ms | 100ms | ease |
 
@@ -185,7 +188,7 @@ The whole open sequence is about 1 second for 3 roles. Metaphor: opening the sec
 
 ### Accessibility
 
-- Both toggles are real `<button>`s with `aria-expanded` and `aria-controls`. Labels: "Show experience" / "Hide experience" and "Show details for {title}" / "Hide details for {title}".
+- Both toggles are real `<button>`s with `aria-expanded` and `aria-controls`. Labels: "Show older roles" / "Hide older roles" and "Show details for {title}" / "Hide details for {title}".
 - Keyboard: Tab reaches the header toggle, then each role toggle; Enter/Space toggles. Clicking the row is a mouse convenience; the button is the real control.
 - Collapsed content is hidden from screen readers and the tab order (`inert` or `hidden` once the close transition ends).
 - Toggles get a 44px tap area on phones (the visible circle stays 30px).
@@ -253,7 +256,7 @@ Sparkle path (12px, `viewBox="-7 -7 14 14"`): `M0,-6.5C.9,-1 1,-1 6.5,0C1,1 .9,.
 
 ### What it is
 
-A short, curated overview of the most important projects (2: Posting Triage and OpenStreetMap Route-Impact Pipeline, decided 2026-10-30) on the home page, laid out as an **editorial numbered index** (01, 02 with big serif titles). Like experience, the **whole section starts collapsed** behind a "+". **When it opens, every project shows open** in its soft **cell**, with no per-project "+" (decided 2026-10-30; replaces each project expanding on its own). The **cell links to the project's detail page** on the site once it is published (Jared, 2026-11-08: the cell only, not the title header); the GitHub icon, "visit →" and the screenshot (opens large) keep their own actions. There is no "view project →" label. Below the list, an "all projects →" link goes to the full projects page (`/projects`). Sits around sunset → dusk on the scroll.
+A short, curated overview of the most important projects (2: Posting Triage and OpenStreetMap Route-Impact Pipeline, decided 2026-10-30) on the home page, laid out as an **editorial numbered index** (01, 02 with big serif titles). The **section starts open**, playing its opening when you scroll to it, and the header toggle closes and reopens it (decided 2026-12-30; collapsed before). **Every project shows open** in its soft **cell**, with no per-project "+" (decided 2026-10-30; replaces each project expanding on its own). The **cell links to the project's detail page** on the site once it is published (Jared, 2026-11-08: the cell only, not the title header); the GitHub icon, "visit →" and the screenshot (opens large) keep their own actions. There is no "view project →" label. Below the list, an "all projects →" link goes to the full projects page (`/projects`). Sits around sunset → dusk on the scroll.
 
 **MVP:** The row links to a detail page only when that project's `story.published` is true (`src/data/projects.ts`).
 
@@ -268,7 +271,7 @@ A short, curated overview of the most important projects (2: Posting Triage and 
 
 ### Behavior
 
-- **Open section:** header "+" or anywhere on the header row (added 2026-10-19). **Close section:** click again.
+- **Close section:** header "×" or anywhere on the header row (added 2026-10-19). **Open it again:** the same.
 - **Projects:** shown open whenever the section is open (decided 2026-10-30; the per-project "+" and row toggle are gone).
 - **Links:** the cell → `/projects/[slug]` once published; no label (Jared, 2026-11-08: the cell only). "all projects →" → `/projects`. The nav's "projects" link goes to `/projects` (decided 2026-10-30).
 
@@ -615,9 +618,9 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 | Hero (and labels) | Sparkle twinkle | Always | Opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite | Still |
 | Tech stack | Two pill rows loop, alternating directions; pause on hover | Always / hover | Linear, about 26 and 23 px/s (rows 1–2); loop time follows row length | Rows stay still |
 | Experience + projects | Round "+" toggles rotate 45° into "×", border turns accent | Click | 400ms `cubic-bezier(.3,1.4,.5,1)` | Instant |
-| Experience | Section opens: rail line draws down, stars pop in one by one, rows fade up; closes in reverse bottom-up | Header row or "+" | See Experience → Animation (line 700ms; star 500ms pop at 170 + 180·*i*; row 450ms at 250 + 180·*i*; close 60ms stagger) | Instant, all stars lit |
+| Experience | Rail line draws down, stars pop in one by one, rows fade up; the older roles come the same way and leave in reverse, bottom-up | Scrolling to it; header row, "+" or "3 more" for the older roles | See Experience → Animation (line 700ms; star 500ms pop at 170 + 180·*i*; row 450ms at 250 + 180·*i*; close 60ms stagger) | Instant, all stars lit |
 | Experience | Role opens: details slide open, bullets fade in, its star brightens with a glow; current role's star twinkles | Row "+" | Height 400ms; bullets 300ms after 100ms; twinkle 2.4s | Instant, no twinkle |
-| Projects | Section opens: rules draw left → right, rows fade up, closing rule then "all projects →" fade in | Header row or "+" | See Projects → Animation (rule 600ms; row 450ms at 150 + 160·*i*) | Instant |
+| Projects | Section opens: rules draw left → right, rows fade up, closing rule then "all projects →" fade in | Scrolling to it; header row or "+" | See Projects → Animation (rule 600ms; row 450ms at 150 + 160·*i*) | Instant |
 | Projects | Each cell comes in with its row; image focus pull (blur → sharp). Replaces "project opens" (2026-10-30: projects show open with the section) | Section opens | Image 800ms; delays set when built | Instant, image sharp |
 | Beyond code | Prints drop into place one by one (also on "reset") | Section enters view (once) / reset | 300ms `cubic-bezier(.3,1.4,.5,1)`, delay 120 + 90·*i* ms | Appear in place |
 | Beyond code | Print hover lift, grab (scale 1.05 + deeper shadow), drop (settles to a new random tilt ±6°) | Hover / drag | Hover shadow 200ms; drop 300ms overshoot | Drag works, no scale/tilt animation |
