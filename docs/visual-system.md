@@ -552,6 +552,15 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 - **Placeholders:** projects without an image show the home page's `[screenshot]` gradients, cycling through the three.
 - **Motion:** see the motion inventory. Each card fades up once as it scrolls into view (opacity 0 → 1, translateY 8px → 0, 450ms ease), delayed 150 + 160·*c* ms where *c* is its column among the columns showing (so on phones every card waits 150ms); 200ms after its card starts, the screenshot comes into focus (`blur(5px) brightness(1.15)` → none, 800ms ease). Reduce Motion: cards and screenshots show at once, sharp.
 
+### 404 (decided 2026-12-29)
+
+- **When:** any address that isn't a page, and unpublished project stories. A real 404 status.
+- **Sky:** the home page's coast, held at midnight (dark) or midday (light), with the subpages' light/dark rule and toggle. No visitor stars. White stars stay out from behind the text, the constellation and the nav.
+- **Header:** the subpage header; "contact" goes to the home page's contact section, since this page has none. The footer line sits at the bottom.
+- **Text:** "404" in Newsreader at the hero name's size (`clamp(52px, 7.5vw, 72px)`), "page not found" at 17px, then "home →" and "projects →" text links, on the content column's left, centered in the screen and nudged up 4vh like the hero.
+- **Constellation:** eight stars and one missing, with dashed lines (two pixels on, two off) to a ring of dots where it was. The leave-a-star constellation's style: 1-pixel lines on the 4px grid, cross stars, soft glow; the accent color (gold dark, plum light). Right of the text from 768px, above it on phones. Star spacing scales ×0.92 on phones, ×1.2 from 768px, ×1.5 from 1024px; the pixels stay 4px. Still, no animation.
+- **Later, maybe:** making the constellation playable. Three versions were tried (drag the star back, catch it as a shooting star, trace the lines) and set aside for now.
+
 ### Project detail pages (decided 2026-11-08)
 
 - **Pages:** `/projects/[slug]` for `posting-triage` and `route-impact` (personal, link row: GitHub circle + "visit →") and `secure-file-sharing` and `character-gpt` (write-ups: CS 161 and CS 188, no link row, class code stays private). One design for all four. Content is MDX holding only the essay; everything else comes from the project's entry in `src/data/projects.ts`.
