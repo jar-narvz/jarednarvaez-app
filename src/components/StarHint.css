@@ -1,0 +1,29 @@
+/* Behind "stars come out at night" (StarHint.tsx), the sky itself dims: the line crosses the sun's
+   reflection at sunset, where cream text is too faint even at full strength. Dimming what's there
+   keeps its color, grain and squares, where a layer of plum over it read as a grey smudge (Jared,
+   2026-12-30). No edge. Evening only; by day the line is navy on a light sky. */
+.star-hint-shade {
+  --dim: 0.68;
+  --reach: 170px;
+  /* Stops at the screen's edge, or the page would scroll sideways. This is --content-r in screen
+     units (its % would mean this box here), less 8px for half a scrollbar. */
+  --right: min(var(--reach), max(var(--margin), calc((100vw - 1000px) / 2 - 8px)));
+  position: absolute;
+  inset: -120px calc(var(--right) * -1) -120px calc(var(--reach) * -1);
+  pointer-events: none;
+  backdrop-filter: brightness(var(--dim)) saturate(1.2);
+  /* Eased stops, as in TimeDial.css, around the line's middle. */
+  mask-image: radial-gradient(
+    farthest-side at calc(50% + (var(--reach) - var(--right)) / 2) 50%,
+    #000 24%,
+    rgb(0 0 0 / 0.92) 38%,
+    rgb(0 0 0 / 0.7) 52%,
+    rgb(0 0 0 / 0.38) 68%,
+    rgb(0 0 0 / 0.12) 85%,
+    transparent
+  );
+}
+
+:root[data-sky="day"] .star-hint-shade {
+  display: none;
+}
