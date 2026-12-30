@@ -92,9 +92,10 @@ type TextShade = { x: number; y: number; radius: number; strength: number };
 // The vignette alone left the hero line under 4.5:1 contrast at golden hour, so a second, flatter
 // shade sits over the text (Jared, 2026-12-28). On desktop it's gone before the sun at x=500. On
 // phones the text runs the full width, across the clouds and the sun's glow, so it's stronger and
-// ends before the sun's reflection. Evening only: the day theme has its own haze.
+// centered lower, on the hero's small lines (lower and stronger since 2026-12-30, when the hero got
+// longer). Evening only: the day theme has its own haze.
 const TEXT_SHADE: TextShade = { x: 170, y: 200, radius: 300, strength: 0.3 };
-const TALL_TEXT_SHADE: TextShade = { x: 130, y: 390, radius: 330, strength: 0.55 };
+const TALL_TEXT_SHADE: TextShade = { x: 130, y: 440, radius: 330, strength: 0.68 };
 
 function drawTextShade(
   ctx: CanvasRenderingContext2D,
