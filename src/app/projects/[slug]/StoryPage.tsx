@@ -71,7 +71,7 @@ export default function StoryPage({
                 </a>
               )}
               {project.site && (
-                <UnderlineLink href={project.site} newTab ariaLabel={`${project.title} link, opens in a new tab`}>
+                <UnderlineLink href={project.site} newTab ariaLabel={`visit ${project.title}, opens in a new tab`}>
                   {SITE_LINK_LABEL}
                 </UnderlineLink>
               )}

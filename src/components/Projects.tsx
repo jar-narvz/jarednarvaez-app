@@ -198,7 +198,7 @@ function ProjectRow({
                       <UnderlineLink
                         href={project.site}
                         newTab
-                        ariaLabel={`${project.title} link, opens in a new tab`}
+                        ariaLabel={`visit ${project.title}, opens in a new tab`}
                       >
                         {SITE_LINK_LABEL}
                       </UnderlineLink>
