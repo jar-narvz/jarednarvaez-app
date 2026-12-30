@@ -17,11 +17,13 @@ export default function Home() {
       <main>
         <Hero />
         <Intro />
-        <TechStack />
-        <SectionDivider wide />
+        {/* The work comes before the tools, so a recruiter reaches it sooner (Jared, 2026-12-30). */}
+        <SectionDivider />
         <Experience />
         <SectionDivider />
         <Projects />
+        <SectionDivider wide />
+        <TechStack />
         <SectionDivider />
         <Connect />
       </main>
