@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import ContactBlock from "@/components/ContactBlock";
 import Footer from "@/components/Footer";
+import PdfSheet from "@/components/PdfSheet";
 import SubpageHeader from "@/components/SubpageHeader";
 import SubpageSky, { useSubpageDark } from "@/components/SubpageSky";
 import UnderlineLink from "@/components/UnderlineLink";
@@ -16,7 +17,7 @@ import { TEAL_SEA } from "@/lib/sky/subpagePalettes";
 // (8.5in at 96px per inch), and centered in the column (Jared, 2026-11-08).
 
 // pdf.js loads only here and only in the browser, never in the home page's bundle.
-const PdfPages = dynamic(() => import("@/components/PdfPages"), { ssr: false });
+const PdfPages = dynamic(() => import("@/components/PdfPages"), { ssr: false, loading: () => <PdfSheet /> });
 
 const FILE = links.resumePdf;
 const VIEWER_MAX = "max-w-[816px]";

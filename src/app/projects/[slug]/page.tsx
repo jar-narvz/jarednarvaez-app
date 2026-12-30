@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { STORIES } from "@/content/projects";
 import { projects } from "@/data/projects";
 import { notFoundMetadata } from "@/lib/notFoundMetadata";
+import { pageMetadata } from "@/lib/pageMetadata";
 import { readingMinutes, storyMeta, storySlugs } from "@/lib/story";
 import StoryPage from "./StoryPage";
 
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project || !storySlugs(includeDrafts).includes(slug)) return notFoundMetadata;
   // Title lowercase like the other subpages'.
   const title = `${project.title.toLowerCase()} · jared narvaez`;
-  return { title, openGraph: { title }, twitter: { title } };
+  return pageMetadata(title, project.summary);
 }
 
 /** Reading time from the essay's MDX source; cached, since cacheComponents rejects uncached I/O. */
