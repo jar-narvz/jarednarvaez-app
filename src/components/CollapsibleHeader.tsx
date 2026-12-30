@@ -11,12 +11,15 @@ export default function CollapsibleHeader({
   heading,
   open,
   controls,
+  controlLabel = label,
   onToggle,
 }: {
   label: string;
   heading: string;
   open: boolean;
   controls: string;
+  /** What the toggle shows and hides, when it isn't the whole section. */
+  controlLabel?: string;
   onToggle: () => void;
 }) {
   return (
@@ -25,7 +28,7 @@ export default function CollapsibleHeader({
         <SectionLabel>{label}</SectionLabel>
         <SectionHeading>{heading}</SectionHeading>
       </div>
-      <ToggleButton open={open} controls={controls} label={label} />
+      <ToggleButton open={open} controls={controls} label={controlLabel} />
     </div>
   );
 }
