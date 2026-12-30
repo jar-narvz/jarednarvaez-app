@@ -139,8 +139,8 @@ function drawHorizonBand(ctx: CanvasRenderingContext2D, k: DrawnSky, width: numb
   layer.addColorStop(at * 0.45, withAlpha(k.vignette, 0.1 * band));
   layer.addColorStop(at * 0.75, withAlpha(k.vignette, 0.6 * band));
   layer.addColorStop(at, withAlpha(k.vignette, 0.75 * band));
-  layer.addColorStop(at + (1 - at) * 0.4, withAlpha(k.vignette, 0.5 * band));
-  layer.addColorStop(1, withAlpha(k.vignette, 0.15 * band));
+  layer.addColorStop(at + (1 - at) * 0.4, withAlpha(k.vignette, 0.85 * band));
+  layer.addColorStop(1, withAlpha(k.vignette, 0.8 * band));
   ctx.fillStyle = layer;
   ctx.fillRect(0, 0, width, height);
 }
