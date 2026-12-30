@@ -84,15 +84,24 @@ export default function TimeDial({
     };
   }, [isPresent]);
 
-  // Clicking anywhere outside the dial (and its mini dial button) closes it.
+  // Escape, or clicking anywhere outside the dial (and its mini dial button), closes it.
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
       if (panelRef.current?.contains(target) || dialButtonRef.current?.contains(target)) return;
       onClose();
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      onClose();
+      dialButtonRef.current?.focus();
+    };
     document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [dialButtonRef, onClose]);
 
   /** The hour at a pointer position on the dial, snapped to 15 minutes. */

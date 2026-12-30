@@ -6,7 +6,7 @@ import { abstractScene, tallAbstractScene } from "@/lib/sky/abstractScene";
 import { SUN_GOLD } from "@/lib/sky/palette";
 import { PIXEL, renderSky } from "@/lib/sky/render";
 import { coastScene, tallCoastScene } from "@/lib/sky/scene";
-import { getSkyMode } from "@/lib/sky/skyHour";
+import { getSkyMode, type SkyMode } from "@/lib/sky/skyHour";
 import { onStarlessChange, pageTextBoxes } from "@/lib/sky/starless";
 import type { SubpagePalette } from "@/lib/sky/subpagePalettes";
 import { homeChoice } from "@/lib/sky/subpageTheme";
@@ -32,24 +32,31 @@ function useDeviceDark() {
   );
 }
 
+/** The last flip on a subpage, and the home sky it was made under. Kept in memory, like the sky mode. */
+let lastFlip: { dark: boolean; under: SkyMode } | null = null;
+
 /**
  * Light or dark for this subpage, and a flip for its toggle: the visitor's choice from the home
- * page if they made one, else the device's setting (followed live), until they flip it here.
+ * page if they made one, else the device's setting (followed live), until they flip it. A flip
+ * carries to the other subpages, until they pick a new sky on the home page (2026-12-30).
  */
 export function useSubpageDark() {
   const deviceDark = useDeviceDark();
-  const [home, setHome] = useState<boolean | null>(null);
-  const [flipped, setFlipped] = useState<boolean | null>(null);
+  const [choice, setChoice] = useState<boolean | null>(null);
 
   // The sky mode lives in memory and survives client-side navigation from the home page; read it
   // after hydration, since the server always renders the default.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
-    setHome(homeChoice(getSkyMode()));
+    setChoice(lastFlip?.under === getSkyMode() ? lastFlip.dark : homeChoice(getSkyMode()));
   }, []);
 
-  const dark = flipped ?? home ?? deviceDark;
-  return [dark, () => setFlipped(!dark)] as const;
+  const dark = choice ?? deviceDark;
+  const flip = () => {
+    lastFlip = { dark: !dark, under: getSkyMode() };
+    setChoice(!dark);
+  };
+  return [dark, flip] as const;
 }
 
 /** `coast` draws the home page's coast instead of the abstract scene (the 404 page). */

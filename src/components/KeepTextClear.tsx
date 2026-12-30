@@ -9,7 +9,8 @@ import { setPageText, type PageText } from "@/lib/sky/starless";
 // empty bands and hide visitors' stars in open sky. Renders nothing.
 
 // The scrolling tech stack rows are cleared as whole rows, not pill by pill.
-const TEXT = "main :is(h1, h2, h3, p, dt, dd, li, [data-marquee])";
+// `section > button` is experience's "3 more" link.
+const TEXT = "main :is(h1, h2, h3, p, dt, dd, li, section > button, [data-marquee])";
 
 /** A range over each piece of text inside `el`, for the boxes of its lines. */
 function linesIn(el: HTMLElement) {

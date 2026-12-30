@@ -118,6 +118,11 @@ export default function StarLabel({ sectionRef, blockRef }: Props) {
     };
 
     const onDown = (e: PointerEvent) => {
+      // A press that closes the time dial isn't also a click on the sky.
+      if (document.documentElement.dataset.dial === "open") {
+        pressedAt = null;
+        return;
+      }
       pressedAt = overBlock(e) || (e.pointerType === "mouse" && e.button !== 0) ? null : { x: e.clientX, y: e.clientY };
     };
 
