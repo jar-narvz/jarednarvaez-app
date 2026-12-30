@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { revealAt, type NavReveal } from "./navReveal";
+import { hoverShows, revealAt, type NavReveal } from "./navReveal";
 
 /** The nav after scrolling through these positions, starting at the top of the page. */
 const scroll = (...ys: number[]) =>
@@ -40,5 +40,17 @@ describe("revealAt", () => {
     expect(held.hidden).toBe(true);
     expect(revealAt(held, 390).hidden).toBe(true);
     expect(revealAt(held, 360).hidden).toBe(false);
+  });
+});
+
+describe("hoverShows", () => {
+  it("brings the nav out only near the top edge", () => {
+    expect(hoverShows(20, false)).toBe(true);
+    expect(hoverShows(70, false)).toBe(false);
+  });
+
+  it("keeps it out while the mouse is on the nav's row", () => {
+    expect(hoverShows(70, true)).toBe(true);
+    expect(hoverShows(120, true)).toBe(false);
   });
 });
