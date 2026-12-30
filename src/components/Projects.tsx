@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Collapse from "@/components/Collapse";
 import CollapsibleHeader from "@/components/CollapsibleHeader";
 import ScreenshotViewer from "@/components/ScreenshotViewer";
@@ -18,9 +18,10 @@ import {
 import { GithubIcon } from "@/icons/lineIcons";
 import { staggerDelay } from "@/lib/stagger";
 import { isLinkedStory } from "@/lib/story";
+import { useArrived } from "@/lib/useArrived";
 
-// Projects (docs/visual-system.md → Projects): an editorial numbered index, collapsed by default
-// like experience but animated differently on purpose. Opening, the rule above row i draws left →
+// Projects (docs/visual-system.md → Projects): an editorial numbered index, open by default like
+// experience (2026-12-30) but animated differently on purpose. Opening, as you scroll to it, the rule above row i draws left →
 // right at 50 + 160·i ms and the row fades up with its soft cell at 150 + 160·i ms; 200ms later
 // the cell's screenshot comes into focus. Then the closing rule draws. Since 2026-10-30 every
 // project shows open with the section (2 projects, no per-project "+"). Closing runs in reverse.
@@ -44,13 +45,16 @@ const PLACEHOLDER_GRADIENTS = [
 
 export default function Projects() {
   const projects = featuredProjects();
-  const [open, setOpen] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(true);
+  const revealed = useArrived(section) && open;
 
   // After the last row: the closing rule draws, then "all projects →" fades in. Closing, they go first.
   const afterLastMs = ROW_STAGGER.base + projects.length * ROW_STAGGER.step;
 
   return (
     <section
+      ref={section}
       id="projects"
       className="pl-(--content-l) pr-(--content-r) py-(--collapsible-py) [text-shadow:var(--text-shadow)]"
     >
@@ -70,18 +74,18 @@ export default function Projects() {
                 key={project.slug}
                 project={project}
                 index={i}
-                sectionOpen={open}
-                delayMs={staggerDelay(i, projects.length, open, ROW_STAGGER)}
+                sectionOpen={revealed}
+                delayMs={staggerDelay(i, projects.length, revealed, ROW_STAGGER)}
               />
             ))}
           </ol>
-          <Rule drawn={open} delayMs={open ? afterLastMs - RULE_LEAD_MS : 0} />
+          <Rule drawn={revealed} delayMs={revealed ? afterLastMs - RULE_LEAD_MS : 0} />
 
           {showAllProjectsLink && (
             <p
-              style={{ transitionDelay: `${open ? afterLastMs + ALL_LINK_LAG_MS : 0}ms` }}
+              style={{ transitionDelay: `${revealed ? afterLastMs + ALL_LINK_LAG_MS : 0}ms` }}
               className={`mt-4.5 transition-opacity duration-400 ease-[ease] motion-reduce:transition-none ${
-                open ? "opacity-100" : "opacity-0"
+                revealed ? "opacity-100" : "opacity-0"
               }`}
             >
               <UnderlineLink href="/projects">all projects →</UnderlineLink>
