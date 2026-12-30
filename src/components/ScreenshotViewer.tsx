@@ -93,7 +93,8 @@ export default function ScreenshotViewer({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={reduceMotion ? INSTANT : { duration: 0.3, ease: "easeOut" }}
-                onClick={() => setOpen(false)}
+                // A drag that ends over the × clicks the dialog itself, which isn't a click to close.
+                onClick={(e) => e.target !== e.currentTarget && setOpen(false)}
                 className="fixed inset-0 z-50 grid cursor-zoom-out place-items-center bg-[#2A1630]/60 px-(--margin) backdrop-blur-md"
               >
                 <ZoomStage src={src} alt={alt} contain={contain} layoutId={layoutId} instant={!!reduceMotion} />

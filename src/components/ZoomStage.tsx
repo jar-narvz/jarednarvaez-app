@@ -120,11 +120,22 @@ export default function ZoomStage(props: DiagramProps) {
     );
   };
 
-  // The size is set outside React, so a resized window would leave it stale. Whole goes back to the
-  // CSS width.
+  // Whole goes back to the CSS width.
   useLayoutEffect(() => {
     if (!zoomed) frame.current!.style.width = "";
   }, [zoomed]);
+
+  // The zoomed size is in px, so a new window width (or a turned phone) goes back to whole.
+  useEffect(() => {
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return; // a phone's toolbar coming or going
+      width = window.innerWidth;
+      setZoomed(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // A pressed mouse drags it around.
   const onPointerDown = (e: React.PointerEvent) => {
@@ -196,6 +207,26 @@ export default function ZoomStage(props: DiagramProps) {
       window.clearTimeout(settling);
       settling = window.setTimeout(settle, 200);
     };
+    // Safari on a Mac sends its own gesture events for a trackpad pinch instead. Phones send them
+    // too, alongside the touches above, which already handle it.
+    let pinch: number | null = null;
+    const onGesture = (e: Event) => {
+      const { scale, clientX, clientY } = e as Event & { scale: number; clientX: number; clientY: number };
+      e.preventDefault();
+      if (start) return;
+      if (e.type === "gesturestart") pinch = frame.current!.offsetWidth;
+      if (pinch === null) return;
+      if (e.type === "gestureend") {
+        pinch = null;
+        return settle();
+      }
+      const { whole, closest } = widths();
+      const width = Math.min(closest, Math.max(whole, pinch * scale));
+      if (width > whole) setZoomed(true);
+      resize(width, clientX, clientY);
+    };
+    const gestures = ["gesturestart", "gesturechange", "gestureend"];
+    if (window.matchMedia(MOUSE).matches) gestures.forEach((g) => el.addEventListener(g, onGesture, { passive: false }));
     el.addEventListener("wheel", onWheel, { passive: false });
     el.addEventListener("touchstart", onStart, { passive: false });
     el.addEventListener("touchmove", onMove, { passive: false });
@@ -203,6 +234,7 @@ export default function ZoomStage(props: DiagramProps) {
     el.addEventListener("touchcancel", onEnd);
     return () => {
       window.clearTimeout(settling);
+      gestures.forEach((g) => el.removeEventListener(g, onGesture));
       el.removeEventListener("wheel", onWheel);
       el.removeEventListener("touchstart", onStart);
       el.removeEventListener("touchmove", onMove);
