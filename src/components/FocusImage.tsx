@@ -20,6 +20,8 @@ export default function FocusImage({
   alt,
   dimmed = false,
   priority = false,
+  width,
+  height,
   demo,
 }: {
   src: string;
@@ -27,6 +29,9 @@ export default function FocusImage({
   dimmed?: boolean;
   /** Eager-load; for the lead image above the fold. */
   priority?: boolean;
+  /** The image's size in px; with both, the frame takes its shape instead of 16:10. */
+  width?: number;
+  height?: number;
   /** A demo GIF to show instead of `src`, in a frame of its own shape. */
   demo?: Demo;
 }) {
@@ -39,6 +44,7 @@ export default function FocusImage({
     focused ? "filter-none" : "blur-[5px] brightness-115"
   }`;
   const classes = `aspect-[16/10] ${focusPull}`;
+  const ratio = width && height ? width / height : 1.6;
 
   return (
     <div ref={ref} className={dimmed ? "opacity-70 grayscale-[.4]" : undefined}>
@@ -53,15 +59,16 @@ export default function FocusImage({
           priority={priority}
         />
       ) : src ? (
-        <ScreenshotViewer src={src} alt={alt} className="w-full rounded-lg">
+        <ScreenshotViewer src={src} alt={alt} ratio={ratio} className="w-full rounded-lg">
           <Image
             src={src}
             alt={alt}
             width={1360}
-            height={850}
+            height={Math.round(1360 / ratio)}
             sizes="(min-width: 760px) 680px, 100vw"
             preload={priority}
-            className={`object-cover ${classes}`}
+            style={{ aspectRatio: ratio }}
+            className={`object-cover ${focusPull}`}
           />
         </ScreenshotViewer>
       ) : (
