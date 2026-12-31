@@ -155,15 +155,23 @@ export const projects: Project[] = [
     classLabel: "CS 161",
     term: "Fall 2025",
     summary:
-      "An encrypted file store in Go that stays safe on an untrusted server, with sharing, revocation and fast appends.",
+      "An encrypted file store in Go for an untrusted server, with file sharing and fast appends.",
     tags: ["Go", "AES-CTR", "HMAC", "RSA"],
     image: {
-      src: "/secure-file-sharing.png",
-      alt: "Flowchart of the secure file sharing system: logging in, storing and loading encrypted chunks, then sharing a file and removing access",
+      src: "/secure-file-sharing-diagram.png",
+      alt: "Diagram from the public spec: users run a client with eight functions, which uses the Keystore for public keys and an untrusted Datastore that two adversaries attack",
+    },
+    demo: {
+      // Printed by a small driver that calls only the spec's public functions on the final code (2026-12-30).
+      src: "/secure-file-sharing-demo.gif",
+      poster: "/secure-file-sharing-demo-poster.png",
+      width: 1200,
+      height: 580,
+      alt: "Terminal demo, with pauses added between steps: alice stores and appends to notes.txt and shares it with bob, bob loads it and appends, and alice loads the combined file.",
     },
     story: {
-      published: false,
-      intro: "[intro line: what this page is]",
+      published: true,
+      intro: "What a CS 161 project on sharing files through an untrusted server asked for, and what the finished version does.",
     },
   },
   {
@@ -181,9 +189,17 @@ export const projects: Project[] = [
       src: "/character-gpt.png",
       alt: "Flowchart of the character-level GPT: training data, the transformer model, then sampling, with a line of generated text from iteration 9,900",
     },
+    demo: {
+      // Replays the saved log of a real 10,000-iteration run (2026-12-30), 8 of its 100 samples.
+      src: "/character-gpt-demo.gif",
+      poster: "/character-gpt-demo-poster.png",
+      width: 1200,
+      height: 700,
+      alt: "Terminal recording of the character-level GPT training, sped up and cut from a 10,000-iteration run. Samples from the prompt Pacman go from random characters at iteration 0 to play-like lines with made-up speaker names at iteration 9,900.",
+    },
     story: {
-      published: false,
-      intro: "[intro line: what this page is]",
+      published: true,
+      intro: "The machine learning project from CS 188: what the assignment asked for, how the character-level GPT fits together, and results from a local run.",
     },
   },
   {
@@ -224,6 +240,19 @@ export const projects: Project[] = [
       src: "/reliable-transport.png",
       alt: "Flowchart of the TCP implementation: connect and send within the window, receive in order, then retransmit on timeout and close",
     },
+    demo: {
+      // The packet capture of a real run in the class simulator: its Stage 8 test 3 loss pattern, cut
+      // from ten segments to five.
+      src: "/reliable-transport-demo.gif",
+      poster: "/reliable-transport-demo-poster.png",
+      width: 1200,
+      height: 840,
+      alt: "Demo: a packet trace of a TCP transfer. The connection opens, five data segments are sent, three lost ones are retransmitted, and the connection closes.",
+    },
+    story: {
+      published: true,
+      intro: "A subset of TCP written for UC Berkeley's networking class: what the assignment asked for, how the pieces fit together, and the tests it passes.",
+    },
   },
   {
     slug: "rl-agents",
@@ -244,6 +273,10 @@ export const projects: Project[] = [
       height: 400,
       alt: "Demo: a Q-learning agent fills in a maze's Q-values, then a trained Pacman clears a maze and wins.",
     },
+    story: {
+      published: true,
+      intro: "A CS 188 project on agents that plan with a known model or learn by trial and error, run in Gridworld, a crawler robot and Pacman.",
+    },
   },
   {
     slug: "risc-v-cpu",
@@ -255,8 +288,20 @@ export const projects: Project[] = [
       "A CPU that runs real RISC-V instructions, built in Logisim from the ALU, register file, immediate generator and control logic.",
     tags: ["Logisim", "RISC-V"],
     image: {
-      src: "/risc-v-cpu.png",
-      alt: "Flowchart of the two-stage RISC-V CPU: fetch, then decode and execute, then memory and writeback",
+      src: "/risc-v-cpu-diagram.png",
+      alt: "Diagram of the two-stage RISC-V CPU: instruction fetch, pipeline registers, then execute, with the seven components students built",
+    },
+    demo: {
+      // Replays the saved output of a real run (about four minutes) of the class's 41 tests.
+      src: "/risc-v-cpu-demo.gif",
+      poster: "/risc-v-cpu-demo-poster.png",
+      width: 1200,
+      height: 760,
+      alt: "Terminal replay, sped up, of the class's CPU tests: every component test and every whole-CPU test prints PASS, ending with the two example programs.",
+    },
+    story: {
+      published: true,
+      intro: "What the CS 61C CPU project asked for, and the finished CPU running the class's tests.",
     },
   },
   {
@@ -271,6 +316,18 @@ export const projects: Project[] = [
     image: {
       src: "/build-your-own-world.png",
       alt: "A generated world from the game: brown rooms and hallways with textured walls, and the yellow star avatar",
+    },
+    demo: {
+      // The game's own frames. Starts at the seed prompt because the menu shows the partner's name.
+      src: "/build-your-own-world-demo.gif",
+      poster: "/build-your-own-world-demo-poster.png",
+      width: 1280,
+      height: 640,
+      alt: "Demo: seed 2026 is typed at the game's prompt, a world of brown rooms and hallways appears, and the yellow star avatar walks through it.",
+    },
+    story: {
+      published: true,
+      intro: "A tile-based world to explore, built in Java with a partner for CS 61B: what the assignment asked for, and the game running.",
     },
   },
   {

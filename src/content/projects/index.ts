@@ -6,4 +6,8 @@ export const STORIES: Record<string, () => Promise<{ default: React.ComponentTyp
   "secure-file-sharing": () => import("./secure-file-sharing.mdx"),
   "character-gpt": () => import("./character-gpt.mdx"),
   "car-free-streets": () => import("./car-free-streets.mdx"),
+  "reliable-transport": () => import("./reliable-transport.mdx"),
+  "rl-agents": () => import("./rl-agents.mdx"),
+  "risc-v-cpu": () => import("./risc-v-cpu.mdx"),
+  "build-your-own-world": () => import("./build-your-own-world.mdx"),
 };
