@@ -1,0 +1,99 @@
+## how it started
+
+One afternoon in late October I was asking Claude how to run a few coding sessions at the same time. I'd been using two AI tools together, Claude Code to plan and review and Codex to write the code. I asked if there was "a good way to view all of them at one, or tab between them, just so i can manage a bunch of sessions easily."
+
+Some tools for that already existed. One of them draws what an agent is doing as a graph, but it would've given me one picture for Claude and another for Codex. I wanted to see one hand work to the other, so I asked, "is it possible to find one or even make one to see both claude code and codex in one."
+
+A few minutes later I also asked, "wait can u explain what a harness is." (It's the program around the model, so Claude Code and Codex are both harnesses.) The first commit was in before 4 PM that day.
+
+## what was missing
+
+We looked at four tools. Each one did part of what I wanted, like listing every session on the computer or drawing one session as a graph. None of them said they could tell me which Claude session had started which Codex run.
+
+The biggest early decision was whether it should cover one repo or all of them. At first I told Claude "im not sure if i am on board" with covering everything, and it gave me good reasons not to. Other tools already had a screen like that, and it made the project a lot bigger. I read through the options and picked all repos anyway, so that became the home screen, and the links between Claude and Codex became the part that makes it different.
+
+I built it the same way I'd been working. Claude planned and reviewed, Codex wrote most of the code, and I decided what it should do and what it should look like. The terminal version is in Rust and the menu bar app is in SwiftUI.
+
+## connecting claude to codex
+
+Both tools save a log of every session on your computer, and multi-link reads those logs. When Claude starts Codex, Claude's log has the command it ran. Codex usually prints an id for its session too, so if that id shows up in Claude's log, multi-link marks the link as confirmed.
+
+Sometimes the id never shows up there. Then multi-link looks for a Codex session that started in the same folder within a minute of the command. That's a guess and it can be wrong, so the screen says "matched by time" or "likely" next to it. If more than one session fits, it doesn't pick.
+
+<Figure
+  src="/multi-link-live.png"
+  width={1400}
+  height={800}
+  alt="multi-link's live screen on made-up repos. The hand-off list shows recipe-api matched by time and photo-sorter as a confirmed link. Below, a Claude card has an arrow to the Codex card it started."
+  caption="One hand-off matched by time and one confirmed. Every repo and session on this page is made up."
+/>
+
+It was bad at this in the beginning. I was building multi-link with the same Claude and Codex setup it's supposed to track, and it had missed 48 of its own 49 hand-offs. After a fix it missed 12, though everything it did match that day was still a guess. Getting more of them confirmed took a small hook that records each hand-off as it happens.
+
+## making it readable
+
+The first dashboard worked, and I couldn't read it. I asked, "is this the real terminal dashboard, there is a lot going on i really dont like it." We'd made a mockup first, and what got built didn't look like it. A couple of hours later I tried the next version, and it was still "very hard to easily read and understand."
+
+After that we changed the order. I'd approve a picture of a screen first, and then it got built to match.
+
+That fixed the look, but the main idea was still wrong. Every session had a bar showing when it was open. I leave sessions open for days and most of the work happens in short bursts, so the bars filled up and didn't mean anything. I told Claude "it just looks like random blocks and timestamps on top" and to move the timeline somewhere else if it couldn't be made easier to use.
+
+Now the home screen has one line per session, with what it's working on and whether it needs me. The timeline is still there, but you have to open a repo to see it.
+
+<Pair
+  rejected={{
+    src: "/multi-link-home-before.png",
+    alt: "The October home screen: each repo has rows of status text with orange and blue time bars beside them.",
+    caption: "October 30, with the bars",
+  }}
+  chosen={{
+    src: "/multi-link-home-after.png",
+    alt: "The home screen in version 2.0: each session is one line with its name and a status such as question, working or done.",
+    caption: "Version 2.0, same sessions",
+  }}
+/>
+
+## taking a feature out
+
+In November we added a panel inside Claude Code, so the sessions would sit next to the chat. It was working the same day we planned it. The next evening I wrote, "i think it might be better without it." By then we also had a first version of the menu bar app, which shows every repo and doesn't need a Claude Code window open. Keeping both meant two things doing the same job, so the panel got deleted.
+
+## making it easy to install
+
+That hook has to go in Claude Code's settings. At first that meant opening a settings file and pasting JSON into the right spot. I got the instructions and asked, "why do i need to do this, and will everyone who uses this also have to do this?" Then I told Claude, "if u are gonna make ppl do this, u have to make it as simple and easy as possible."
+
+Now it's a button. It saves a backup of your settings, adds the hook, and asks to turn on notifications.
+
+<Figure
+  src="/multi-link-setup.png"
+  width={1040}
+  height={650}
+  alt="The setup window: a large Turn on everything button, then separate rows for Claude hooks and notifications."
+  caption="The setup window the first time you open the app"
+/>
+
+In November I had a friend test it. As I told Claude, "they put my repo link into claude code and told it to install it." I also thought needing Rust would turn people away. There was already a download that didn't need it, but the README didn't make that obvious enough. So the install commands moved to the top, with a line telling AI agents which ones to use.
+
+## why my laptop got hot
+
+In late December I opened the app and "heard my macbook fans go louder and it started to get hotter." Every three seconds, even with the menu closed, it was checking every session log I had and rebuilding the whole list, whether or not anything had changed. By then there were over a thousand logs.
+
+Now it remembers what it already read and only reads what's new. When the menu is closed, it checks every ten seconds. On my Mac, the old version used 16 to 31% of one processor core with the menu closed, and the new one used 1.3 to 2.1%. I didn't measure battery life, and other things were running too, so I can't say the app caused all of the heat.
+
+I was also working on this website that week, with one session that had started six others, and the menu listed all seven as if they had nothing to do with each other. I asked, "why isnt not nested below that top one? and could we add that?" Then I noticed a repo could turn green when its main session finished, even if something under it was still running. Both are fixed in 2.0.
+
+<Figure
+  src="/multi-link-menu.mp4"
+  poster="/multi-link-menu-poster.png"
+  width={960}
+  height={920}
+  alt="Clip: the menu over about an hour. A Claude session starts a Codex run that appears under it, another session turns yellow with a question, and everything ends up green or grey."
+  caption="About an hour in the menu, sped up. Orange is working, yellow needs you, green is done."
+/>
+
+## where it stands
+
+Version 2.0 came out on December 31. It's free and open source, and it runs on Macs with Apple silicon and macOS 15 or later. You can use it from the menu bar, the terminal, or a page in your browser, and it doesn't send anything it reads off your computer.
+
+There are some limits. I haven't paid for an Apple developer account, so macOS blocks the app the first time and you have to click Open Anyway. It can't tell when Codex is waiting on you. Neither company documents its log format either, so an update to Claude Code or Codex could break something until I fix it.
+
+The [code and install steps](https://github.com/jar-narvz/multi-link) are on GitHub.

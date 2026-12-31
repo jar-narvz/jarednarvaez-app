@@ -3,6 +3,7 @@
 export const STORIES: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   "posting-triage": () => import("./posting-triage.mdx"),
   "route-impact": () => import("./route-impact.mdx"),
+  "multi-link": () => import("./multi-link.mdx"),
   "secure-file-sharing": () => import("./secure-file-sharing.mdx"),
   "character-gpt": () => import("./character-gpt.mdx"),
   "car-free-streets": () => import("./car-free-streets.mdx"),
