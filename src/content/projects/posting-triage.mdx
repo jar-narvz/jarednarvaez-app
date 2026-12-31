@@ -22,6 +22,11 @@ The easy version of this tool is to paste a posting into a model and ask, "shoul
 
 In mine, the model only reads. It fills out a form about the posting, and every answer has to come with an exact quote. Then regular Python checks that the quote is in there and decides whether I should apply, skip it, or take a look myself (a flag). I picked quotes over asking the model how confident it is, because code can check a quote and it can't check a model saying it's sure.
 
+<Figure
+  src="/posting-triage.png"
+  alt="Flowchart: posting URL, liveness check (removed → DEAD with careers page; unreadable → FLAG couldn't verify), Claude fills a form with an exact quote per field, code checks every quote is in the posting (if not, even after a retry → FLAG unless a verified field already SKIPs), then rules plus the profile give APPLY, FLAG or SKIP with the deciding quote."
+/>
+
 I still built the easy version to find out if mine was worth the trouble.
 
 ## testing it

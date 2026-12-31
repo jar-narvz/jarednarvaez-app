@@ -1,6 +1,6 @@
 import FocusImage from "@/components/FocusImage";
 
-// Figures inside a project essay (MDX): one image with a caption, or the rejected/chosen pair.
+// Figures inside a project essay (MDX): one image (caption optional), or the rejected/chosen pair.
 
 type Fig = { src: string; alt: string; caption: string };
 
@@ -8,11 +8,11 @@ function Caption({ children }: { children: React.ReactNode }) {
   return <figcaption className="mt-1.5 text-[13px] text-ink/70">{children}</figcaption>;
 }
 
-export function Figure({ src, alt, caption }: Fig) {
+export function Figure({ src, alt, caption }: Omit<Fig, "caption"> & { caption?: string }) {
   return (
     <figure className="my-6">
       <FocusImage src={src} alt={alt} />
-      <Caption>{caption}</Caption>
+      {caption && <Caption>{caption}</Caption>}
     </figure>
   );
 }
