@@ -12,7 +12,8 @@ import { useArrived } from "@/lib/useArrived";
 
 // Experience (docs/visual-system.md → Experience): starts open with the newest roles, so skimmers see
 // them without a click. "3 more" under the list brings out the older ones, and the header "+" folds
-// the whole section away, like projects (Jared, 2026-12-30). A vertical timeline whose
+// the whole section away, like projects, and brings it back with every role showing (Jared,
+// 2026-12-30). A vertical timeline whose
 // markers are sparkle stars. It appears like stars coming out one by one when you scroll to it (line
 // draws down, star i pops at 170 + 180·i ms, row i fades up at 250 + 180·i ms), and so do the older
 // roles; they leave in reverse, bottom-up. Each role opens on its own; several can be open at once.
@@ -22,7 +23,7 @@ import { useArrived } from "@/lib/useArrived";
 const ROW_STAGGER = { base: 250, step: 180 };
 /** Each star pops in this long before its row fades up (170 + 180·i). */
 const STAR_LEAD_MS = 80;
-/** How many of the newest roles show while the section is open. */
+/** How many of the newest roles show at first, and after "show less". */
 const TOP = 3;
 /** How long the section, or its older roles, takes to fold away. */
 const FOLD_MS = 450;
@@ -37,21 +38,23 @@ export default function Experience() {
   const [open, setOpen] = useState(true);
   const shown = useArrived(section) && open;
   const [showAll, setShowAll] = useState(false);
+  /** The header moved every role last, so they animate as one list, not the older ones on their own. */
+  const [asOne, setAsOne] = useState(false);
   const [openRoles, setOpenRoles] = useState<ReadonlySet<number>>(new Set());
   const older = roles.length - TOP;
 
   function toggleSection() {
-    // It comes back as it first was: the newest roles, details closed.
-    if (open) {
-      setShowAll(false);
-      setOpenRoles(new Set());
-    }
+    // Opening it asks for the section, so every role comes back, details closed.
+    if (open) setOpenRoles(new Set());
+    else setShowAll(true);
+    setAsOne(true);
     setOpen(!open);
   }
 
   function toggleOlder() {
     // Older roles close as they go.
     if (showAll) setOpenRoles((prev) => new Set([...prev].filter((i) => i < TOP)));
+    setAsOne(false);
     setShowAll(!showAll);
   }
 
@@ -92,6 +95,10 @@ export default function Experience() {
     />
   );
 
+  const allShown = shown && showAll;
+  // How many roles the header moves: all of them, or just the newest while the older ones are folded.
+  const moving = asOne && showAll ? roles.length : TOP;
+
   return (
     <section
       ref={section}
@@ -120,10 +127,16 @@ export default function Experience() {
                   shown ? "scale-y-100" : "scale-y-0"
                 }`}
               />
-              <ol>{roles.slice(0, TOP).map((_, i) => row(i, shown, i, TOP))}</ol>
+              <ol>{roles.slice(0, TOP).map((_, i) => row(i, shown, i, moving))}</ol>
               <div className="-ml-12">
                 <Collapse open={showAll} id={OLDER_ID} durationMs={FOLD_MS}>
-                  <ol className="pl-12">{roles.slice(TOP).map((_, i) => row(TOP + i, showAll, i, older))}</ol>
+                  <ol className="pl-12">
+                    {roles
+                      .slice(TOP)
+                      .map((_, i) =>
+                        asOne ? row(TOP + i, allShown, TOP + i, roles.length) : row(TOP + i, allShown, i, older),
+                      )}
+                  </ol>
                 </Collapse>
               </div>
             </div>
@@ -134,7 +147,7 @@ export default function Experience() {
               aria-expanded={showAll}
               aria-controls={OLDER_ID}
               onClick={(e) => toggleFromEnd(e.currentTarget)}
-              style={{ transitionDelay: `${shown ? ROW_STAGGER.base + TOP * ROW_STAGGER.step : 0}ms` }}
+              style={{ transitionDelay: `${shown ? ROW_STAGGER.base + moving * ROW_STAGGER.step : 0}ms` }}
               className={`relative mt-2.5 mb-1 ml-6 cursor-pointer border-b border-underline pb-px text-[15px] font-medium text-accent transition-opacity duration-400 ease-[ease] after:absolute after:-inset-x-2 after:-inset-y-2.5 motion-reduce:transition-none ${
                 shown ? "opacity-100" : "opacity-0"
               }`}
