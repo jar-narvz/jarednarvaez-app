@@ -38,7 +38,7 @@ describe("storySlugs", () => {
   });
 
   it("lists only published stories otherwise", () => {
-    expect(storySlugs(false)).toEqual(["posting-triage", "car-free-streets"]);
+    expect(storySlugs(false)).toEqual(["posting-triage", "route-impact", "car-free-streets"]);
   });
 });
 

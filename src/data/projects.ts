@@ -95,13 +95,21 @@ export const projects: Project[] = [
       src: "/route-impact.png",
       alt: "The route-impact fault playground: a dark map of the Bay Area with the Bay Bridge broken in red and rerouted trips in white, beside a panel reading 2 broken, 169 slowed, +2,859 added minutes.",
     },
+    // Recorded from the live playground (snapshot 261027). Animated WebP: a third of a GIF's size.
+    demo: {
+      src: "/route-impact-demo.webp",
+      poster: "/route-impact-demo-poster.png",
+      width: 960,
+      height: 600,
+      alt: "Demo: breaking Bay Area roads in the playground. A large meteor on downtown San Francisco, a stomp on the Golden Gate Bridge, a small meteor on the Bay Bridge toll plaza, a flip of the Dumbarton Bridge and a large meteor on downtown Berkeley, with the destroyed roads turning red.",
+    },
     github: "https://github.com/jar-narvz/route-impact",
     site: "https://jar-narvz.github.io/route-impact/site/playground/",
     featured: true,
     order: 2,
     story: {
-      published: false,
-      intro: "[intro line: where to go for how it works, trying it and the numbers; this page is the story]",
+      published: true,
+      intro: "You can break roads yourself in the playground, and the code and full results are on GitHub. This page is why I built it and how it got there.",
     },
   },
   {
