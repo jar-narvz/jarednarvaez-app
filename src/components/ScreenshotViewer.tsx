@@ -20,6 +20,7 @@ const useIsClient = () => useSyncExternalStore(noop, () => true, () => false);
 
 export default function ScreenshotViewer({
   src,
+  video,
   alt,
   className = "",
   contain = false,
@@ -27,6 +28,8 @@ export default function ScreenshotViewer({
   children,
 }: {
   src: string;
+  /** A clip to play over `src`, its still. */
+  video?: string;
   alt: string;
   /** Classes for the thumbnail button (its size and shape). */
   className?: string;
@@ -100,7 +103,7 @@ export default function ScreenshotViewer({
                 onClick={(e) => e.target !== e.currentTarget && setOpen(false)}
                 className="fixed inset-0 z-50 grid cursor-zoom-out place-items-center bg-[#2A1630]/60 px-(--margin) backdrop-blur-md"
               >
-                <ZoomStage src={src} alt={alt} contain={contain} ratio={ratio} layoutId={layoutId} instant={!!reduceMotion} />
+                <ZoomStage src={src} video={video} alt={alt} contain={contain} ratio={ratio} layoutId={layoutId} instant={!!reduceMotion} />
 
                 <button
                   ref={closeButton}
