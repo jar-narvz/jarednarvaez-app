@@ -16,12 +16,15 @@ import { TEAL_SEA } from "@/lib/sky/subpagePalettes";
 
 // A project's story page (docs/superpowers/specs/2026-11-08-project-detail-pages-design.md →
 // Layout; top of the page redesigned 2026-12-27): the subpage header, the meta line as a gold section
-// label, a large title, the intro line, the link row (only links the project has), the lead
+// label, a large title, what the project is (its card summary), the intro line, the link row (only links the project has), the lead
 // screenshot, then the essay in a 680px column centered in the content column, and the subpage
 // ending like /resume. The star bar runs across the top. No "← all projects": the header already has "projects".
 
-/** The lead screenshot: full column width, 16:10, 8px radius, focus pull, opens large on click. */
+/** The lead picture, the project's demo GIF (in its own shape) if it has one, else its 16:10
+ *  screenshot: full column width, 8px radius, focus pull, opens large on click. */
 function LeadImage({ project }: { project: Project }) {
+  const { demo } = project;
+  if (demo && !project.story?.image) return <FocusImage src={demo.src} alt={demo.alt} demo={demo} priority />;
   const { src, alt } = storyImage(project);
   return <FocusImage src={src} alt={alt} priority />;
 }
@@ -52,8 +55,12 @@ export default function StoryPage({
             {project.title}
           </h1>
 
+          {/* What it is, before where to go: the hero line's 20px at full strength, so it leads and the
+              italic line under it stays an aside (2026-12-30). */}
+          <p className="mt-5 text-[20px] leading-[1.45] text-pretty">{project.summary}</p>
+
           {project.story && (
-            <p className="mt-5 font-serif text-[18px] leading-[1.5] text-ink/88 italic">{project.story.intro}</p>
+            <p className="mt-4 font-serif text-[18px] leading-[1.5] text-ink/88 italic">{project.story.intro}</p>
           )}
 
           {(project.github || project.site) && (
