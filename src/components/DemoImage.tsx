@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useInView } from "motion/react";
 import { useRef } from "react";
+import DemoVideo from "@/components/DemoVideo";
 import ScreenshotViewer from "@/components/ScreenshotViewer";
 import type { Demo } from "@/data/projects";
 import { useReduceMotion } from "@/lib/useReduceMotion";
@@ -12,7 +13,8 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
  * the story pages: it loops while it's on screen, phones too, and shows its still otherwise, since a
  * GIF can't be paused. It restarts each time it returns. Letterboxed in the 16:10 frame, or with
  * `fit` the frame takes the GIF's own shape (story pages, Jared, 2026-12-30). Opens large like a
- * screenshot, in the same shape. Reduce Motion: the still only.
+ * screenshot, in the same shape. Reduce Motion: the still only. A demo can also be a video (.mp4),
+ * which plays over its still under the same rules (DemoVideo.tsx).
  */
 export default function DemoImage({
   demo,
@@ -42,23 +44,28 @@ export default function DemoImage({
   const inView = useInView(ref);
   const reduceMotion = useReduceMotion();
   const ratio = fit ? demo.width / demo.height : 1.6;
-  const src = reduceMotion ? demo.poster : demo.src;
+  const isVideo = demo.src.endsWith(".mp4");
+  const video = isVideo && !reduceMotion ? demo.src : undefined;
+  const src = reduceMotion || isVideo ? demo.poster : demo.src;
 
   return (
     <div ref={ref} className={buttonClassName}>
-      <ScreenshotViewer src={src} alt={demo.alt} contain ratio={ratio} className="w-full rounded-lg">
-        <Image
-          src={inView ? src : demo.poster}
-          alt={demo.alt}
-          width={width}
-          height={Math.round(width / ratio)}
-          sizes={sizes}
-          preload={priority}
-          // Only the GIF is sent as it is; its still is resized for the page.
-          unoptimized={inView && !reduceMotion}
-          style={fit ? { ...style, aspectRatio: ratio } : style}
-          className={`w-full bg-[#141414] object-contain ${className}`}
-        />
+      <ScreenshotViewer src={src} video={video} alt={demo.alt} contain ratio={ratio} className="w-full rounded-lg">
+        {/* The focus pull is on the wrapper, so it blurs the still and the video together. */}
+        <div style={fit ? { ...style, aspectRatio: ratio } : style} className={`relative overflow-hidden bg-[#141414] ${className}`}>
+          <Image
+            src={inView ? src : demo.poster}
+            alt={demo.alt}
+            width={width}
+            height={Math.round(width / ratio)}
+            sizes={sizes}
+            preload={priority}
+            // Only the GIF is sent as it is; its still is resized for the page.
+            unoptimized={inView && src === demo.src}
+            className="size-full object-contain"
+          />
+          {video && inView && <DemoVideo src={video} />}
+        </div>
       </ScreenshotViewer>
     </div>
   );

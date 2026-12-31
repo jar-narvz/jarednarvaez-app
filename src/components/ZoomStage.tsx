@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import DemoVideo from "@/components/DemoVideo";
 
 // A screenshot or diagram, large (ScreenshotViewer.tsx). It opens whole with a note under it. A click
 // or tap zooms in on that spot, and another zooms back out. Zoomed in, you look around by dragging
@@ -35,6 +36,8 @@ const useMouse = () =>
 
 type DiagramProps = {
   src: string;
+  /** A clip to play over `src`, its still. */
+  video?: string;
   alt: string;
   /** Letterboxed in its 16:10 frame (a demo that isn't 16:10). */
   contain: boolean;
@@ -47,7 +50,7 @@ type DiagramProps = {
 };
 
 // Memoized so that zooming doesn't re-render it: motion would animate the new size as well.
-const Diagram = memo(function Diagram({ src, alt, contain, ratio = RATIO, layoutId, instant, frame }: DiagramProps & { frame: React.Ref<HTMLDivElement> }) {
+const Diagram = memo(function Diagram({ src, video, alt, contain, ratio = RATIO, layoutId, instant, frame }: DiagramProps & { frame: React.Ref<HTMLDivElement> }) {
   return (
     <motion.div layoutId={layoutId} transition={instant ? { duration: 0 } : { duration: ZOOM.duration / 1000, ease: [0.2, 0.8, 0.2, 1] }}>
       <div
@@ -62,9 +65,10 @@ const Diagram = memo(function Diagram({ src, alt, contain, ratio = RATIO, layout
           fill
           sizes="(orientation: portrait) 180vh, 200vw"
           draggable={false}
-          unoptimized={contain}
+          unoptimized={contain && !video}
           className={contain ? "bg-[#141414] object-contain" : "object-cover"}
         />
+        {video && <DemoVideo src={video} />}
       </div>
     </motion.div>
   );
