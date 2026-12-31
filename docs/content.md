@@ -107,14 +107,14 @@ One row per featured project, in the order they should appear.
 
 | Title | Type | Year | Summary | Tags | Screenshot file | Screenshot alt text |
 | --- | --- | --- | --- | --- | --- | --- |
-| Posting Triage | Personal project | 2026 | Reads a job posting and answers APPLY, FLAG, SKIP, or DEAD, with the line from the posting that decided it. | FastAPI, Docker, AWS, Claude API | public/posting-triage.png | Flowchart: posting URL, liveness check (removed → DEAD with careers page; unreadable → FLAG couldn't verify), Claude fills a form with an exact quote per field, code checks every quote is in the posting (if not, even after a retry → FLAG unless a verified field already SKIPs), then rules plus the profile give APPLY, FLAG or SKIP with the deciding quote. |
+| Posting Triage | Personal project | 2026 | Reads a job posting and answers APPLY, FLAG, SKIP, or DEAD, with the line from the posting that decided it. | FastAPI, Docker, AWS, Claude API | public/posting-triage-demo.gif (the pipeline flowchart, public/posting-triage.png, moved into its story 2026-12-30) | Terminal demo: Posting Triage sorts four job postings into APPLY, FLAG, SKIP and DEAD. |
 | OpenStreetMap Route-Impact Pipeline | Personal project | 2026 | Measures how a day of OpenStreetMap edits changes navigation in Northern California. | Python, DuckDB, SQL | public/route-impact.png | The route-impact fault playground: a dark map of the Bay Area with the Bay Bridge broken in red and rerouted trips in white, beside a panel reading 2 broken, 169 slowed, +2,859 added minutes. |
 
 - **Title:** up to ~30 characters (it's set at 30px).
 - **Type:** a couple of words, e.g. "Class project", "Game dev", "Web app", "Hackathon".
 - **Summary:** what it is, what Jared built, what it does. 1–2 lines, up to ~140 characters.
 - **Tags:** 2–4 technologies, comma-separated.
-- **Screenshot:** a 16:10 image (e.g. 1600×1000 px), PNG or JPG. A plain screenshot works; no frame needed.
+- **Screenshot:** a 16:10 image (e.g. 1600×1000 px), PNG or JPG. A plain screenshot works; no frame needed. A picture in another shape is fine too: give its size in the data and it's shown whole (2026-12-30).
 - **Alt text:** what the screenshot shows, in one short sentence.
 
 ### More projects (on /projects)
@@ -126,6 +126,7 @@ Not featured on the home page. In list order, after the featured two above.
 | multi-link | Personal project | 2026 | See every Claude Code and Codex session on your Mac in one place: which ones need you, and which Claude session handed work to which Codex run. | Rust, SwiftUI | public/multi-link-demo-poster.png |
 | Secure File Sharing System | CS 161 | Fall 2025 | An encrypted file store in Go that stays safe on an untrusted server, with sharing, revocation and fast appends. | Go, AES-CTR, HMAC, RSA | public/secure-file-sharing.png |
 | Character-Level GPT | CS 188 | Spring 2026 | Neural nets in PyTorch, from 97%+ MNIST to an RNN language ID and a transformer that writes Shakespeare. | Python, PyTorch, Transformers | public/character-gpt.png |
+| Car-Free Streets for Berkeley | GEOG C188 | Fall 2026 | Checks 3,498 Berkeley street segments to find which could go car-free, using crashes, restaurants, slope and traffic. | ArcGIS Pro, Spatial analysis, OpenStreetMap | public/car-free-poster.jpg |
 | Reliable Transport (TCP) | CS 168 | Spring 2026 | A subset of TCP: handshake, sliding window, out-of-order reassembly, teardown and RFC 6298 retransmission timers. | Python, TCP | public/reliable-transport.png |
 | Reinforcement Learning Agents | CS 188 | Spring 2026 | Value iteration and Q-learning agents that learn Gridworld, a crawler robot and Pacman, which wins after 50 episodes. | Python, Q-learning, MDPs | public/rl-agents-demo-poster.png |
 | RISC-V CPU | CS 61C | Spring 2025 | A CPU that runs real RISC-V instructions, built in Logisim from the ALU, register file, immediate generator and control logic. | Logisim, RISC-V | public/risc-v-cpu.png |
@@ -181,7 +182,7 @@ Answer these if you can (tick them off), and add anything that didn't fit a fiel
   - Facts, experience, projects and tech stack come from the swe and ds/ml/ai resumes (Oct 7) plus the planning doc. Experience bullets are now full length, taken from Jared's LinkedIn (Oct 16) with only typo fixes.
   - Email is jaredrnarvaez@gmail.com, the address on the resumes.
   - Only the research role is marked current so one star twinkles (moved from PhysaFlow when it ended, 2026-12-04); other roles with no End still show "Present".
-  - Projects come from the course specs (61B Sp24, 61C Sp25, 161 Fa25, 168 and 188 Sp26) and the code on Jared's laptop. Featured on the home page since 2026-10-30: Posting Triage and OpenStreetMap Route-Impact Pipeline (from their public repos). Still to add: which BYOW ambition features Jared built (e.g. enemies, line of sight, light sources) and this site once live.
+  - Projects come from the course specs (61B Sp24, 61C Sp25, 161 Fa25, 168 and 188 Sp26) and the code on Jared's laptop. Car-Free Streets (GEOG C188, Fall 2026) comes from its poster and Jared's own account; its page is `src/content/projects/car-free-streets.mdx`. Featured on the home page since 2026-10-30: Posting Triage and OpenStreetMap Route-Impact Pipeline (from their public repos). Still to add: which BYOW ambition features Jared built (e.g. enemies, line of sight, light sources) and this site once live.
   - TypeScript, Next.js and Tailwind are in the stack because this site is built with them; they're not on the resumes yet.
 
 Beyond code (the photo scrapbook) is parked until after launch, so it has no fields here.

@@ -128,7 +128,8 @@ function Card({ project, index, delayMs }: { project: Project; index: number; de
   );
 }
 
-/** 16:10 screenshot with the focus pull; a labeled [screenshot] gradient while there's no image. */
+/** 16:10 screenshot with the focus pull (a picture in another shape is shown whole, centered in the
+ *  same 16:10 space with the card showing around it); a labeled [screenshot] gradient while there's no image. */
 function Screenshot({
   project,
   index,
@@ -144,12 +145,33 @@ function Screenshot({
   lift: string;
 }) {
   const style = { transitionDelay: `${delayMs}ms` };
-  const focusPull = `aspect-[16/10] w-full rounded-lg transition-[filter] duration-800 ease-[ease] motion-reduce:transition-none ${
+  const focusPull = `w-full rounded-lg transition-[filter] duration-800 ease-[ease] motion-reduce:transition-none ${
     focused ? "filter-none" : "blur-[5px] brightness-115"
   }`;
 
   if (project.demo) {
-    return <DemoImage demo={project.demo} className={focusPull} buttonClassName={lift} style={style} />;
+    return <DemoImage demo={project.demo} className={`aspect-[16/10] ${focusPull}`} buttonClassName={lift} style={style} />;
+  }
+
+  const { width, height } = project.image;
+  if (width && height) {
+    const ratio = width / height;
+    return (
+      <div className={`${lift} grid aspect-[16/10] place-items-center`}>
+        <div style={{ width: `${Math.min(1, ratio / 1.6) * 100}%` }}>
+          <ScreenshotViewer src={project.image.src} alt={project.image.alt} ratio={ratio} className="w-full rounded-lg">
+            <Image
+              src={project.image.src}
+              alt={project.image.alt}
+              width={400}
+              height={Math.round(400 / ratio)}
+              style={{ ...style, aspectRatio: ratio }}
+              className={focusPull}
+            />
+          </ScreenshotViewer>
+        </div>
+      </div>
+    );
   }
 
   if (project.image.src) {
@@ -161,7 +183,7 @@ function Screenshot({
           width={400}
           height={250}
           style={style}
-          className={`object-cover ${focusPull}`}
+          className={`aspect-[16/10] object-cover ${focusPull}`}
         />
       </ScreenshotViewer>
     );
@@ -173,7 +195,7 @@ function Screenshot({
       role="img"
       aria-label={project.image.alt}
       style={{ ...style, background: PLACEHOLDER_GRADIENTS[index % PLACEHOLDER_GRADIENTS.length] }}
-      className={`grid place-items-center text-[12px] text-cream ${focusPull}`}
+      className={`grid place-items-center text-[12px] text-cream aspect-[16/10] ${focusPull}`}
     >
       [screenshot]
     </div>

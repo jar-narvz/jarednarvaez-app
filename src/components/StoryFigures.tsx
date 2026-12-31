@@ -3,15 +3,17 @@ import FocusImage from "@/components/FocusImage";
 // Figures inside a project essay (MDX): one image (caption optional), or the rejected/chosen pair.
 
 type Fig = { src: string; alt: string; caption: string };
+/** The image's size in px, to frame it in its own shape instead of cropping it to 16:10. */
+type Size = { width?: number; height?: number };
 
 function Caption({ children }: { children: React.ReactNode }) {
   return <figcaption className="mt-1.5 text-[13px] text-ink/70">{children}</figcaption>;
 }
 
-export function Figure({ src, alt, caption }: Omit<Fig, "caption"> & { caption?: string }) {
+export function Figure({ src, alt, caption, width, height }: Omit<Fig, "caption"> & Size & { caption?: string }) {
   return (
     <figure className="my-6">
-      <FocusImage src={src} alt={alt} />
+      <FocusImage src={src} alt={alt} width={width} height={height} />
       {caption && <Caption>{caption}</Caption>}
     </figure>
   );

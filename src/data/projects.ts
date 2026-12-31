@@ -2,12 +2,15 @@
 // page (featured only, by `order`) and /projects (all, in list order: strongest first within each
 // group, decided 2026-10-30). Copy from docs/content.md → Projects and More projects.
 
+/** A 16:10 image under /public. One in another shape gives its size in px, and is shown whole. */
+export type Picture = { src: string; alt: string; width?: number; height?: number };
+
 // A project's detail page (/projects/[slug]). `published` gates the link to it; the page itself
 // can exist as a draft first.
 export type Story = {
   published: boolean;
   intro: string; // one line under the title
-  image?: { src: string; alt: string }; // page header image, in place of `image`
+  image?: Picture; // page header image, in place of `image`
 };
 
 /** A GIF that loops while on screen, and its still, both `width` × `height` px. */
@@ -23,7 +26,7 @@ export type Project = {
   term?: string; // /projects card: e.g. "Spring 2026" (else `year`)
   summary: string; // 1–2 lines
   tags: string[]; // tech used
-  image: { src: string; alt: string }; // 16:10 screenshot; src is a path under /public
+  image: Picture; // screenshot
   demo?: Demo; // in place of `image` on the home page, the /projects card and the story page
   github?: string; // repo link, shown as an icon when the project is open
   site?: string; // external page (project page, live demo, live site), shown as SITE_LINK_LABEL beside the GitHub icon
@@ -164,6 +167,29 @@ export const projects: Project[] = [
     story: {
       published: false,
       intro: "[intro line: what this page is]",
+    },
+  },
+  {
+    // GEOG C188 group project (three people). Numbers from the group's poster and its write-up.
+    slug: "car-free-streets",
+    title: "Car-Free Streets for Berkeley",
+    type: "Class project",
+    year: "2026",
+    group: "coursework & clubs",
+    classLabel: "GEOG C188",
+    term: "Fall 2026",
+    summary:
+      "Checks 3,498 Berkeley street segments to find which could go car-free, using crashes, restaurants, slope and traffic.",
+    tags: ["ArcGIS Pro", "Spatial analysis", "OpenStreetMap"],
+    image: {
+      src: "/car-free-poster.jpg",
+      width: 2396,
+      height: 1796,
+      alt: "The full research poster: the question, a flowchart of the method, the final suitability map with Telegraph, Durant and Shattuck in blue, a results table, limitations, and maps of slope, fire station travel times, crashes, restaurants and combined scores",
+    },
+    story: {
+      published: true,
+      intro: "A group project for my GIS class. The poster has the full method and results, and this page is how we got there and the choices I made.",
     },
   },
   // The rest of /projects, from docs/content.md → More projects, plus a closing period on each

@@ -121,7 +121,7 @@ Blend channel by channel (straight RGB) between neighboring keyframes. **Quick s
 - **Placement:** editorial left, text block starts at the 96px left margin, vertically centered (slightly above middle). Sits on the left-side vignette. Right side left open to the sun and horizon.
 - **Order (top to bottom):** small round portrait (~84px, 2px cream border) → stacked name → hero line → what he does and is looking for (added 2026-12-30) → "currently" line with sparkle.
 - **Supporting text (prototype values, tune later):** hero line Schibsted Grotesk 20px (was 18px; tuned 2026-10-19), full-strength cream (was ~78%; 2026-12-28); what he does and is looking for, Schibsted 16px, line-height 1.55, full-strength cream, 10px under the hero line, one sentence per line, wrapping evenly on phones (2026-12-30); "currently" line 14px in the accent color; nav top-right, 14px weight 500, cream at ~82%; the "jn" mark at top left (decided 2026-10-30, see Subpages → Mark).
-- **Nav:** about · experience · projects · résumé · contact, lowercase, 28px apart ("projects" goes to /projects, decided 2026-10-30); sky controls (16px line icons) after a wider gap; right edge on the 96px margin, 40px from the top (24px side margin on phones); hides on scroll down, returns after ~30px of scroll up, fading in almost in place (2026-12-27), or when a mouse rests in the top 48px, until it moves below 100px (2026-12-30); no visible background: text behind it dissolves into a copy of the sky's own top strip, solid to 56px and gone by 166px (`SkyFade.tsx`, 2026-12-27); phone menu full screen, Newsreader 36px links over plum `#2A1630` at 60% with blur.
+- **Nav:** about · experience · projects · résumé · contact, lowercase, 28px apart ("projects" goes to /projects, decided 2026-10-30); sky controls (16px line icons) after a wider gap; right edge on the 96px margin, 40px from the top (24px side margin on phones); hides on scroll down, returns after ~30px of scroll up, fading in almost in place (2026-12-27), or when a mouse rests in the top 48px, until it moves below 100px (2026-12-30); no visible background: text behind it dissolves into a copy of the sky's own top strip, solid to 56px and gone by 166px (`SkyFade.tsx`, 2026-12-27); phone menu full screen, Newsreader 36px links over plum `#2A1630` at 60% with blur (deep teal `#0A1A22` on the dark teal subpages, 2026-12-30).
 - **Rule:** the name is the only focal point. Nothing in the hero should be bigger or brighter than it.
 - **Phone margin:** 24px side margin, a placeholder until the hero step.
 
@@ -146,7 +146,7 @@ Blend channel by channel (straight RGB) between neighboring keyframes. **Quick s
 
 ### What it is
 
-Drew's work-section pattern, made ours with star markers: a vertical **timeline** whose markers are the four-point **sparkle stars**. The **newest 3 roles always show**; the header "+", or "3 more" under the list, brings out the older ones (decided 2026-12-30; the section started collapsed before). It sits right after about, before projects and the tech stack. Each role has its own "+" to open its details. **Several roles can be open at once.** Sits around sunset on the scroll.
+Drew's work-section pattern, made ours with star markers: a vertical **timeline** whose markers are the four-point **sparkle stars**. The section **loads open with the newest 3 roles**; "3 more" under the list brings out the older ones, and the header "+" folds the whole section away and brings it back with every role showing (decided 2026-12-30; the section started collapsed before). It sits right after about, before projects and the tech stack. Each role has its own "+" to open its details. **Several roles can be open at once.** Sits around sunset on the scroll.
 
 ### Layout
 
@@ -159,15 +159,17 @@ Drew's work-section pattern, made ours with star markers: a vertical **timeline*
   - Right: the same 30px round "+" toggle as the header.
   - Marker: 12px sparkle centered on the rail, aligned with line 1.
 - **Details (when open):** 2–3 bullets, Schibsted ~15px, line-height 1.6, text and dots in full-strength cream (changed 2026-12-29 from the dates line's ~75% grey, for readability over the sunset), 8px between bullets (added 2026-10-19 so long bullets don't run together). Under the bullets, the role's tech tags in the same small pills as projects (decided 2026-10-16). No project link.
-- **Star states:** current role = full opacity + slow twinkle (opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite; reuse the site's sparkle twinkle). Past roles = 55% opacity. Any open role = full opacity + soft glow (`drop-shadow(0 0 4px accent)`).
+- **Star states:** current role = full opacity + slow twinkle (opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite; reuse the site's sparkle twinkle). Past roles = 55% opacity. Any open role = full opacity + a bright glow (four accent drop-shadows, 2, 4, 8 and 16px; `star-glow-strong` in `globals.css`; brighter since 2026-12-30, so it's easy to see which role is open).
 - **Order:** newest first.
 - **"3 more" (added 2026-12-30):** under the last row, in line with the titles: the site's text link style (Schibsted 500, 15px, accent, Sun gold underline). Reads "show less" while the older roles show.
 
 ### Behavior
 
 - **First view:** the rail, stars and rows play their opening when the section's top is a fifth of the way up the screen, once per visit.
-- **Show the older roles:** the header "+", anywhere on the header row, or "3 more". The two stay in sync.
-- **Hide them:** "×", the header row, or "show less". This closes any older role that was open; the newest 3 stay as they are.
+- **Fold the section away:** the header "×" or anywhere on the header row, like projects. This closes every open role.
+- **Bring it back:** the header "+" or its row. Every role shows, whichever were showing before.
+- **Show the older roles:** "3 more" under the list.
+- **Hide them:** "show less". This closes any older role that was open; the newest 3 stay as they are. The button stays on screen, at least 200px down, while the list folds.
 - **Open a role:** click its "+" or anywhere on the row. Each role toggles independently; opening one never closes another.
 - **Text color:** all colors follow the sky. Accent comes from the accent variable (Starlight → Sun gold); stars use the accent fill.
 
@@ -175,12 +177,12 @@ Drew's work-section pattern, made ours with star markers: a vertical **timeline*
 
 | Moment | What moves | Duration | Delay | Easing |
 |---|---|---|---|---|
-| Older roles show | Header toggle rotates 45° ("+" becomes "×"), border turns accent; the list grows (450ms, `cubic-bezier(.4,0,.2,1)`) | 400ms | 0 | `cubic-bezier(.3,1.4,.5,1)` (slight overshoot) |
-| Section arrives | Rail line draws down (scaleY 0 → 1, origin top) | 700ms | 0 | `cubic-bezier(.4,0,.2,1)` |
-| Section arrives; older roles show | Star *i* pops in (scale 0 → 1) | 500ms | 170 + 180·*i* ms | `cubic-bezier(.3,1.6,.5,1)` (pop) |
-| Section arrives; older roles show | Row *i* fades up (opacity 0 → 1, translateY 8px → 0) | 450ms | 250 + 180·*i* ms | ease |
-| Section arrives | "3 more" fades in after the last row | 400ms | 790ms | ease |
-| Older roles hide | Their part of the above in reverse; rows and stars go bottom-up | same | 60ms stagger, last row first | same |
+| Section folds / comes back | Header toggle rotates 45° ("+" becomes "×"), border turns accent; the section's height follows (450ms, `cubic-bezier(.4,0,.2,1)`), and so does the list's for the older roles | 400ms | 0 | `cubic-bezier(.3,1.4,.5,1)` (slight overshoot) |
+| Section arrives or comes back | Rail line draws down (scaleY 0 → 1, origin top) | 700ms | 0 | `cubic-bezier(.4,0,.2,1)` |
+| Section arrives or comes back; older roles show | Star *i* pops in (scale 0 → 1) | 500ms | 170 + 180·*i* ms | `cubic-bezier(.3,1.6,.5,1)` (pop) |
+| Section arrives or comes back; older roles show | Row *i* fades up (opacity 0 → 1, translateY 8px → 0) | 450ms | 250 + 180·*i* ms | ease |
+| Section arrives or comes back | "3 more" / "show less" fades in after the last row | 400ms | 250 + 180·*n* ms for *n* rows (790ms for 3) | ease |
+| Section folds; older roles hide | Their part of the above in reverse; rows and stars go bottom-up | same | 60ms stagger, last row first | same |
 | Role opens / closes | Row toggle rotates 45°; details height 0 ↔ auto (CSS grid rows 0fr ↔ 1fr) | 400ms | 0 | `cubic-bezier(.4,0,.2,1)` |
 | Role opens | Bullets fade in (opacity 0 → 1, translateY -4px → 0); star brightens + glow | 300ms | 100ms | ease |
 
@@ -188,7 +190,7 @@ The whole open sequence is about 1 second for 3 roles. Metaphor: opening the sec
 
 ### Accessibility
 
-- Both toggles are real `<button>`s with `aria-expanded` and `aria-controls`. Labels: "Show older roles" / "Hide older roles" and "Show details for {title}" / "Hide details for {title}".
+- Both toggles are real `<button>`s with `aria-expanded` and `aria-controls`. Labels: "Show experience" / "Hide experience" and "Show details for {title}" / "Hide details for {title}".
 - Keyboard: Tab reaches the header toggle, then each role toggle; Enter/Space toggles. Clicking the row is a mouse convenience; the button is the real control.
 - Collapsed content is hidden from screen readers and the tab order (`inert` or `hidden` once the close transition ends).
 - Toggles get a 44px tap area on phones (the visible circle stays 30px).
@@ -265,7 +267,7 @@ A short, curated overview of the most important projects (2: Posting Triage and 
 - **Header (left, 96px margin):** "projects" label with sparkle (13px, accent) → Newsreader heading (~40px). The same 30px round "+" toggle as experience at the right end of the header row.
 - **Content column:** ~640px wide (placeholder, tune with real content), left of the sun, on the site-wide vignette.
 - **Project row header:** a grid of two columns: number (`01`, Schibsted 13px, ~70% cream, tabular numerals, ~36px column) · title (Newsreader ~30px, letter-spacing -0.015em), with type and year on one line under the title, "Personal project · 2026" (Schibsted 13px, ~70% cream; at the right edge until 2026-12-30, where they crossed the setting sun). 14px gaps, ~14px vertical padding. A 1px cream rule at ~22% sits above each row and one closes the list. Title turns accent color on hover and while its row is open.
-- **Expanded details (the cell):** indented to start under the title (~50px). Cell = the same material as the tech stack pills: dark plum tint at ~34% (cream tint in the day theme), 1px cream border at ~30%, 14px radius, 14px padding. Inside, a row: **image** (plain screenshot, ~200×124 at 16:10, 8px radius, no frame or tilt) + text column: summary (Schibsted ~15px, line-height 1.55, 1–2 lines) → tech tags (same pills as elsewhere, small) → links (the GitHub circle, "visit →").
+- **Expanded details (the cell):** indented to start under the title (~50px). Cell = the same material as the tech stack pills: dark plum tint at ~34% (cream tint in the day theme), 1px cream border at ~30%, 14px radius, 14px padding. Inside, a row: **image** (plain screenshot, ~200×124 at 16:10, 8px radius, no frame or tilt; Posting Triage shows its demo GIF since 2026-12-30) + text column: summary (Schibsted ~15px, line-height 1.55, 1–2 lines) → tech tags (same pills as elsewhere, small) → links (the GitHub circle, "visit →").
 - **Below the list:** "all projects →" link (accent, Sun gold underline), 18px under the last rule.
 - **Phones:** inside the cell the image stacks above the text at full cell width.
 
@@ -305,7 +307,7 @@ export type Project = {
   year: string;
   summary: string;       // 1–2 lines
   tags: string[];        // tech used
-  image: { src: string; alt: string }; // 16:10 screenshot
+  image: { src: string; alt: string; width?: number; height?: number }; // 16:10; another shape gives its size and is shown whole
   featured?: boolean;    // shown on the home page (2)
   order?: number;        // home page order
 };
@@ -551,7 +553,7 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 ### /projects cards (decided 2026-10-30)
 
 - **Layout:** each group (h2: group name + count, a 1px rule at 22% ink under it) holds a grid of cards with 16px gaps: 3 columns on desktop (`lg`), 2 on tablets (`sm`), 1 on phones. Both groups keep 3 columns, so "personal" leaves its third slot empty.
-- **Card:** the home projects cell's material (tint at 34%, 1px border at 30% ink, 14px radius, 14px padding), a column with 12px gaps: screenshot (full card width, 16:10, 8px radius) → title (Newsreader 20px, line-height 1.2) with class · term under it (13px, 70% ink) → summary (Schibsted 15px, line-height 1.55) → tags (the site's small pills) → links (the 32px GitHub circle, then "visit →" as an underline link). The four projects with a detail page or write-up are whole-card links to `/projects/[slug]` once published (decided 2026-11-08; no label), with the GitHub circle and "visit →" keeping their own actions; the other five cards have no whole-card link, since a card can have several links.
+- **Card:** the home projects cell's material (tint at 34%, 1px border at 30% ink, 14px radius, 14px padding), a column with 12px gaps: screenshot (full card width, 16:10, 8px radius; a picture in another shape is shown whole, centered in the same 16:10 space with the card showing at its sides, 2026-12-30) → title (Newsreader 20px, line-height 1.2) with class · term under it (13px, 70% ink) → summary (Schibsted 15px, line-height 1.55) → tags (the site's small pills) → links (the 32px GitHub circle, then "visit →" as an underline link). The five projects with a detail page or write-up are whole-card links to `/projects/[slug]` once published (decided 2026-11-08; no label), with the GitHub circle and "visit →" keeping their own actions; the other six cards have no whole-card link, since a card can have several links.
 - **Placeholders:** projects without an image show the home page's `[screenshot]` gradients, cycling through the three.
 - **Motion:** see the motion inventory. Each card fades up once as it scrolls into view (opacity 0 → 1, translateY 8px → 0, 450ms ease), delayed 150 + 160·*c* ms where *c* is its column among the columns showing (so on phones every card waits 150ms); 200ms after its card starts, the screenshot comes into focus (`blur(5px) brightness(1.15)` → none, 800ms ease). Reduce Motion: cards and screenshots show at once, sharp.
 
@@ -566,15 +568,16 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 
 ### Project detail pages (decided 2026-11-08)
 
-- **Pages:** `/projects/[slug]` for `posting-triage` and `route-impact` (personal, link row: GitHub circle + "visit →") and `secure-file-sharing` and `character-gpt` (write-ups: CS 161 and CS 188, no link row, class code stays private). One design for all four. Content is MDX holding only the essay; everything else comes from the project's entry in `src/data/projects.ts`.
+- **Pages:** `/projects/[slug]` for `posting-triage` and `route-impact` (personal, link row: GitHub circle + "visit →"), and `secure-file-sharing`, `character-gpt` and `car-free-streets` (write-ups: CS 161, CS 188 and GEOG C188, no link row; class code stays private; Car-Free Streets is a group project, added 2026-12-30). One design for all five. Content is MDX holding only the essay; everything else comes from the project's entry in `src/data/projects.ts`.
 - **Look:** the subpage look (teal sea, header, then the 1px rule at 22% ink, contact block and footer line). Text readable in both versions, desktop and phone width.
-- **Top to bottom (updated 2026-12-27):** subpage header → meta line → title (Newsreader, `clamp(46px,8vw,72px)`, line-height 1.02, -0.03em) → intro line → link row → lead screenshot → essay → rule, contact block, footer line. The star bar runs across the top of the screen. No "← all projects": the header has "projects".
+- **Top to bottom (updated 2026-12-30):** subpage header → meta line → title (Newsreader, `clamp(46px,8vw,72px)`, line-height 1.02, -0.03em) → summary → intro line → link row → lead screenshot → essay → rule, contact block, footer line. The star bar runs across the top of the screen. No "← all projects": the header has "projects".
 - **Meta line:** personal: `personal · {year} · {n} min read`; coursework: `{class} · {term} · {n} min read`. Styled as a section label (sparkle + 13px text in the accent, updated 2026-12-27). Reading time computed from the MDX word count (200 words/min, rounded up), not typed by hand.
 - **Link row:** the 32px GitHub circle, then "visit →", only for links the project has.
-- **Intro line (option A):** one or two sentences Jared writes, Newsreader italic ~18px, line-height 1.5, ~88% ink, directly under the title. For the write-ups it says what the page is. Placeholder until Jared writes it.
-- **Lead screenshot:** full column width, 16:10, 8px radius (the /projects screenshot style); opens large on click like the home cells' screenshots. Every image that opens large, here, on /projects and on the home page, opens whole with a note under it, "click to zoom" with a mouse and "tap to zoom" on touch. A click or tap zooms in on that spot (400ms, `cubic-bezier(.2,.8,.2,1)`; Reduce Motion: at once) until it fills the height or is twice the size, whichever is larger, and another zooms out. A mouse drags or scrolls to look around, a finger swipes, and two fingers pinch (touch screen or trackpad) up to 1.8× the filled height or 3× the size, whichever is larger. Zoomed in, the note moves to the bottom of the screen and reads "drag to look around, click to zoom out" or "swipe to look around, tap to zoom out" (decided 2026-12-30). Defaults to the project's `image`, loads eagerly (above the fold). Missing image: the `[screenshot]` gradient placeholder, labeled.
+- **Summary (added 2026-12-30):** what the project is, the same text as its card: Schibsted 20px, line-height 1.45, full-strength ink, 20px under the title.
+- **Intro line (option A):** one or two sentences Jared writes, Newsreader italic ~18px, line-height 1.5, ~88% ink, 16px under the summary. For the write-ups it says what the page is. Placeholder until Jared writes it.
+- **Lead screenshot:** full column width, 16:10, 8px radius (the /projects screenshot style), or the picture's own shape when it gives its size (`width` and `height`, 2026-12-30), as the Car-Free Streets poster does; Posting Triage leads with its demo GIF, in a frame the GIF's shape; opens large on click like the home cells' screenshots. Every image that opens large, here, on /projects and on the home page, opens whole with a note under it, "click to zoom" with a mouse and "tap to zoom" on touch. A click or tap zooms in on that spot (400ms, `cubic-bezier(.2,.8,.2,1)`; Reduce Motion: at once) until it fills the height or is twice the size, whichever is larger, and another zooms out. A mouse drags or scrolls to look around, a finger swipes, and two fingers pinch (touch screen or trackpad) up to 1.8× the filled height or 3× the size, whichever is larger. Zoomed in, the note moves to the bottom of the screen and reads "drag to look around, click to zoom out" or "swipe to look around, tap to zoom out" (decided 2026-12-30). Defaults to the project's `image`, loads eagerly (above the fold). Missing image: the `[screenshot]` gradient placeholder, labeled.
 - **Essay:** Jared's three parts in order (why he built it → how it connects to him → his design choices), each with a short heading phrase he writes (Newsreader 30px, weight 550, -0.01em, in the accent, 64px above; updated 2026-12-27). Body Schibsted 17px, line-height 1.7, 680px max column, centered in the content column. All copy is `[placeholder]` until Jared writes it.
-- **Inline pictures:** only where relevant, at the moment the text discusses it, with a one-line caption (13px at 70% ink).
+- **Inline pictures:** only where relevant, at the moment the text discusses it, with a one-line caption (13px at 70% ink). 16:10, or the picture's own shape when it gives its size (2026-12-30). A group project's captions credit whoever made the picture.
 - **Rejected vs. chosen pair:** two images side by side (rejected left, dimmed; chosen right), each with a one-line caption; stacked on phones, rejected first. The dimmed image must still read as an image on the light sea.
 - **Star bar (decided 2026-12-27):** a line across the top of the screen, as wide as the text column, 8px from the top and 24px tall, over the sky fade (solid to 26px, gone by 66px) so text dissolves before it. A 1px rail at 30% ink with a 2px accent fill that follows the scroll. A 17px star where each section starts (55% until reached); its name shows below on hover, on keyboard focus, or while a jump heads there. The nav steps aside meanwhile, and after a jump stays hidden until you scroll up. A section counts as reached when its heading is 30% down the screen. One brighter 22px star with a glow marks where you are and merges with the star it sits on, so there are never two. Clicking a star or the line goes there. It waits on the last star and hops to the end of the line only at the very bottom of the page. Code: `StoryStars.tsx`, `storyLine.ts`, `hopStar.ts`.
 - **Edge cases:** no rejected version: text or a single figure. Long titles (route-impact) wrap on phones without breaking the meta line.
@@ -618,7 +621,7 @@ The sun glow's y is in the coast's 680×380 space (horizon 272); the abstract sc
 | Hero (and labels) | Sparkle twinkle | Always | Opacity 1 ↔ 0.5, 2.4s ease-in-out, infinite | Still |
 | Tech stack | Two pill rows loop, alternating directions; pause on hover | Always / hover | Linear, about 26 and 23 px/s (rows 1–2); loop time follows row length | Rows stay still |
 | Experience + projects | Round "+" toggles rotate 45° into "×", border turns accent | Click | 400ms `cubic-bezier(.3,1.4,.5,1)` | Instant |
-| Experience | Rail line draws down, stars pop in one by one, rows fade up; the older roles come the same way and leave in reverse, bottom-up | Scrolling to it; header row, "+" or "3 more" for the older roles | See Experience → Animation (line 700ms; star 500ms pop at 170 + 180·*i*; row 450ms at 250 + 180·*i*; close 60ms stagger) | Instant, all stars lit |
+| Experience | Rail line draws down, stars pop in one by one, rows fade up; the older roles come the same way, and folding the section or "show less" plays it in reverse, bottom-up | Scrolling to it; header row or "+" for the section; "3 more" for the older roles | See Experience → Animation (line 700ms; star 500ms pop at 170 + 180·*i*; row 450ms at 250 + 180·*i*; close 60ms stagger) | Instant, all stars lit |
 | Experience | Role opens: details slide open, bullets fade in, its star brightens with a glow; current role's star twinkles | Row "+" | Height 400ms; bullets 300ms after 100ms; twinkle 2.4s | Instant, no twinkle |
 | Projects | Section opens: rules draw left → right, rows fade up, closing rule then "all projects →" fade in | Scrolling to it; header row or "+" | See Projects → Animation (rule 600ms; row 450ms at 150 + 160·*i*) | Instant |
 | Projects | Each cell comes in with its row; image focus pull (blur → sharp). Replaces "project opens" (2026-10-30: projects show open with the section) | Section opens | Image 800ms; delays set when built | Instant, image sharp |

@@ -5,4 +5,5 @@ export const STORIES: Record<string, () => Promise<{ default: React.ComponentTyp
   "route-impact": () => import("./route-impact.mdx"),
   "secure-file-sharing": () => import("./secure-file-sharing.mdx"),
   "character-gpt": () => import("./character-gpt.mdx"),
+  "car-free-streets": () => import("./car-free-streets.mdx"),
 };
