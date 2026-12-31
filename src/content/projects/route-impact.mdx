@@ -1,11 +1,125 @@
-## [why I built it]
+import { Clip, ResultsTable, SideBySide } from "./RouteImpactMedia";
 
-[paragraph]
+## how it started
 
-## [how it connects to me]
+In late October I was applying for an internship on a maps team, and I wanted a project that fit it. The plan was a command-line tool that ran four checks on OpenStreetMap, looking for things like roads with no name and dead ends. A little after midnight, before building any of it, I sat down with Claude to go over the design. One of my first questions was "what even is OSM?"
 
-[paragraph]
+It's a map of the world that anyone can edit, sort of like Wikipedia for roads. People change it every day, and other apps build on top of it.
 
-## [a design choice]
+About 40 minutes in, I still couldn't picture what I was making, so I asked, "what even the final product/projecrt will look like?" The answer was a tool that compares two days of the map and says PASS or FAIL. That sounded familiar. I was already building [Posting Triage](/projects/posting-triage), which reads a job posting and gives you a verdict, so I wrote, "isnt this idea similar to a project i already have. i want to make a new project that is unique."
 
-[paragraph]
+Claude came back with a different question: when people edit the map, does anyone's drive change? I liked that one a lot more. We went through the design until about 2 AM, and the four checks never got built.
+
+## what it measures
+
+The tool takes the map of Northern California from two days and plans the same 5,660 trips on both. Some go between cities and some are short local drives. Then it reports which trips broke, meaning there's no way to get there anymore, and which got at least two minutes slower. For each one, it looks for the edit that caused it by putting that edit back and planning the trip again. If the trip recovers, that was the cause.
+
+Counting edits would have been a lot simpler. But in the first few days of real data we looked at, two pieces of US 199 had been deleted, and that sounds like someone removed a highway. They were tiny leftover pieces from a cleanup, and the road was still there. So the tool compares the small steps between points on a road. If every step is still there, nothing changed for a driver.
+
+I used two AI tools on this. Claude planned and reviewed, Codex wrote most of the code, and I decided what we were building and what to keep. They also checked each other. Before any code existed, Codex found a hole in Claude's plan: if an edit cut off your destination, the tool would have moved the destination to the nearest road that still worked and said everything was fine.
+
+## breaking roads on purpose
+
+Those first real days were also really quiet. Hardly any major roads changed, so I asked, "is it gonna be useless or produce something meaningful or usefull."
+
+Claude's idea was to break roads ourselves. If I delete a bridge, I already know the right answer, so I can check if the tool blames that bridge. We set up 200 of these, with deleted roads, flipped one-ways, wrong speed limits, and a few other kinds.
+
+Then I found out how long that takes. "so i wouldnt be able to finish this project until after i would run a check that would takt 8+ hrs?" Pretty much. It started a little after 4 PM, I kept typing "status update," and it finished at 12:18 AM.
+
+Only 19 of the 200 changes affected any trip, because there was almost always another way around. Those 19 affected 355 trips, and the tool blamed the right road for every one. That's a good sign, but it's 19 changes we made ourselves, so it doesn't tell me how many bad edits it would catch in real life. Slowing down a single road never cost any trip two minutes, so I don't know how well it explains slowdowns either.
+
+## turning it into a game
+
+During that first night I'd asked, "can we add a feature where the user can create a fault?" Once the main tool was done, I sent Claude a link to [Campus Crusher](https://campuscrusher.com/), a game where you destroy a campus, and asked if breaking roads could work like that.
+
+So now there's a playground. You get a map of the Bay Area and you can stomp on a road, flip a one-way, or drop a meteor. Then you see which trips broke and which ones have to go around.
+
+<SideBySide>
+  <Clip
+    name="stomp"
+    alt="Clip: stomping on the Golden Gate Bridge turns it red. The panel reads 1 broken, 19 slowed, +200 added minutes."
+    caption="Stomping on the Golden Gate Bridge: 1 trip broken, 19 slowed."
+  />
+  <Clip
+    name="flip"
+    alt="Clip: flipping one direction of the Dumbarton Bridge, with arrows along it. The panel reads 0 broken, 48 slowed, +278 added minutes."
+    caption="Flipping one side of the Dumbarton Bridge: 48 trips slowed."
+  />
+</SideBySide>
+
+The first version was too slow. Dropping a meteor somewhere busy meant planning a lot of trips over again, and it went way past the two seconds we'd set as the limit. A lot of the ways to fix it meant giving something up, like the meteor or part of the map. I said, "i dont want to cut anything or remove features or limit the area."
+
+A round of speedups helped, but a meteor on the Bay Bridge toll plaza still took 6.5 seconds. Claude leaned toward showing part of the answer first and filling in the rest. I picked the harder option, a routing method that works out shortcuts across the map ahead of time and only updates the ones you broke. That same night, the same meteor on the same laptop took 83 milliseconds.
+
+<Clip
+  name="meteor-toll"
+  alt="Clip: a 500 m meteor lands on the Bay Bridge toll plaza and the roads under it turn red. The panel reads 0 broken, 170 slowed, +2,899 added minutes."
+  caption="That meteor on the toll plaza: 170 trips slowed. The numbers are for the playground's 2,057 sample trips, not real drivers."
+/>
+
+A fast wrong answer wouldn't help, so a separate, slower program works out the same answers from scratch. The playground matched it on all 18 test cases.
+
+## the meteor
+
+The next day I had an idea: "why dont we hide the delay with like an animation of a meteor/explosion." Claude told me there wasn't a delay to hide anymore. I still wanted the meteor, and I asked if we could make it bigger.
+
+The one thing we hadn't tested was a phone, so I ran it on my iPhone 14. The bigger meteor, which wipes out every road within 1.5 kilometers, took 575 milliseconds in the slowest run I recorded. The meteor takes about a second to fall, and the math happens on the way down.
+
+<Clip
+  name="meteor-sf"
+  poster="/route-impact-demo-poster.png"
+  alt="Clip: a 1.5 km meteor lands on downtown San Francisco and the whole street grid under it turns red, along with the start of the Bay Bridge. The panel reads 69 broken, 131 slowed, +2,189 added minutes."
+  caption="The big one on downtown San Francisco: 1,201 roads gone, 69 trips broken, 131 slowed."
+/>
+
+<SideBySide>
+  <Figure
+    src="/route-impact-san-jose.png"
+    alt="A 1.5 km meteor on downtown San Jose: a circle of red streets, with a panel reading 70 broken, 13 slowed, +38 added minutes."
+    caption="The big one on downtown San Jose: 70 trips broken, 13 slowed."
+  />
+  <Figure
+    src="/route-impact-caldecott.png"
+    alt="A 500 m meteor at the Caldecott Tunnel: a few red roads and a white detour over the hills, with a panel reading 1 broken, 120 slowed, +594 added minutes."
+    caption="A small one at the Caldecott Tunnel: only 19 roads, but 120 trips slowed."
+  />
+</SideBySide>
+
+A few days later I went back and picked apart the whole page. The animations were "like static 2D images that just move on the screen," and the text was "unnessasary and redundant." It got a home screen, a black and white map where color only shows damage, and a meteor that shakes the screen when it lands.
+
+## why the map is blank
+
+The real results have their own map, and a new day gets added by a job that runs on GitHub. In early November I asked, "why is the map data always blank and it seems like there is always nothing there or broken?"
+
+It was working. The map only draws trips that got worse, and there weren't any. But if I thought it was broken, anyone else would too. Now it says in words that the day was quiet, and there's a [pretend Bay Bridge closure](https://jar-narvz.github.io/route-impact/site/?sample=bay-bridge) you can open to see a bad one. That breaks 2 trips and slows down 347.
+
+<SideBySide>
+  <Figure
+    src="/route-impact-quiet-day.png"
+    alt="The results map on December 16, 2026: an empty map of California and a panel reading quiet day, 0 broken, 0 slowed, 5,660 trips checked."
+    caption="A real day, December 16. 748 trips crossed an edited road and none lost two minutes."
+  />
+  <Figure
+    src="/route-impact-bad-day.png"
+    alt="The results map with the simulated Bay Bridge closure: blue detours around the bay and up through Sacramento, and a panel reading high risk, 2 broken, 347 slowed."
+    caption="The pretend Bay Bridge closure, with 25 of the 349 affected trips drawn."
+  />
+</SideBySide>
+
+## keeping it running
+
+The daily job depends on a site called Geofabrik that posts a fresh copy of the map. Sometimes the copy is late, so the tool now compares against the last day it finished, up to three days back. In November the files moved to a new folder and the job broke until we updated the link.
+
+A few days after that I wrote, "i keep getting emails for failed runs for the past couple of days." The job couldn't connect to Geofabrik, and it kept trying again from the same machine. Now it gets up to three tries, each on a new machine, and that has saved five of the daily runs since.
+
+It isn't perfect. Nine days in the fall never got checked, and most of those were from the files being late.
+
+## where it stands
+
+As of December 29 there are 54 days of results, and every one came back low risk, with no broken trips and none slowed by two minutes or more.
+
+<ResultsTable />
+
+It hasn't caught a real bad edit yet, so I still don't know how it would do with one.
+
+You can break the Bay Area yourself in the [playground](https://jar-narvz.github.io/route-impact/site/playground/), look through the real days on the [results map](https://jar-narvz.github.io/route-impact/site/), or read the [code](https://github.com/jar-narvz/route-impact) on GitHub.
