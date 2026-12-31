@@ -1,0 +1,46 @@
+## overview
+
+This was the third project in CS 168, UC Berkeley's networking class, in Spring 2026. The assignment is to implement a subset of TCP in Python: a socket that delivers data reliably and in order over a network that drops packets. Congestion control is not part of it.
+
+This is a class project, and CS 168 doesn't allow solutions to be published. This page covers only the assignment and the results, not the code or how it was solved.
+
+## the spec
+
+The class provided a network simulator, a partly written socket class with its helper methods and queues, and the unit tests. Students filled in the marked sections of one file, the TCP socket.
+
+The work is split into nine stages. Project 3A covers the first five: the three-way handshake, receiving data in order, receiving it out of order, sending data, and respecting the window the other side advertises. Project 3B covers the last four: passive close, active close, retransmitting lost packets, and setting the retransmission timeout from measured round-trip times with the RFC 6298 algorithm.
+
+Sequence numbers are 32 bits and wrap around, so some of the tests start a connection close to that boundary.
+
+## system design
+
+<Figure
+  src="/reliable-transport.png"
+  width={1600}
+  height={1000}
+  alt="Flowchart in three parts. Connect and send: handshake, then send if the window has room. Receive: hold out-of-order data, deliver in-order data and acknowledge it. Retransmit and close: resend on timeout, otherwise update the timeout, then close."
+  caption="The parts of the socket described in the spec."
+/>
+
+A sent segment stays in a retransmit queue until it is acknowledged. If the timeout passes first, the oldest one is sent again and the timeout doubles. On the receiving side, segments that arrive early wait in a queue until the missing data comes in.
+
+## demo
+
+<Figure
+  src="/reliable-transport-tests.gif"
+  poster="/reliable-transport-tests-poster.png"
+  width={1200}
+  height={840}
+  alt="Terminal running the class autograder. Tests for stages 1 to 9 each print ok, ending with: Ran 30 tests, OK."
+  caption="The class's unit tests for all nine stages, sped up 5x. This run took about 50 seconds."
+/>
+
+The recording at the top of the page is a packet trace from the class simulator. The client runs this project's socket and sends 6,900 bytes in five segments. The simulator drops three of them, and each is sent again before the connection closes. The pause between packets follows the simulated clock, with a short minimum so each line can be read.
+
+## results
+
+All 30 of the class's unit tests pass. The spec says the project grade comes only from these tests, with no hidden ones. In the recorded transfer, the server received all 6,900 bytes correctly.
+
+Everything here ran in the simulator, not on a real network, and without congestion control the socket does not slow down when the network is busy.
+
+The [project spec](https://sp26.cs168.io/proj3/) is public.
