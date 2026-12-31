@@ -1,0 +1,83 @@
+## how it started
+
+I walk through Telegraph every day to get to campus. A few times a month, the part from Dwight to Bancroft closes to cars and buses for a flea market and some other community events, and the street fills up with people. The rest of the time, two lanes are shared by buses, cars, delivery drivers, and trucks restocking the restaurants, and it's always congested.
+
+It already closes that often, so I kept thinking, why not make it permanent? People on foot would have more room and be safer from crashes, and there'd be space for seating, greenery, and bike lanes. I'd seen it work in downtown San Mateo, where they closed part of B Street to cars. The stretch in front of Molly Tea is now a place to sit, with tables, chairs, and plants.
+
+The final project for my GIS class was open-ended. In groups of three, we had to pick a problem and solve it with at least three of the mapping techniques we'd learned. One of my teammates and I met before Thanksgiving to throw ideas around, and closing Telegraph was the one that stuck. Our guess was that it would help a lot of people without changing traffic much. I also brought up the restaurants, since those trucks would need somewhere else to park, and they went on our list of people the project had to think about.
+
+## asking a bigger question
+
+My teammate took the idea to our TA, who thought the scale was fine but pointed out that a bigger area would have more data and fit what we'd done in class. So we stopped asking what would happen if Telegraph closed, and asked which streets in Berkeley would be the best ones to close.
+
+I like the second question more. With the first one we'd already picked the answer. With the second, Telegraph had to earn its spot against every other street in the city.
+
+## finding the data
+
+I took restaurants and crashes. The restaurants came from OpenStreetMap, which gave me 572 places to eat or drink inside the city limits. The crashes came from TIMS, a UC Berkeley site for California's crash records.
+
+I had to choose which years of crashes to use, and I went with 2022 to 2024. I left out the earlier years because, as I told my group, covid "probably affected the amount of traffic and accidents." That gave me 1,872 crashes with injuries. A lot of them were car-only and out by the highway, far from campus, so we used the 587 that involved someone walking or biking.
+
+<Figure
+  src="/car-free-crashes-restaurants.jpg"
+  width={2554}
+  height={1200}
+  alt="Two maps of Berkeley side by side. Left: red triangles for pedestrian and bike crashes, densest around downtown and campus. Right: green dots for restaurants, clustered downtown, along main streets and south of campus."
+  caption="The crashes (left) and restaurants (right) I collected. A teammate made these two maps."
+/>
+
+## what makes a good street to close
+
+The suitability analysis was my part. That's the step that takes all the layers and turns them into one score per street.
+
+A street scored higher for having more restaurants within 20 meters, more pedestrian and bike crashes within 20 meters, and a shorter distance to campus. I measured that distance from Sather Gate, because so many students walk through it. Each of the three was scaled from 0 to 1 and they all counted the same, so the highest possible score was 3.
+
+Some streets shouldn't be closed no matter how well they score, so those came out completely. I removed roads on campus, streets that already have bike lanes, streets with more than 15,000 vehicles a day, and streets steeper than 5%, which is hard for anyone with limited mobility. We started with 3,498 street segments and 1,701 were left.
+
+The traffic rule came from looking at my own results. University Avenue was ranking high, but only because of its crashes, and it's the main way to get to I-80. Closing it would push all of that traffic onto the quieter streets next to it. I added the cutoff after I saw that, and University, at 36,200 vehicles a day, was out.
+
+## the answer changed
+
+My first top three was Durant, Telegraph, and Euclid, on the north side of campus. I didn't have the slope data yet, so I told my group that Euclid "might drop once slope is added."
+
+<Figure
+  src="/car-free-slope.jpg"
+  width={1600}
+  height={1518}
+  alt="Slope map of Berkeley: pale and flat to the west, dark brown and steep in the hills to the east."
+  caption="Slope across Berkeley, where darker is steeper. A teammate made this map from USGS elevation data."
+/>
+
+It did. Euclid's slope came out to 7.5%, and a block of Shattuck downtown took its place.
+
+Bancroft was a different problem. It scored near the top, but I knew it had just gotten a protected bike lane, and the bike data I'd found didn't have it. That dataset doesn't say when it was last updated. By our own rule Bancroft shouldn't count, so I left it out of the candidates. You can still see it in dark red on the map.
+
+<Figure
+  src="/car-free-final-map.jpg"
+  width={1717}
+  height={1542}
+  alt="Map of the streets around UC Berkeley colored by suitability score from yellow to dark red, with excluded streets in grey. The three candidates, on Telegraph, Durant and Shattuck, are highlighted in blue."
+  caption="My final map. Blue streets are the three candidates, and grey streets were ruled out."
+/>
+
+The 2500 block of Durant had the highest score of the three, 2.28 out of 3, with 16 restaurants near it. Telegraph from Bancroft to Haste averaged 1.72, so the street we started with did make it. The 2000 block of Shattuck got 1.69, but it has about 13,000 vehicles a day, which is close to the cutoff.
+
+## what we left out
+
+The biggest thing missing is the bus. We wanted AC Transit in the score from the beginning, since students ride it every day, and so do we. Closing a street with a bus on it means that bus has to go somewhere else.
+
+Stops alone would have been one more layer of points, but they wouldn't tell you much without the routes. We'd have needed to work out which lines run on which streets, how many riders each one carries, and where a bus could go if its street closed. The data we found came as tables with nothing to put on a map, so we would've had to build that whole part ourselves. We ran out of time and cut it.
+
+For Telegraph, we didn't think it would change the answer. The only route we knew of on that section is the 6, and we figured that moving one line mattered less than the space people would get back. We never got to test that, so it's still a guess. Durant, our highest scorer, has buses on it too.
+
+We also never measured what closing a street would do to everyone else. The fire station map on the poster shows how far trucks can get on the roads as they are now, with nothing closed. So we can say which streets look like good candidates, but we can't say what happens to traffic or emergency response once one of them is gone.
+
+## what I'd do differently
+
+I'd start with the bus routes. I'd map every line and its ridership, then treat a busy route as a reason to be careful with a street, the same way we treated heavy traffic. After that I'd block off each candidate, one at a time, and compare the detours for buses, cars, and fire trucks before and after.
+
+I'd also test the score itself. All three factors counted the same because we had no better reason to pick anything else, and I never checked whether the top three would change with different weights. If they did, I'd want to know which factor was deciding it.
+
+The counting needs work too. Longer blocks had an advantage, since more restaurants and crashes can land near them, so I'd score by length. Crashes are usually recorded at intersections, which means one crash can count for two streets, and I'd assign each one to a single street. I'd also check the bike lanes against the city's current map, since Bancroft showed me that dataset was behind.
+
+And I'd talk to the restaurants. I brought up their deliveries on the first day, and nothing in our score accounts for them.
