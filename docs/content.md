@@ -108,7 +108,7 @@ One row per featured project, in the order they should appear.
 | Title | Type | Year | Summary | Tags | Screenshot file | Screenshot alt text |
 | --- | --- | --- | --- | --- | --- | --- |
 | Posting Triage | Personal project | 2026 | Reads a job posting and answers APPLY, FLAG, SKIP, or DEAD, with the line from the posting that decided it. | FastAPI, Docker, AWS, Claude API | public/posting-triage-demo.gif (the pipeline flowchart, public/posting-triage.png, moved into its story 2026-12-30) | Terminal demo: Posting Triage sorts four job postings into APPLY, FLAG, SKIP and DEAD. |
-| OpenStreetMap Route-Impact Pipeline | Personal project | 2026 | Measures how a day of OpenStreetMap edits changes navigation in Northern California. | Python, DuckDB, SQL | public/route-impact.png | The route-impact fault playground: a dark map of the Bay Area with the Bay Bridge broken in red and rerouted trips in white, beside a panel reading 2 broken, 169 slowed, +2,859 added minutes. |
+| OpenStreetMap Route-Impact Pipeline | Personal project | 2026 | Measures how a day of OpenStreetMap edits changes navigation in Northern California. | Python, DuckDB, SQL | public/route-impact-card.mp4 (its still is public/route-impact-card-poster.png; the story opens with public/route-impact-demo.mp4) | Demo: breaking Bay Area roads in the playground. A large meteor on downtown San Francisco, a stomp on the Golden Gate Bridge and a large meteor on downtown Berkeley, with the destroyed roads turning red. |
 
 - **Title:** up to ~30 characters (it's set at 30px).
 - **Type:** a couple of words, e.g. "Class project", "Game dev", "Web app", "Hackathon".

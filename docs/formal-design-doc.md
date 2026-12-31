@@ -78,6 +78,6 @@ Why this cut: every piece is already fully specified and none needs a backend, s
 | 1. Sky | Static golden hour, scroll blending, stars, cloud drift, grain | Done |
 | 2. Home page sections | Nav, hero, intro, tech stack, experience, projects, connect contact block (beyond code moved after launch) | Done |
 | 3. Launch | Content pass, pre-launch checks, go live (old site to `legacy`, `rebuild` → `main`) | Done, launched 2026-10-17 |
-| 4. After launch | Sky modes 2 and 3 → leave a star → /projects, project detail and /scrapbook pages (design first) → live widgets → easter eggs | In progress. Done: sky modes 2 and 3, leave a star, /projects, the project detail page design, and 2 of the 5 detail pages (Posting Triage, Car-Free Streets). Next: write the other 3 (route-impact, Secure File Sharing, Character-Level GPT). Not designed yet: beyond code, /scrapbook, live widgets, easter eggs |
+| 4. After launch | Sky modes 2 and 3 → leave a star → /projects, project detail and /scrapbook pages (design first) → live widgets → easter eggs | In progress. Done: sky modes 2 and 3, leave a star, /projects, the project detail page design, and 3 of the 5 detail pages (Posting Triage, Car-Free Streets, route-impact). Next: write the other 2 (Secure File Sharing, Character-Level GPT). Not designed yet: beyond code, /scrapbook, live widgets, easter eggs |
 
 Step-by-step tracking lives in `build-plan.md`.
