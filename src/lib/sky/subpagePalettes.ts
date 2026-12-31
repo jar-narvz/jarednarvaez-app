@@ -6,7 +6,8 @@
 import { grainAtHour, keyframeAtHour } from "./hours";
 import { dusk, type SkyKeyframe } from "./palette";
 
-export type SubpageLook = { sky: SkyKeyframe; grain: number };
+/** `menu` colors the phone menu's tint and text glow; without it the menu uses the page's own tint. */
+export type SubpageLook = { sky: SkyKeyframe; grain: number; menu?: string };
 export type SubpagePalette = { dark: SubpageLook; light: SubpageLook };
 
 // Unlisted keyframe values (sun disc, water, land, reflection, vignette reach) are dusk's; the
@@ -30,6 +31,8 @@ export const TEAL_SEA: SubpagePalette = {
       vignetteStrength: 0.5,
     }),
     grain: 0.12,
+    // The vignette's deep teal: the evening's plum tint read as purple here (Jared, 2026-12-30).
+    menu: "#0A1A22",
   },
   light: {
     sky: base({
