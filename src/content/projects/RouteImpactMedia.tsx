@@ -1,12 +1,12 @@
 import FocusImage from "@/components/FocusImage";
 
 // The route-impact story's own pieces (Jared, 2026-12-30): playground clips and the results table.
-// Clips are screen recordings of the live playground on snapshot 261027, saved as animated WebP
-// (a third of the GIF's size); FocusImage loops them on screen and shows the still otherwise.
+// Clips are screen recordings of the live playground on snapshot 261027, saved as
+// silent 60 fps video; FocusImage loops them on screen and shows the still otherwise.
 
-/** A playground clip: /route-impact-<name>.webp, with its last frame as the still. */
+/** A playground clip: /route-impact-<name>.mp4, with its last frame as the still. */
 export function Clip({ name, alt, caption, poster }: { name: string; alt: string; caption: string; poster?: string }) {
-  const src = `/route-impact-${name}.webp`;
+  const src = `/route-impact-${name}.mp4`;
   const still = poster ?? `/route-impact-${name}-poster.png`;
   return (
     <figure className="my-6">
