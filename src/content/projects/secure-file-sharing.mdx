@@ -1,11 +1,40 @@
-## [why I built it]
+## overview
 
-[paragraph]
+This was Project 2 in CS 161, UC Berkeley's computer security class, in Fall 2025. The assignment was to design and build a file sharing system in Go that keeps users' data safe on an untrusted server. I built it with a partner.
 
-## [how it connects to me]
+This is a class project, and CS 161 doesn't allow solutions to be published. This page covers only the assignment and the results, not the code or how it was solved.
 
-[paragraph]
+## the spec
 
-## [a design choice]
+The class provided a library of cryptographic functions, two remote databases, and starter code that was mostly function signatures. Students designed the system from scratch and implemented eight functions, covering accounts, files and sharing.
 
-[paragraph]
+The spec required file contents and filenames to stay confidential, and tampering with a file to be detected. The bandwidth of an append could only scale with the data being added, plus a small constant. Revoking someone had to remove their access, and the access of anyone they had shared the file with, even if they went around the client and used the database directly.
+
+## system design
+
+<Figure
+  src="/secure-file-sharing-diagram.png"
+  width={1600}
+  height={1000}
+  alt="Diagram from the public spec. Users run a client with eight functions for accounts, files and sharing. The client reads and writes two provided databases: Keystore, which holds public keys no one can change, and Datastore, which is untrusted. A Datastore Adversary and a Revoked User Adversary attack the Datastore."
+  caption="The parts of the system and the two adversaries, as the spec defines them."
+/>
+
+Every user runs their own copy of the client, which can't rely on anything kept in local memory. Public keys go in Keystore, where anyone can read them and no one can change them. Everything else goes in Datastore, which an attacker can read and modify at any time between calls.
+
+## demo
+
+<Figure
+  src="/secure-file-sharing-checks.gif"
+  poster="/secure-file-sharing-checks-poster.png"
+  width={1200}
+  height={580}
+  alt="Terminal recording. A login with the wrong password returns an error. Appending 100 bytes takes 981 bytes in total for both a 1 KB and a 1 MB file. After the server changes one byte of a file's stored contents, loading the file returns an error."
+  caption="A wrong password, two appends and a tampered file. The byte counts are uploads plus downloads. Pauses were added between steps."
+/>
+
+## results
+
+In the final version, two users can store, append to, share and load the same file, and each sees the other's changes. File contents are stored encrypted, and changing one byte of them makes the load return an error. For a file that hasn't been shared, a 100-byte append transferred 981 bytes whether the file was 1 KB or 1 MB.
+
+The assignment is public: [CS 161 Project 2 spec](https://fa25.cs161.org/proj2/).

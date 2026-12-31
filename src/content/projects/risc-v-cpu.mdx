@@ -1,0 +1,42 @@
+## overview
+
+CS61CPU is the third project in CS 61C, UC Berkeley's computer architecture class. I took it in Spring 2025. The goal is a CPU that runs actual RISC-V instructions, built as a circuit in Logisim, a digital logic simulator.
+
+This is a class project, and CS 61C doesn't allow solutions to be published. This page covers only the assignment and the results, not the code or how it was solved.
+
+## the spec
+
+The project has two parts. Part A asks for an ALU, a register file with 32 registers, and enough of a datapath to run one instruction, addi.
+
+Part B grows that into a CPU that supports 36 instructions: arithmetic and logic, multiplication, branches, loads and stores, and jumps. It adds a branch comparator, control logic, and circuits for loading and storing less than a full word. The last task splits the CPU into a two-stage pipeline.
+
+The class provided the starter files, a simple program counter, the memory, and the test circuits. Students built the rest and were expected to write their own tests too.
+
+## system design
+
+<Figure
+  src="/risc-v-cpu-diagram.png"
+  width={1600}
+  height={1000}
+  alt="Diagram of the two-stage CPU. Stage 1, instruction fetch, holds the program counter and instruction memory. Pipeline registers lead to stage 2, execute, which covers decode, execute, memory and write back. Below are the seven components students built: register file, ALU, immediate generator, control logic, branch comparator, partial load and partial store."
+  caption="The two pipeline stages and the components named in the spec."
+/>
+
+The first stage fetches an instruction from memory. The second decodes it, executes it, accesses memory if needed, and writes the result back. Pipeline registers sit between the two, so one instruction can be fetched while the previous one executes.
+
+## demo
+
+<Figure
+  src="/risc-v-cpu-logisim.gif"
+  poster="/risc-v-cpu-logisim-poster.png"
+  width={1280}
+  height={870}
+  alt="The class's Logisim test harness with the CPU as a closed box wired to memory. The register values along the top grow until a0 reads 1836311903."
+  caption="The CPU, as a closed box, running the class's Fibonacci program in Logisim. The registers along the top end with the 46th Fibonacci number, 1,836,311,903, in a0. Drawn with Logisim's own renderer, showing every other clock cycle. The harness's notes and instruction input are left out."
+/>
+
+## results
+
+The finished CPU passes all 41 tests the class provided: 26 for individual components and 15 that run instructions and short programs on the whole CPU. They were re-run in December 2026 for this page. In the Fibonacci run above, the eight displayed registers matched the class's reference output on all 321 recorded steps.
+
+The spec says these tests aren't comprehensive, so passing them doesn't prove that every instruction works in every case. The CPU runs in simulation only.

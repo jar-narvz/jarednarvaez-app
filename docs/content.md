@@ -124,13 +124,13 @@ Not featured on the home page. In list order, after the featured two above.
 | Title | Class | Term | Summary | Tags | Screenshot file |
 | --- | --- | --- | --- | --- | --- |
 | multi-link | Personal project | 2026 | See every Claude Code and Codex session on your Mac in one place: which ones need you, and which Claude session handed work to which Codex run. | Rust, SwiftUI | public/multi-link-demo-poster.png |
-| Secure File Sharing System | CS 161 | Fall 2025 | An encrypted file store in Go that stays safe on an untrusted server, with sharing, revocation and fast appends. | Go, AES-CTR, HMAC, RSA | public/secure-file-sharing.png |
-| Character-Level GPT | CS 188 | Spring 2026 | Neural nets in PyTorch, from 97%+ MNIST to an RNN language ID and a transformer that writes Shakespeare. | Python, PyTorch, Transformers | public/character-gpt.png |
+| Secure File Sharing System | CS 161 | Fall 2025 | An encrypted file store in Go for an untrusted server, with file sharing and fast appends. | Go, AES-CTR, HMAC, RSA | public/secure-file-sharing-demo.gif (diagram on its page: public/secure-file-sharing-diagram.png) |
+| Character-Level GPT | CS 188 | Spring 2026 | Neural nets in PyTorch, from 97%+ MNIST to an RNN language ID and a transformer that writes Shakespeare. | Python, PyTorch, Transformers | public/character-gpt-demo.gif (diagram on its page: public/character-gpt.png) |
 | Car-Free Streets for Berkeley | GEOG C188 | Fall 2026 | Checks 3,498 Berkeley street segments to find which could go car-free, using crashes, restaurants, slope and traffic. | ArcGIS Pro, Spatial analysis, OpenStreetMap | public/car-free-poster.jpg |
-| Reliable Transport (TCP) | CS 168 | Spring 2026 | A subset of TCP: handshake, sliding window, out-of-order reassembly, teardown and RFC 6298 retransmission timers. | Python, TCP | public/reliable-transport.png |
+| Reliable Transport (TCP) | CS 168 | Spring 2026 | A subset of TCP: handshake, sliding window, out-of-order reassembly, teardown and RFC 6298 retransmission timers. | Python, TCP | public/reliable-transport-demo.gif (diagram on its page: public/reliable-transport.png) |
 | Reinforcement Learning Agents | CS 188 | Spring 2026 | Value iteration and Q-learning agents that learn Gridworld, a crawler robot and Pacman, which wins after 50 episodes. | Python, Q-learning, MDPs | public/rl-agents-demo-poster.png |
-| RISC-V CPU | CS 61C | Spring 2025 | A CPU that runs real RISC-V instructions, built in Logisim from the ALU, register file, immediate generator and control logic. | Logisim, RISC-V | public/risc-v-cpu.png |
-| Build Your Own World | CS 61B | Spring 2024 | A tile-based exploration game in Java: seeded rooms and hallways, a playable avatar, save/load and custom tile art. | Java, Procedural generation | public/build-your-own-world.png |
+| RISC-V CPU | CS 61C | Spring 2025 | A CPU that runs real RISC-V instructions, built in Logisim from the ALU, register file, immediate generator and control logic. | Logisim, RISC-V | public/risc-v-cpu-demo.gif (diagram on its page: public/risc-v-cpu-diagram.png) |
+| Build Your Own World | CS 61B | Spring 2024 | A tile-based exploration game in Java: seeded rooms and hallways, a playable avatar, save/load and custom tile art. | Java, Procedural generation | public/build-your-own-world-demo.gif (diagram on its page: public/build-your-own-world-diagram.png) |
 | PASAE Website | PASAE (Webmaster) | 2024–2025 | Updated the homepage, events, core team and archive pages of PASAE's public site, pasae.berkeley.edu. | HTML, SCSS, JavaScript, PHP | public/pasae-website.jpg |
 
 Not on the site (kept for reference):

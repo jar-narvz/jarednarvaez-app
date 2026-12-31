@@ -1,11 +1,41 @@
-## [why I built it]
+## overview
 
-[paragraph]
+This is the machine learning project (Project 5) in CS 188, UC Berkeley's Introduction to Artificial Intelligence. Students build small neural networks in PyTorch, and an optional last question runs one of those pieces, an attention block, inside a small GPT that writes text one character at a time.
 
-## [how it connects to me]
+This is a class project, and CS 188 doesn't allow solutions to be published. This page covers only the assignment and the results, not the code or how it was solved.
 
-[paragraph]
+## the spec
 
-## [a design choice]
+The graded coding questions cover a perceptron, a regression model, a handwritten digit classifier, a recurrent network that identifies the language of a single word, a convolutional network, and scaled dot-product attention with a causal mask. The class provided the datasets, the skeleton code and the autograder. Students write the models, loss functions and training loops.
 
-[paragraph]
+The character GPT is the optional question, worth 0 points. The GPT code used here is the class's modified version of [Andrej Karpathy's minGPT](https://github.com/karpathy/minGPT), and it includes the script that loads the text, trains the model and prints samples. The attention block from the graded part plugs into it.
+
+## system design
+
+<Figure
+  src="/character-gpt.png"
+  width={1600}
+  height={1000}
+  alt="Flowchart in three rows. Training data: Shakespeare text, a character vocabulary, training pairs, batches. Model: embedding, six transformer blocks, normalization and a linear layer, then the training step. Sampling: the prompt Pacman, repeated next-character sampling, and output at iterations 0 and 9,900."
+  caption="The character GPT, using the settings in the class's script."
+/>
+
+The training text is a sample of Shakespeare's plays. Each character becomes an embedding, passes through a stack of transformer blocks, and comes out as a score for every possible next character. The causal mask keeps the model from looking ahead at the characters it is supposed to predict. To write text, the model samples one character, adds it to the end, and repeats.
+
+## demo
+
+<Figure
+  src="/character-gpt-autograder.png"
+  width={1200}
+  height={450}
+  alt="Terminal output filtered from the autograder's log: full marks on questions 1 to 6, 25 out of 25 in total, with test accuracies of 97.8%, 85.4% and 100%."
+  caption="Results from a local run of the class autograder, filtered to the scores."
+/>
+
+## results
+
+In that run, the digit classifier reached 97.8% test accuracy (the spec asks for 97%) and language identification reached 85.4% (81%). The convolutional network reached 100% (80%) on what the spec calls a greatly simplified subset of MNIST. Training starts from random weights, so these numbers change a little between runs.
+
+The GPT has no accuracy score. The recording at the top of this page comes from a full 10,000-iteration run, which took about 29 minutes on a laptop CPU. The last samples are laid out like a play, with short lines and made-up speaker names, but many of the words are misspelled or invented and the sentences don't make sense.
+
+The full assignment is in the [public spec](https://inst.eecs.berkeley.edu/~cs188/sp26/projects/proj5/).
