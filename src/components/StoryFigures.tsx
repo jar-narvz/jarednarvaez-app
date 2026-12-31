@@ -10,10 +10,20 @@ function Caption({ children }: { children: React.ReactNode }) {
   return <figcaption className="mt-1.5 text-[13px] text-ink/70">{children}</figcaption>;
 }
 
-export function Figure({ src, alt, caption, width, height }: Omit<Fig, "caption"> & Size & { caption?: string }) {
+/** With a `poster` (its still), `src` is a GIF: it loops while on screen and Reduce Motion shows the
+ *  still, like the demos. A GIF also needs its `width` and `height`. */
+export function Figure({
+  src,
+  alt,
+  caption,
+  width,
+  height,
+  poster,
+}: Omit<Fig, "caption"> & Size & { caption?: string; poster?: string }) {
+  const demo = poster && width && height ? { src, poster, width, height, alt } : undefined;
   return (
     <figure className="my-6">
-      <FocusImage src={src} alt={alt} width={width} height={height} />
+      <FocusImage src={src} alt={alt} width={width} height={height} demo={demo} />
       {caption && <Caption>{caption}</Caption>}
     </figure>
   );
