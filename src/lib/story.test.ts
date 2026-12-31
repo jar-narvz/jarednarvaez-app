@@ -34,7 +34,7 @@ describe("storyMeta", () => {
 
 describe("storySlugs", () => {
   it("lists every project with a story, in list order, when drafts are included", () => {
-    expect(storySlugs(true)).toEqual(["posting-triage", "route-impact", "secure-file-sharing", "character-gpt", "car-free-streets", "reliable-transport", "rl-agents", "risc-v-cpu", "build-your-own-world"]);
+    expect(storySlugs(true)).toEqual(["posting-triage", "route-impact", "multi-link", "secure-file-sharing", "character-gpt", "car-free-streets", "reliable-transport", "rl-agents", "risc-v-cpu", "build-your-own-world"]);
   });
 
   it("lists only published stories otherwise", () => {

@@ -123,8 +123,8 @@ export const projects: Project[] = [
   },
   {
     // Summary is the repo's GitHub description (plus a closing period); tags from the README's
-    // "How it works" (Rust CLI and TUI, SwiftUI menu-bar app). Demo is the README's VHS GIF,
-    // recorded from synthetic fixtures (fixtures/sessions-phase14), so no real prompts show.
+    // "How it works" (Rust CLI and TUI, SwiftUI menu-bar app). Demo is version 2.0
+    // recorded on made-up repos, so no real prompts show.
     slug: "multi-link",
     title: "multi-link",
     type: "Personal project",
@@ -138,13 +138,17 @@ export const projects: Project[] = [
       alt: "multi-link's terminal dashboard home screen: each repo's Claude and Codex sessions, which one is waiting on you, and its latest hand-off.",
     },
     demo: {
-      src: "/multi-link-demo.gif",
+      src: "/multi-link-demo.mp4",
       poster: "/multi-link-demo-poster.png",
       width: 1400,
       height: 800,
-      alt: "Demo: multi-link's terminal dashboard goes from the home screen to a repo timeline where a Claude session hands a step to Codex, that step's graph, and the live grid of every agent.",
+      alt: "Demo: multi-link's terminal dashboard goes from the home screen to one repo's timeline, a graph of a step Claude handed to Codex, and the live grid of what each agent is doing.",
     },
     github: "https://github.com/jar-narvz/multi-link",
+    story: {
+      published: true,
+      intro: "The code and install steps are on GitHub. This page is why I built it and the choices behind it.",
+    },
   },
   {
     slug: "secure-file-sharing",
