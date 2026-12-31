@@ -1,0 +1,75 @@
+## overview
+
+Build Your Own World is Project 3 in CS 61B, UC Berkeley's data structures course. The assignment is to design and build a 2D tile-based world that a player can walk around in. I built this one in Java with a partner in Spring 2024.
+
+This is a class project, and CS 61B doesn't allow solutions to be published. This page covers only the assignment and the results, not the code or how it was solved.
+
+## the spec
+
+The class provided a tile renderer, a small set of starter tiles, some utility code and the headers of a few required methods. Everything else was left to each pair.
+
+The first part is world generation. A seed typed by the player has to produce a pseudorandom world of rooms and hallways, with walls that look different from floors and every room reachable. The same seed always has to give the same world.
+
+The second part is interactivity. The player moves an avatar with W, A, S and D, a heads-up display names the tile under the mouse, and typing :Q saves and quits. Loading has to bring back the exact state. The last part is extra features, picked from a list or proposed by the pair.
+
+## system design
+
+<Figure
+  src="/build-your-own-world-diagram.png"
+  width={1600}
+  height={1000}
+  alt="Diagram in four stages. Start: the main menu leads to typing a seed. World generation: the generator makes a 2D grid of tiles. Interactivity: W A S D keys change the world's state, which the tile renderer draws and the HUD describes. Save and load: :Q writes a save file and L on the menu restores it."
+  caption="The parts of the system, as the public spec describes them."
+/>
+
+The seed decides the world, and each key press updates it. The renderer and the heads-up display both read the current state. A text file carries that state from one run of the program to the next.
+
+## demo
+
+<Figure
+  src="/build-your-own-world-save.gif"
+  poster="/build-your-own-world-save-poster.png"
+  width={1280}
+  height={696}
+  alt="The avatar walks into a room, the program saves and closes, and a second run loads the same world with the avatar in the same place, then walks on."
+  caption="Saving with :Q, then loading in a new run. The labels under the game and the black screen between runs were added in editing."
+/>
+
+<Figure
+  src="/build-your-own-world-hud.gif"
+  poster="/build-your-own-world-hud-poster.png"
+  width={1280}
+  height={640}
+  alt="Close-up of a world. The text in the corner changes between floor, wall, nothing and you as the pointer moves. Then everything goes dark except the tiles near the avatar, which walks down a hallway before the full view returns."
+  caption="The display naming the tile under the mouse, then an extra feature: V limits the view to tiles near the avatar. Cropped to one corner of the world, with the pointer drawn in."
+/>
+
+<Figure
+  src="/build-your-own-world-seed-7.png"
+  width={1280}
+  height={640}
+  alt="A generated world of brown rooms joined by hallways, with the avatar in a room at the upper right."
+  caption="Seed 7."
+/>
+
+<Figure
+  src="/build-your-own-world-seed-500.png"
+  width={1280}
+  height={640}
+  alt="A different generated world, with rooms spread across the full width and the avatar in a room at the lower left."
+  caption="Seed 500."
+/>
+
+<Figure
+  src="/build-your-own-world.png"
+  width={1600}
+  height={1000}
+  alt="A closer view of another generated world: textured floors and walls, with the yellow star avatar at the left."
+  caption="Another world up close. The floors and walls are drawn from image files."
+/>
+
+## results
+
+New worlds, movement, the tile display, saving and loading all work. So do the extra features: the limited view, image tiles, a custom avatar image and mouse clicks on the main menu.
+
+The [project spec](https://sp24.datastructur.es/projects/proj3/) is public.
