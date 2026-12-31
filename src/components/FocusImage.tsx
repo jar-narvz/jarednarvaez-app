@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useInView } from "motion/react";
 import { useRef } from "react";
+import DemoImage from "@/components/DemoImage";
 import ScreenshotViewer from "@/components/ScreenshotViewer";
+import type { Demo } from "@/data/projects";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 // An image on a project's story page, with the same focus pull as the /projects cards' screenshots:
@@ -18,25 +20,39 @@ export default function FocusImage({
   alt,
   dimmed = false,
   priority = false,
+  demo,
 }: {
   src: string;
   alt: string;
   dimmed?: boolean;
   /** Eager-load; for the lead image above the fold. */
   priority?: boolean;
+  /** A demo GIF to show instead of `src`, in a frame of its own shape. */
+  demo?: Demo;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const reduceMotion = useReduceMotion();
   const focused = inView || reduceMotion;
 
-  const classes = `aspect-[16/10] w-full rounded-lg transition-[filter] duration-800 ease-[ease] motion-reduce:transition-none ${
+  const focusPull = `w-full rounded-lg transition-[filter] duration-800 ease-[ease] motion-reduce:transition-none ${
     focused ? "filter-none" : "blur-[5px] brightness-115"
   }`;
+  const classes = `aspect-[16/10] ${focusPull}`;
 
   return (
     <div ref={ref} className={dimmed ? "opacity-70 grayscale-[.4]" : undefined}>
-      {src ? (
+      {demo ? (
+        <DemoImage
+          demo={demo}
+          fit
+          className={focusPull}
+          buttonClassName="w-full"
+          width={1360}
+          sizes="(min-width: 760px) 680px, 100vw"
+          priority={priority}
+        />
+      ) : src ? (
         <ScreenshotViewer src={src} alt={alt} className="w-full rounded-lg">
           <Image
             src={src}

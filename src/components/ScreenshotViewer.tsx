@@ -23,6 +23,7 @@ export default function ScreenshotViewer({
   alt,
   className = "",
   contain = false,
+  ratio,
   children,
 }: {
   src: string;
@@ -31,6 +32,8 @@ export default function ScreenshotViewer({
   className?: string;
   /** Letterbox the image in the 16:10 frame instead of cropping it (a demo that isn't 16:10). */
   contain?: boolean;
+  /** The frame's width over its height, matching the thumbnail's (16:10 by default). */
+  ratio?: number;
   /** The thumbnail. */
   children: React.ReactNode;
 }) {
@@ -97,7 +100,7 @@ export default function ScreenshotViewer({
                 onClick={(e) => e.target !== e.currentTarget && setOpen(false)}
                 className="fixed inset-0 z-50 grid cursor-zoom-out place-items-center bg-[#2A1630]/60 px-(--margin) backdrop-blur-md"
               >
-                <ZoomStage src={src} alt={alt} contain={contain} layoutId={layoutId} instant={!!reduceMotion} />
+                <ZoomStage src={src} alt={alt} contain={contain} ratio={ratio} layoutId={layoutId} instant={!!reduceMotion} />
 
                 <button
                   ref={closeButton}

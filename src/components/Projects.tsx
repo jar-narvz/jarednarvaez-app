@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import Collapse from "@/components/Collapse";
 import CollapsibleHeader from "@/components/CollapsibleHeader";
+import DemoImage from "@/components/DemoImage";
 import ScreenshotViewer from "@/components/ScreenshotViewer";
 import TagList from "@/components/TagList";
 import UnderlineLink from "@/components/UnderlineLink";
@@ -236,6 +237,17 @@ function ProjectImage({
   const focusPull = `aspect-[16/10] rounded-lg transition-[filter] duration-800 ease-[ease] motion-reduce:transition-none ${
     focused ? "filter-none" : "blur-[5px] brightness-115"
   }`;
+
+  if (project.demo) {
+    return (
+      <DemoImage
+        demo={project.demo}
+        className={focusPull}
+        buttonClassName={`${lift} ${size}`}
+        style={style}
+      />
+    );
+  }
 
   if (project.image.src) {
     return (
