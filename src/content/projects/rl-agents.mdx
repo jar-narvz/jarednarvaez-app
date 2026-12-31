@@ -1,0 +1,55 @@
+## overview
+
+This is Project 3 from CS 188, UC Berkeley's introduction to artificial intelligence, from Spring 2026. It covers two ways for an agent to decide what to do: planning when the rules of the world are known, and learning by trial and error when they aren't. The same learning agent is used in a grid world, a crawling robot and Pacman.
+
+This is a class project, and CS 188 doesn't allow solutions to be published. This page covers only the assignment and the results, not the code or how it was solved.
+
+## the spec
+
+The class provided the Gridworld, crawler and Pacman programs, their displays, the feature functions for Pacman and an autograder. Students filled in the agents.
+
+The first part is a value iteration agent. It is given a Markov decision process (MDP), a model of which moves lead where and what they pay, and computes a value for each state and a policy to follow. The second part is a Q-learning agent, which has no model and updates its estimates from each move it makes. It explores with epsilon-greedy action selection, so it takes a random action some fraction of the time.
+
+The last part is approximate Q-learning. Plain Q-learning stores a separate value for every board position, which the spec notes doesn't scale to larger Pacman mazes. The approximate version learns weights for features that many positions share.
+
+## system design
+
+<Figure
+  src="/rl-agents-diagram.png"
+  width={1600}
+  height={1000}
+  alt="Diagram in three groups. Planning: a known MDP goes into value iteration, which gives a policy. Learning: a Q-learning agent sends an action to the environment and gets back the next state and reward. Planning is used in Gridworld only; learning is used in Gridworld, the crawler robot and Pacman."
+  caption="The two kinds of agent in the spec and where each one runs."
+/>
+
+Value iteration finishes its planning before the agent takes a step. The Q-learning agent starts with no knowledge and learns while it acts.
+
+## demo
+
+<Figure
+  src="/rl-agents-gridworld.gif"
+  poster="/rl-agents-gridworld-poster.png"
+  width={900}
+  height={800}
+  alt="Gridworld display. Values spread out from the +1 exit over the first 12 iterations, then the 100-iteration values appear and a blue dot follows the arrows to the +1 exit."
+  caption="Value iteration on the class's default grid. Numbers are state values, arrows are the policy, and the blue dot is the agent. It skips from 12 iterations to 100."
+/>
+
+<Figure
+  src="/rl-agents-crawler.gif"
+  poster="/rl-agents-crawler-poster.png"
+  width={1232}
+  height={320}
+  alt="Crawler display. A green box with a two-part arm barely moves at first. Later in the same run it pulls itself forward more steadily."
+  caption="The Q-learning crawler at the program's default settings, sped up. The first 150 steps, then a cut to steps 3500 to 3650 of the same run."
+/>
+
+## results
+
+The project passes the class's local autograder with 25 of 25 points. In the autograder's Q-learning Pacman test, the agent won all 100 games on a small grid after 2,000 training games.
+
+With approximate Q-learning, Pacman trained for 50 games on the larger mediumClassic maze and then played 10 test games. Over six runs with different random seeds, it won 55 of 60. It still loses some games.
+
+In the crawler run above, the robot averaged 0.40 units of distance per step over its first 500 steps and 0.90 over steps 5,000 to 6,000. That is one run, and speeds vary between runs.
+
+The [project spec](https://inst.eecs.berkeley.edu/~cs188/sp26/projects/proj3/) is public.
