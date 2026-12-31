@@ -1,4 +1,4 @@
-import { projects, type Project } from "../data/projects";
+import { projects, type Picture, type Project } from "../data/projects";
 
 const WORDS_PER_MINUTE = 200;
 
@@ -30,6 +30,6 @@ export function isLinkedStory(p: Project): boolean {
   return p.story?.published === true;
 }
 
-export function storyImage(p: Project): { src: string; alt: string } {
+export function storyImage(p: Project): Picture {
   return p.story?.image ?? p.image;
 }

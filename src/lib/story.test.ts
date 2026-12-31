@@ -34,17 +34,17 @@ describe("storyMeta", () => {
 
 describe("storySlugs", () => {
   it("lists every project with a story, in list order, when drafts are included", () => {
-    expect(storySlugs(true)).toEqual(["posting-triage", "route-impact", "secure-file-sharing", "character-gpt"]);
+    expect(storySlugs(true)).toEqual(["posting-triage", "route-impact", "secure-file-sharing", "character-gpt", "car-free-streets"]);
   });
 
   it("lists only published stories otherwise", () => {
-    expect(storySlugs(false)).toEqual(["posting-triage"]);
+    expect(storySlugs(false)).toEqual(["posting-triage", "car-free-streets"]);
   });
 });
 
 describe("isLinkedStory", () => {
   it("is true only for the published stories", () => {
-    for (const slug of storySlugs(true)) expect(isLinkedStory(bySlug(slug))).toBe(slug === "posting-triage");
+    for (const slug of storySlugs(true)) expect(isLinkedStory(bySlug(slug))).toBe(storySlugs(false).includes(slug));
   });
 
   it("is false for a project without a story, true once published", () => {

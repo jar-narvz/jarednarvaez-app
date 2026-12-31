@@ -20,13 +20,12 @@ import { TEAL_SEA } from "@/lib/sky/subpagePalettes";
 // screenshot, then the essay in a 680px column centered in the content column, and the subpage
 // ending like /resume. The star bar runs across the top. No "← all projects": the header already has "projects".
 
-/** The lead picture, the project's demo GIF (in its own shape) if it has one, else its 16:10
- *  screenshot: full column width, 8px radius, focus pull, opens large on click. */
+/** The lead picture, the project's demo GIF (in its own shape) if it has one, else its
+ *  screenshot (16:10 unless the image gives a size): full column width, 8px radius, focus pull, opens large on click. */
 function LeadImage({ project }: { project: Project }) {
   const { demo } = project;
   if (demo && !project.story?.image) return <FocusImage src={demo.src} alt={demo.alt} demo={demo} priority />;
-  const { src, alt } = storyImage(project);
-  return <FocusImage src={src} alt={alt} priority />;
+  return <FocusImage {...storyImage(project)} priority />;
 }
 
 export default function StoryPage({
