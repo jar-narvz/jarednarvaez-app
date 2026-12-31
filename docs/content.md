@@ -123,7 +123,7 @@ Not featured on the home page. In list order, after the featured two above.
 
 | Title | Class | Term | Summary | Tags | Screenshot file |
 | --- | --- | --- | --- | --- | --- |
-| multi-link | Personal project | 2026 | See every Claude Code and Codex session on your Mac in one place: which ones need you, and which Claude session handed work to which Codex run. | Rust, SwiftUI | public/multi-link-demo-poster.png |
+| multi-link | Personal project | 2026 | See every Claude Code and Codex session on your Mac in one place: which ones need you, and which Claude session handed work to which Codex run. | Rust, SwiftUI | public/multi-link-demo.mp4 (still: public/multi-link-demo-poster.png) |
 | Secure File Sharing System | CS 161 | Fall 2025 | An encrypted file store in Go for an untrusted server, with file sharing and fast appends. | Go, AES-CTR, HMAC, RSA | public/secure-file-sharing-demo.gif (diagram on its page: public/secure-file-sharing-diagram.png) |
 | Character-Level GPT | CS 188 | Spring 2026 | Neural nets in PyTorch, from 97%+ MNIST to an RNN language ID and a transformer that writes Shakespeare. | Python, PyTorch, Transformers | public/character-gpt-demo.gif (diagram on its page: public/character-gpt.png) |
 | Car-Free Streets for Berkeley | GEOG C188 | Fall 2026 | Checks 3,498 Berkeley street segments to find which could go car-free, using crashes, restaurants, slope and traffic. | ArcGIS Pro, Spatial analysis, OpenStreetMap | public/car-free-poster.jpg |
