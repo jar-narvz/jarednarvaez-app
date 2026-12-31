@@ -15,7 +15,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyn
 const ZOOM = { duration: 400, easing: "cubic-bezier(.2,.8,.2,1)" };
 /** Kept clear above and below a diagram that fills the height, for the × and the note (px). */
 const CLEAR = 64;
-/** Screenshots are 16:10. */
+/** Screenshots are 16:10. Zooming in goes by this for a wider frame too: filling the height would
+ *  zoom a very wide one far too close on phones. */
 const RATIO = 1.6;
 /** How far (px) a pressed mouse moves before it's a drag, not a click. */
 const DRAG_AFTER = 4;
@@ -37,6 +38,8 @@ type DiagramProps = {
   alt: string;
   /** Letterboxed in its 16:10 frame (a demo that isn't 16:10). */
   contain: boolean;
+  /** The frame's width over its height; 16:10 by default. */
+  ratio?: number;
   /** Shared with the thumbnail, so the diagram grows out of it. */
   layoutId: string;
   /** Reduce Motion: no animation. */
@@ -44,12 +47,13 @@ type DiagramProps = {
 };
 
 // Memoized so that zooming doesn't re-render it: motion would animate the new size as well.
-const Diagram = memo(function Diagram({ src, alt, contain, layoutId, instant, frame }: DiagramProps & { frame: React.Ref<HTMLDivElement> }) {
+const Diagram = memo(function Diagram({ src, alt, contain, ratio = RATIO, layoutId, instant, frame }: DiagramProps & { frame: React.Ref<HTMLDivElement> }) {
   return (
     <motion.div layoutId={layoutId} transition={instant ? { duration: 0 } : { duration: ZOOM.duration / 1000, ease: [0.2, 0.8, 0.2, 1] }}>
       <div
         ref={frame}
-        className="relative aspect-[16/10] w-(--whole) cursor-(--cursor) overflow-hidden rounded-[14px] shadow-[0_20px_60px_rgba(20,10,30,0.5)]"
+        style={{ aspectRatio: ratio }}
+        className="relative w-(--whole) cursor-(--cursor) overflow-hidden rounded-[14px] shadow-[0_20px_60px_rgba(20,10,30,0.5)]"
       >
         {/* Zoomed in it's wider than the screen, so ask for a file that size. */}
         <Image
@@ -67,7 +71,7 @@ const Diagram = memo(function Diagram({ src, alt, contain, layoutId, instant, fr
 });
 
 export default function ZoomStage(props: DiagramProps) {
-  const { instant } = props;
+  const { instant, ratio = RATIO } = props;
   const [zoomed, setZoomed] = useState(false);
   const mouse = useMouse();
   const scroller = useRef<HTMLDivElement>(null);
@@ -248,7 +252,10 @@ export default function ZoomStage(props: DiagramProps) {
     : { whole: "tap to zoom", zoomed: "swipe to look around, tap to zoom out" };
 
   return (
-    <div className="absolute inset-0 grid justify-items-center [--whole:min(1200px,100vw-2*var(--margin),85svh*1.6)]">
+    <div
+      style={{ "--ratio": ratio } as React.CSSProperties}
+      className="absolute inset-0 grid justify-items-center [--whole:min(1200px,100vw-2*var(--margin),85svh*var(--ratio))]"
+    >
       {/* Fills the screen, so the diagram's shadow isn't cut off. A click around the diagram closes. */}
       <div
         ref={scroller}
@@ -267,7 +274,7 @@ export default function ZoomStage(props: DiagramProps) {
           screen while it's zoomed in. */}
       <p
         className={`pointer-events-none absolute rounded-full border border-ink/45 bg-tint/60 px-3.5 py-1.5 text-[13px] whitespace-nowrap text-ink backdrop-blur-sm ${
-          zoomed ? "bottom-[max(16px,env(safe-area-inset-bottom))]" : "top-[min(50%+var(--whole)/3.2+16px,100%-42px)]"
+          zoomed ? "bottom-[max(16px,env(safe-area-inset-bottom))]" : "top-[min(50%+var(--whole)/var(--ratio)/2+16px,100%-42px)]"
         }`}
       >
         {zoomed ? note.zoomed : note.whole}

@@ -10,6 +10,9 @@ export type Story = {
   image?: { src: string; alt: string }; // page header image, in place of `image`
 };
 
+/** A GIF that loops while on screen, and its still, both `width` × `height` px. */
+export type Demo = { src: string; poster: string; width: number; height: number; alt: string };
+
 export type Project = {
   slug: string; // detail page: /projects/[slug] (MDX)
   title: string;
@@ -21,7 +24,7 @@ export type Project = {
   summary: string; // 1–2 lines
   tags: string[]; // tech used
   image: { src: string; alt: string }; // 16:10 screenshot; src is a path under /public
-  demo?: { src: string; poster: string; alt: string }; // /projects card: a GIF that loops while on screen, in place of `image`
+  demo?: Demo; // in place of `image` on the home page, the /projects card and the story page
   github?: string; // repo link, shown as an icon when the project is open
   site?: string; // external page (project page, live demo, live site), shown as SITE_LINK_LABEL beside the GitHub icon
   featured?: boolean; // shown on the home page (2: Posting Triage and route-impact, decided 2026-10-30)
@@ -46,8 +49,8 @@ export const SITE_LINK_LABEL = "visit →";
 // Screenshots are 16:10 images in public/.
 export const projects: Project[] = [
   {
-    // Summary matches the project page (site); image alt from posting-triage-site-kit
-    // (diagrams/pipeline-dark.svg alt text).
+    // Summary matches the project page (site). The pipeline diagram (posting-triage.png) is in the
+    // story, under "how it decides".
     slug: "posting-triage",
     title: "Posting Triage",
     type: "Personal project",
@@ -57,12 +60,14 @@ export const projects: Project[] = [
       "Reads a job posting and answers APPLY, FLAG, SKIP, or DEAD, with the line from the posting that decided it.",
     tags: ["FastAPI", "Docker", "AWS", "Claude API"],
     image: {
-      src: "/posting-triage.png",
-      alt: "Flowchart: posting URL, liveness check (removed → DEAD with careers page; unreadable → FLAG couldn't verify), Claude fills a form with an exact quote per field, code checks every quote is in the posting (if not, even after a retry → FLAG unless a verified field already SKIPs), then rules plus the profile give APPLY, FLAG or SKIP with the deciding quote.",
+      src: "/posting-triage-demo-poster.png",
+      alt: "Posting Triage in a terminal: four job postings sorted into APPLY, FLAG, SKIP and DEAD, with the line that decided it.",
     },
     demo: {
       src: "/posting-triage-demo.gif",
       poster: "/posting-triage-demo-poster.png",
+      width: 1240,
+      height: 380,
       alt: "Terminal demo: Posting Triage sorts four job postings into APPLY, FLAG, SKIP and DEAD.",
     },
     github: "https://github.com/jar-narvz/posting-triage",
@@ -115,6 +120,8 @@ export const projects: Project[] = [
     demo: {
       src: "/multi-link-demo.gif",
       poster: "/multi-link-demo-poster.png",
+      width: 1400,
+      height: 800,
       alt: "Demo: multi-link's terminal dashboard goes from the home screen to a repo timeline where a Claude session hands a step to Codex, that step's graph, and the live grid of every agent.",
     },
     github: "https://github.com/jar-narvz/multi-link",
@@ -190,6 +197,8 @@ export const projects: Project[] = [
       // episodes (the spec's ApproximateQAgent command; 55 of 60 test games won across 6 seeds).
       src: "/rl-agents-demo.gif",
       poster: "/rl-agents-demo-poster.png",
+      width: 640,
+      height: 400,
       alt: "Demo: a Q-learning agent fills in a maze's Q-values, then a trained Pacman clears a maze and wins.",
     },
   },

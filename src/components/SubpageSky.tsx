@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import SkyFade, { copyTop } from "@/components/SkyFade";
 import { abstractScene, tallAbstractScene } from "@/lib/sky/abstractScene";
+import { withAlpha } from "@/lib/sky/blend";
 import { SUN_GOLD } from "@/lib/sky/palette";
 import { PIXEL, renderSky } from "@/lib/sky/render";
 import { coastScene, tallCoastScene } from "@/lib/sky/scene";
@@ -89,7 +90,16 @@ export default function SubpageSky({
     root.setProperty("--tint", theme.tint);
     root.setProperty("--text-shadow", theme.textShadow);
     root.setProperty("--grain", String(look.grain));
+    if (look.menu) {
+      root.setProperty("--menu-tint", look.menu);
+      root.setProperty("--menu-glow", `0 0 18px ${withAlpha(look.menu, 0.6)}`);
+    }
     paintRef.current();
+    // Back to the page's own tint (Nav.tsx) in light mode and on pages without a menu color.
+    return () => {
+      root.removeProperty("--menu-tint");
+      root.removeProperty("--menu-glow");
+    };
   }, [look, dark]);
 
   useEffect(() => {

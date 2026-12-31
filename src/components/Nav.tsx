@@ -160,19 +160,20 @@ const linkDelay = (i: number) => (80 + 60 * i) / 1000;
 const CSS_EASE = [0.25, 0.1, 0.25, 1] as const; // CSS `ease`, as in the mockup
 
 // Phones: big links stacked on the left over a darkened, blurred sky. Shared with the subpage
-// header, which passes its own links.
+// header, which passes its own links. Its tint and text glow are the page's own, unless a subpage's
+// palette sets a menu color (--menu-tint and --menu-glow, SubpageSky.tsx).
 export function PhoneMenu({ links, reduceMotion, onPick }: { links: NavItem[]; reduceMotion: boolean; onPick: () => void }) {
   // Reduce Motion: the menu and its links appear and disappear instantly.
   const instant = { duration: 0 };
   return (
     <motion.div
       id="phone-menu"
-      className="fixed inset-0 z-10 bg-tint/60 px-(--margin) pt-32 backdrop-blur-md md:hidden"
+      className="fixed inset-0 z-10 bg-(--menu-tint,var(--tint))/60 px-(--margin) pt-32 backdrop-blur-md md:hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: reduceMotion ? instant : { duration: MENU_OPEN_S, ease: "easeOut" } }}
       exit={{ opacity: 0, transition: reduceMotion ? instant : { duration: MENU_CLOSE_S, ease: "easeOut" } }}
     >
-      <ul className={`flex flex-col gap-5 font-serif text-[36px] leading-none text-ink ${SHADOW}`}>
+      <ul className="flex flex-col gap-5 font-serif text-[36px] leading-none text-ink [text-shadow:var(--menu-glow,var(--text-shadow))]">
         {links.map((link, i) => (
           <motion.li
             key={link.label}

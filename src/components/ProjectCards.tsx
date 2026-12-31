@@ -6,6 +6,7 @@ import { useInView } from "motion/react";
 import { useRef, useSyncExternalStore } from "react";
 import { isLinkedStory } from "@/lib/story";
 import { useReduceMotion } from "@/lib/useReduceMotion";
+import DemoImage from "@/components/DemoImage";
 import ScreenshotViewer from "@/components/ScreenshotViewer";
 import TagList from "@/components/TagList";
 import UnderlineLink from "@/components/UnderlineLink";
@@ -148,7 +149,7 @@ function Screenshot({
   }`;
 
   if (project.demo) {
-    return <Demo demo={project.demo} className={focusPull} style={style} lift={lift} />;
+    return <DemoImage demo={project.demo} className={focusPull} buttonClassName={lift} style={style} />;
   }
 
   if (project.image.src) {
@@ -175,45 +176,6 @@ function Screenshot({
       className={`grid place-items-center text-[12px] text-cream ${focusPull}`}
     >
       [screenshot]
-    </div>
-  );
-}
-
-/**
- * A demo GIF (Jared, 2026-11-06, lab option C): it loops while the card is on screen, phones too,
- * and shows its still otherwise, since a GIF can't be paused. It restarts each time it returns.
- * Letterboxed in the 16:10 frame; opens large like a screenshot. Reduce Motion: the still only.
- */
-function Demo({
-  demo,
-  className,
-  style,
-  lift,
-}: {
-  demo: NonNullable<Project["demo"]>;
-  className: string;
-  style: React.CSSProperties;
-  lift: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref);
-  const reduceMotion = useReduceMotion();
-  const src = reduceMotion ? demo.poster : demo.src;
-
-  return (
-    <div ref={ref}>
-      <ScreenshotViewer src={src} alt={demo.alt} contain className={`${lift ? "relative z-10 " : ""}w-full rounded-lg`}>
-        <Image
-          src={inView ? src : demo.poster}
-          alt={demo.alt}
-          width={400}
-          height={250}
-          // Only the GIF is sent as it is; its still is resized for the card.
-          unoptimized={inView && !reduceMotion}
-          style={style}
-          className={`bg-[#141414] object-contain ${className}`}
-        />
-      </ScreenshotViewer>
     </div>
   );
 }
