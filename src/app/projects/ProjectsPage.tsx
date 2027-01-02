@@ -29,7 +29,7 @@ export default function ProjectsPage() {
         </h1>
         <p className="mt-2 text-[15px] text-ink/80">{projects.length} projects</p>
 
-        {projectsByGroup().map((group) => (
+        {projectsByGroup().map((group, i) => (
           <section key={group.name} aria-labelledby={groupId(group.name)} className="mt-12">
             <h2
               id={groupId(group.name)}
@@ -38,7 +38,7 @@ export default function ProjectsPage() {
               <span className="text-[15px] font-medium text-ink">{group.name}</span>
               {group.projects.length}
             </h2>
-            <ProjectCards projects={group.projects} />
+            <ProjectCards projects={group.projects} topOfPage={i === 0} />
           </section>
         ))}
 
