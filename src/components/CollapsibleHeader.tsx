@@ -20,7 +20,7 @@ export default function CollapsibleHeader({
   onToggle: () => void;
 }) {
   return (
-    <div onClick={onToggle} className="flex max-w-(--block-w) cursor-pointer items-end justify-between gap-4">
+    <div onClick={onToggle} className="group/toggle flex max-w-(--block-w) cursor-pointer items-end justify-between gap-4">
       <div>
         <SectionLabel>{label}</SectionLabel>
         <SectionHeading>{heading}</SectionHeading>

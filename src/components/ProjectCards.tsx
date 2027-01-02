@@ -13,6 +13,7 @@ import UnderlineLink from "@/components/UnderlineLink";
 import { PROJECT_BLURS } from "@/data/projectBlurs";
 import { cardMeta, SITE_LINK_LABEL, type Project } from "@/data/projects";
 import { GithubIcon } from "@/icons/lineIcons";
+import "./ClickCues.css";
 import "./ProjectCards.css";
 
 // /projects cards (docs/visual-system.md → Subpages → /projects cards, decided 2026-10-30): a grid,
@@ -21,7 +22,8 @@ import "./ProjectCards.css";
 // into view (once) it fades up (opacity 0 → 1, translateY 8px → 0, 450ms ease) after 150 + 160·c ms,
 // c being its column among the columns showing, and 200ms later its screenshot comes into focus
 // (blur(5px) brightness(1.15) → none, 800ms ease). Reduce Motion: shown at once, sharp. Screenshots
-// open large on click, like the home page's.
+// open large on click, like the home page's. A card that opens a story lights and lifts on hover
+// (ClickCues.css).
 //
 // The cards at the top of the page don't fade up (Jared, 2027-01-01, lab option B+): hidden until
 // JavaScript ran, they took about 4 seconds to show on a slow phone. They're in the page from the
@@ -146,8 +148,8 @@ function Card({
   return (
     <li
       ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={`${linked ? "relative " : ""}flex flex-col gap-3 rounded-[14px] border border-ink/30 bg-tint/34 p-3.5 transition-[opacity,translate] duration-450 ease-[ease] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
+      style={{ "--fade-delay": `${delayMs}ms` } as React.CSSProperties}
+      className={`${linked ? "cue-group relative " : ""}cue-card flex flex-col gap-3 rounded-[14px] border border-ink/30 bg-tint/34 p-3.5 motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
         top === null ? fade : top === 2 ? `${fade} lg:translate-y-0 lg:opacity-100` : ""
       }`}
     >
@@ -164,10 +166,10 @@ function Card({
       </div>
       <div>
         {linked ? (
-          <h3 className="font-serif text-[20px] leading-[1.2] font-normal">
+          <h3 className="cue-title font-serif text-[20px] leading-[1.2] font-normal">
             <Link
               href={`/projects/${project.slug}`}
-              className="outline-none after:absolute after:inset-0 after:rounded-[14px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+              className="cue-link outline-none after:absolute after:inset-0 after:rounded-[14px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
             >
               {project.title}
             </Link>
@@ -241,7 +243,7 @@ function Screenshot({
   }`;
 
   if (project.demo) {
-    return <DemoImage demo={project.demo} className={`aspect-[16/10] ${focusPull}`} buttonClassName={lift} style={style} priority={top} />;
+    return <DemoImage demo={project.demo} className={`aspect-[16/10] ${focusPull}`} buttonClassName={lift} style={style} priority={top} expandMark />;
   }
 
   const { width, height } = project.image;
@@ -250,7 +252,7 @@ function Screenshot({
     return (
       <div className={`${lift} grid aspect-[16/10] place-items-center`}>
         <div style={{ width: `${Math.min(1, ratio / 1.6) * 100}%` }}>
-          <ScreenshotViewer src={project.image.src} alt={project.image.alt} ratio={ratio} className="w-full rounded-lg">
+          <ScreenshotViewer src={project.image.src} alt={project.image.alt} ratio={ratio} className="w-full rounded-lg" expandMark>
             <Image
               src={project.image.src}
               alt={project.image.alt}
@@ -268,7 +270,7 @@ function Screenshot({
 
   if (project.image.src) {
     return (
-      <ScreenshotViewer src={project.image.src} alt={project.image.alt} className={`${lift ? "relative z-10 " : ""}w-full rounded-lg`}>
+      <ScreenshotViewer src={project.image.src} alt={project.image.alt} className={`${lift ? "relative z-10 " : ""}w-full rounded-lg`} expandMark>
         <Image
           src={project.image.src}
           alt={project.image.alt}

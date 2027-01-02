@@ -20,6 +20,7 @@ import { GithubIcon } from "@/icons/lineIcons";
 import { staggerDelay } from "@/lib/stagger";
 import { isLinkedStory } from "@/lib/story";
 import { useArrived } from "@/lib/useArrived";
+import "./ClickCues.css";
 
 // Projects (docs/visual-system.md → Projects): an editorial numbered index, open by default like
 // experience (2026-12-30) but animated differently on purpose. Opening, as you scroll to it, the rule above row i draws left →
@@ -130,7 +131,7 @@ function ProjectRow({
   const lift = linked ? "relative z-10" : "";
 
   return (
-    <li>
+    <li className="cue-group">
       {/* The rule sits outside the fading row so its whole draw is visible. */}
       <Rule drawn={sectionOpen} delayMs={ruleDelayMs} />
 
@@ -142,13 +143,13 @@ function ProjectRow({
       >
         {/* Row header: number · title, with type/year under the title. At the right edge it crossed the
             setting sun, where even full ink was too faint (Jared, 2026-12-30). */}
-        <div className="group grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3.5 py-3.5 max-sm:grid-cols-[28px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3.5 py-3.5 max-sm:grid-cols-[28px_minmax(0,1fr)]">
           <span className="text-[13px] text-ink/70 portrait:text-ink day:text-ink tabular-nums">
             {String(index + 1).padStart(2, "0")}
           </span>
-          {/* Ink, turning accent on hover only: with every project open, the spec's "accent while
-              open" would leave every title gold (decided 2026-10-30). */}
-          <h3 className="font-serif text-[clamp(24px,3vw,30px)] leading-[1.15] font-normal tracking-[-0.015em] transition-colors duration-300 group-hover:text-accent motion-reduce:transition-none">
+          {/* Ink, turning accent while the cell's link is hovered, not the title itself: the title
+              isn't a link (Jared, 2027-01-02). */}
+          <h3 className="cue-title font-serif text-[clamp(24px,3vw,30px)] leading-[1.15] font-normal tracking-[-0.015em]">
             {project.title}
           </h3>
           <p className="col-start-2 text-[13px] leading-[1.4] text-ink/70 portrait:text-ink day:text-ink">
@@ -159,13 +160,13 @@ function ProjectRow({
         {/* The cell: same material as the tech stack pills, indented to start under the title. It
             fades up with its row. */}
         <div
-          className={`${linked ? "relative " : ""}mt-0.5 mb-4.5 ml-12.5 flex gap-4.5 rounded-[14px] border border-ink/30 bg-tint/34 p-3.5 max-sm:ml-0 max-sm:flex-col`}
+          className={`${linked ? "relative " : ""}cue-card mt-0.5 mb-4.5 ml-12.5 flex gap-4.5 rounded-[14px] border border-ink/30 bg-tint/34 p-3.5 max-sm:ml-0 max-sm:flex-col`}
         >
           {linked && (
             <Link
               href={`/projects/${project.slug}`}
               aria-label={project.title}
-              className="absolute inset-0 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="cue-link absolute inset-0 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           )}
           <ProjectImage
@@ -245,13 +246,14 @@ function ProjectImage({
         className={focusPull}
         buttonClassName={`${lift} ${size}`}
         style={style}
+        expandMark
       />
     );
   }
 
   if (project.image.src) {
     return (
-      <ScreenshotViewer src={project.image.src} alt={project.image.alt} className={`${lift ? "relative z-10 " : ""}${size}`}>
+      <ScreenshotViewer src={project.image.src} alt={project.image.alt} className={`${lift ? "relative z-10 " : ""}${size}`} expandMark>
         <Image
           src={project.image.src}
           alt={project.image.alt}
