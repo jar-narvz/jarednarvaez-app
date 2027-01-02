@@ -1,0 +1,85 @@
+/* What shows that a project card, or a home project's cell, can be clicked (Jared, 2027-01-02, lab
+   option C, "light and lift"). Its border and title turn accent like the round icon buttons, and it
+   rises 3px over the scrapbook prints' hover shadow. It lights only while its own link is under the
+   pointer (or has keyboard focus), so not on the picture, GitHub or "visit →", which go elsewhere. */
+
+/* --fade-delay is for the /projects card's own fade-up; the cues start at once. */
+.cue-card {
+  transition:
+    opacity 450ms ease var(--fade-delay, 0ms),
+    translate 450ms ease var(--fade-delay, 0ms),
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    transform 200ms ease-out;
+}
+
+.cue-title {
+  transition: color 200ms ease-out;
+}
+
+.cue-card:has(.cue-link:focus-visible) {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 10px 22px rgba(30, 10, 30, 0.42);
+  transform: translateY(-3px);
+}
+
+.cue-group:has(.cue-link:focus-visible) .cue-title {
+  color: var(--accent);
+}
+
+/* Only for a real pointer: a tapped card would stay lit on phones. */
+@media (hover: hover) {
+  .cue-card:has(.cue-link:hover) {
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    box-shadow: 0 10px 22px rgba(30, 10, 30, 0.42);
+    transform: translateY(-3px);
+  }
+
+  .cue-group:has(.cue-link:hover) .cue-title {
+    color: var(--accent);
+  }
+
+  /* While the card is up, its link reaches below it, or a pointer on the bottom edge would make the
+     card bounce. */
+  .cue-link:hover::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 -4px;
+    height: 8px;
+  }
+}
+
+/* The expand mark on a picture that opens large: on hover or focus with a mouse, always on touch. */
+.expand-mark {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(255, 246, 234, 0.38);
+  border-radius: 999px;
+  background: rgba(42, 22, 48, 0.72);
+  color: var(--cream);
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+
+@media (hover: hover) {
+  button:not(:hover, :focus-visible) > .expand-mark {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue-card,
+  .cue-title,
+  .expand-mark {
+    transition: none;
+  }
+
+  .cue-card:has(.cue-link:is(:hover, :focus-visible)) {
+    transform: none;
+  }
+}

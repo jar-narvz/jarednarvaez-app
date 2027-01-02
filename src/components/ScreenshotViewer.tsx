@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import ZoomStage from "@/components/ZoomStage";
+import "./ClickCues.css";
 
 // Click a project screenshot to see it large (Jared, 2026-10-17, option 1 "zoom"): the screenshot
 // grows out of its thumbnail (400ms, cubic-bezier(.2,.8,.2,1)) over the phone menu's material (plum
@@ -25,6 +26,7 @@ export default function ScreenshotViewer({
   className = "",
   contain = false,
   ratio,
+  expandMark = false,
   children,
 }: {
   src: string;
@@ -37,6 +39,9 @@ export default function ScreenshotViewer({
   contain?: boolean;
   /** The frame's width over its height, matching the thumbnail's (16:10 by default). */
   ratio?: number;
+  /** Show a corner mark that it opens large: for a card, where clicking anywhere else goes to the
+   *  project (Jared, 2027-01-02). */
+  expandMark?: boolean;
   /** The thumbnail. */
   children: React.ReactNode;
 }) {
@@ -78,12 +83,19 @@ export default function ScreenshotViewer({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`View larger: ${alt}`}
-        className={`block cursor-zoom-in ${className}`}
+        className={`relative block cursor-zoom-in ${className}`}
       >
         {/* While open, the large copy stands in for the thumbnail, so hide this one. */}
         <motion.div layoutId={layoutId} transition={motionFor} style={{ opacity: open ? 0 : 1 }}>
           {children}
         </motion.div>
+        {expandMark && (
+          <span aria-hidden="true" className="expand-mark">
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7.5 1H11v3.5M4.5 11H1V7.5M11 1 7 5M1 11l4-4" />
+            </svg>
+          </span>
+        )}
       </button>
 
       {isClient &&
