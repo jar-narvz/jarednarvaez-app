@@ -1,0 +1,56 @@
+/* /projects: the pictures at the top of the page come into focus as soon as they arrive, before React
+   starts (ProjectCards.tsx marks each with data-in). The focus pull is the usual one (800ms ease,
+   blur(5px) brightness(1.15) to none, 160ms apart by column), but as an animation: as a transition,
+   Chrome often skipped it for the first picture to arrive. data-top is the card's place, 0 to 2; the
+   third is only at the top in 3 columns, and otherwise focuses on scroll like the cards below it. */
+@keyframes card-focus {
+  from {
+    filter: blur(5px) brightness(1.15);
+  }
+  to {
+    filter: none;
+  }
+}
+
+[data-top] {
+  --col: 0;
+}
+
+@media (min-width: 640px) {
+  [data-top="1"] {
+    --col: 1;
+  }
+}
+
+[data-top="0"][data-in] .card-focus,
+[data-top="1"][data-in] .card-focus {
+  filter: none; /* what's left once the animation ends */
+  animation: card-focus 800ms ease calc(160ms * var(--col)) backwards;
+  transition: none;
+  /* The blurred copy goes, or a sliver of it would show at the edge of a letterboxed picture. */
+  background-image: none !important;
+}
+
+@media (min-width: 1024px) {
+  [data-top="2"] {
+    --col: 2;
+  }
+
+  [data-top="2"][data-in] .card-focus {
+    filter: none;
+    animation: card-focus 800ms ease calc(160ms * var(--col)) backwards;
+    transition: none;
+    background-image: none !important;
+  }
+}
+
+/* Played once: coming back to the page doesn't play it again. */
+[data-top][data-in="done"] .card-focus {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-top][data-in] .card-focus {
+    animation: none;
+  }
+}

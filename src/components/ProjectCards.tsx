@@ -3,15 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useInView } from "motion/react";
-import { useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isLinkedStory } from "@/lib/story";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import DemoImage from "@/components/DemoImage";
 import ScreenshotViewer from "@/components/ScreenshotViewer";
 import TagList from "@/components/TagList";
 import UnderlineLink from "@/components/UnderlineLink";
+import { PROJECT_BLURS } from "@/data/projectBlurs";
 import { cardMeta, SITE_LINK_LABEL, type Project } from "@/data/projects";
 import { GithubIcon } from "@/icons/lineIcons";
+import "./ProjectCards.css";
 
 // /projects cards (docs/visual-system.md → Subpages → /projects cards, decided 2026-10-30): a grid,
 // 3 columns on desktop, 2 on tablets, 1 on phones. Each card is the home projects cell's material
@@ -20,6 +22,11 @@ import { GithubIcon } from "@/icons/lineIcons";
 // c being its column among the columns showing, and 200ms later its screenshot comes into focus
 // (blur(5px) brightness(1.15) → none, 800ms ease). Reduce Motion: shown at once, sharp. Screenshots
 // open large on click, like the home page's.
+//
+// The cards at the top of the page don't fade up (Jared, 2027-01-01, lab option B+): hidden until
+// JavaScript ran, they took about 4 seconds to show on a slow phone. They're in the page from the
+// start, their text readable at once, with a tiny blurred copy in each picture's place; the picture
+// comes into focus as soon as it arrives (ProjectCards.css).
 
 const FADE = { base: 150, step: 160 };
 const FOCUS_LAG_MS = 200;
@@ -35,6 +42,51 @@ const PLACEHOLDER_GRADIENTS = [
 const SM = "(min-width: 640px)";
 const LG = "(min-width: 1024px)";
 
+// Runs while the HTML is being read, before React: marks each top card's picture when it loads (or
+// fails, so it never stays blurred), which starts its focus pull in ProjectCards.css, then marks it
+// done. This is the pattern in Next's "preventing flash before hydration" guide. On a visit through
+// a link React is already running, and usePictureLoaded does the job instead.
+const MARK_LOADED = `(function(){
+function box(e){return e.target.closest&&e.target.closest("[data-top]")}
+function loaded(e){var b=box(e);if(b&&!b.hasAttribute("data-in"))b.setAttribute("data-in","")}
+document.addEventListener("load",loaded,true);
+document.addEventListener("error",loaded,true);
+document.addEventListener("animationend",function(e){if(e.animationName==="card-focus"){var b=box(e);if(b)b.setAttribute("data-in","done")}})
+})()`;
+
+/** A script for full page loads only; React warns about a live one it renders in the browser. */
+function InlineScript({ html }: { html: string }) {
+  return (
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
+/** True once the picture inside has loaded or failed, or if there isn't one. */
+function usePictureLoaded(ref: React.RefObject<HTMLElement | null>) {
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const done = () => setLoaded(true);
+    // It may have arrived before this code did.
+    const img = box.querySelector("img");
+    const frame = !img || img.complete ? requestAnimationFrame(done) : 0;
+    // load and error don't bubble, so catch them on the way down.
+    box.addEventListener("load", done, true);
+    box.addEventListener("error", done, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      box.removeEventListener("load", done, true);
+      box.removeEventListener("error", done, true);
+    };
+  }, [ref]);
+  return loaded;
+}
+
 /** How many columns the grid shows right now. 1 on the server; the cards are hidden until in view anyway. */
 function useColumns() {
   return useSyncExternalStore(
@@ -48,19 +100,37 @@ function useColumns() {
   );
 }
 
-export default function ProjectCards({ projects }: { projects: Project[] }) {
+/** `topOfPage`: this is the page's first group, so its first row shows before any scrolling. */
+export default function ProjectCards({ projects, topOfPage = false }: { projects: Project[]; topOfPage?: boolean }) {
   const columns = useColumns();
   return (
-    <ul role="list" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {projects.map((project, i) => (
-        <Card key={project.slug} project={project} index={i} delayMs={FADE.base + FADE.step * (i % columns)} />
-      ))}
-    </ul>
+    <>
+      {topOfPage && <InlineScript html={MARK_LOADED} />}
+      <ul role="list" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project, i) => (
+          <Card key={project.slug} project={project} index={i} columns={columns} top={topOfPage && i < 3 ? i : null} />
+        ))}
+      </ul>
+    </>
   );
 }
 
-function Card({ project, index, delayMs }: { project: Project; index: number; delayMs: number }) {
+function Card({
+  project,
+  index,
+  columns,
+  top,
+}: {
+  project: Project;
+  index: number;
+  columns: number;
+  /** 0, 1 or 2 if the card can be at the top of the page, else null. The first two always are (a
+   *  phone shows the start of the second), the third only in 3 columns. */
+  top: number | null;
+}) {
   const ref = useRef<HTMLLIElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
+  const loaded = usePictureLoaded(picture);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const reduceMotion = useReduceMotion();
   const shown = inView || reduceMotion;
@@ -68,16 +138,30 @@ function Card({ project, index, delayMs }: { project: Project; index: number; de
   // link and the screenshot sit above it (z-10) and keep their own actions.
   const linked = isLinkedStory(project);
   const lift = linked ? "relative z-10" : "";
+  const stagger = FADE.step * (index % columns);
+  const delayMs = FADE.base + stagger;
+  const atTop = top !== null && (top < 2 || columns === 3);
+  const fade = shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0";
 
   return (
     <li
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`${linked ? "relative " : ""}flex flex-col gap-3 rounded-[14px] border border-ink/30 bg-tint/34 p-3.5 transition-[opacity,translate] duration-450 ease-[ease] motion-reduce:transition-none ${
-        shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+      className={`${linked ? "relative " : ""}flex flex-col gap-3 rounded-[14px] border border-ink/30 bg-tint/34 p-3.5 transition-[opacity,translate] duration-450 ease-[ease] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
+        top === null ? fade : top === 2 ? `${fade} lg:translate-y-0 lg:opacity-100` : ""
       }`}
     >
-      <Screenshot project={project} index={index} focused={shown} delayMs={delayMs + FOCUS_LAG_MS} lift={lift} />
+      {/* suppressHydrationWarning: MARK_LOADED may have added data-in by the time React looks. */}
+      <div ref={picture} data-top={top ?? undefined} suppressHydrationWarning>
+        <Screenshot
+          project={project}
+          index={index}
+          focused={shown && (loaded || top === null)}
+          delayMs={atTop ? stagger : delayMs + FOCUS_LAG_MS}
+          lift={lift}
+          top={top !== null}
+        />
+      </div>
       <div>
         {linked ? (
           <h3 className="font-serif text-[20px] leading-[1.2] font-normal">
@@ -136,6 +220,7 @@ function Screenshot({
   focused,
   delayMs,
   lift,
+  top,
 }: {
   project: Project;
   index: number;
@@ -143,14 +228,20 @@ function Screenshot({
   delayMs: number;
   /** "relative z-10" when the card links to its story, so the viewer stays clickable above the link. */
   lift: string;
+  /** At the top of the page: load it at once, with its blurred copy in its place until then. */
+  top: boolean;
 }) {
-  const style = { transitionDelay: `${delayMs}ms` };
-  const focusPull = `w-full rounded-lg transition-[filter] duration-800 ease-[ease] motion-reduce:transition-none ${
+  const blur = top && !focused ? PROJECT_BLURS[project.demo?.poster ?? project.image.src] : undefined;
+  const style: React.CSSProperties = {
+    transitionDelay: `${delayMs}ms`,
+    ...(blur && { background: `#141414 url(${blur}) center / contain no-repeat` }),
+  };
+  const focusPull = `card-focus w-full rounded-lg transition-[filter] duration-800 ease-[ease] motion-reduce:filter-none motion-reduce:transition-none ${
     focused ? "filter-none" : "blur-[5px] brightness-115"
   }`;
 
   if (project.demo) {
-    return <DemoImage demo={project.demo} className={`aspect-[16/10] ${focusPull}`} buttonClassName={lift} style={style} />;
+    return <DemoImage demo={project.demo} className={`aspect-[16/10] ${focusPull}`} buttonClassName={lift} style={style} priority={top} />;
   }
 
   const { width, height } = project.image;
@@ -165,6 +256,7 @@ function Screenshot({
               alt={project.image.alt}
               width={400}
               height={Math.round(400 / ratio)}
+              preload={top}
               style={{ ...style, aspectRatio: ratio }}
               className={focusPull}
             />
@@ -182,6 +274,7 @@ function Screenshot({
           alt={project.image.alt}
           width={400}
           height={250}
+          preload={top}
           style={style}
           className={`aspect-[16/10] object-cover ${focusPull}`}
         />
