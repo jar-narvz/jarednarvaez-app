@@ -147,8 +147,8 @@ export default function Experience() {
               aria-expanded={showAll}
               aria-controls={OLDER_ID}
               onClick={(e) => toggleFromEnd(e.currentTarget)}
-              style={{ transitionDelay: `${shown ? ROW_STAGGER.base + moving * ROW_STAGGER.step : 0}ms` }}
-              className={`relative mt-2.5 mb-1 ml-6 cursor-pointer border-b border-underline pb-px text-[15px] font-medium text-accent transition-opacity duration-400 ease-[ease] after:absolute after:-inset-x-2 after:-inset-y-2.5 motion-reduce:transition-none ${
+              style={{ transitionDelay: `${shown ? ROW_STAGGER.base + moving * ROW_STAGGER.step : 0}ms, 0ms` }}
+              className={`relative mt-2.5 mb-1 ml-6 cursor-pointer border-b border-underline pb-px text-[15px] font-medium text-accent [transition:opacity_400ms_ease,box-shadow_200ms_ease-out] hover:shadow-[0_1px_0_var(--underline)] after:absolute after:-inset-x-2 after:-inset-y-2.5 motion-reduce:transition-none ${
                 shown ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -210,7 +210,7 @@ function RoleRow({
 
       {/* The whole row toggles on click (a mouse convenience); the button is the real control,
           and its click bubbles up to here. */}
-      <div onClick={onToggle} className="flex cursor-pointer items-start justify-between gap-3">
+      <div onClick={onToggle} className="group/toggle flex cursor-pointer items-start justify-between gap-3">
         <div>
           {/* Always at least two lines tall (Jared, 2026-10-17), so one-line titles keep the same
               rhythm as the long ones that wrap. */}

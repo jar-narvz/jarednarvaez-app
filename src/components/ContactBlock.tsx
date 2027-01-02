@@ -22,6 +22,10 @@ const CONTACT_LINKS = [
   { label: "Résumé", href: links.resume },
 ];
 
+// The underline doubles on hover, like UnderlineLink's.
+const LINK =
+  "relative border-b border-underline pb-px transition-shadow duration-200 ease-out hover:shadow-[0_1px_0_var(--underline)] after:absolute after:-inset-x-2 after:-inset-y-2.5 motion-reduce:transition-none";
+
 export default function ContactBlock({ ref, brightOnPhones }: { ref?: Ref<HTMLDivElement>; brightOnPhones?: boolean }) {
   return (
     <div ref={ref} className="w-[min(320px,100%)]">
@@ -39,7 +43,7 @@ export default function ContactBlock({ ref, brightOnPhones }: { ref?: Ref<HTMLDi
           <li key={link.label}>
             {link.href.startsWith("/") ? (
               // Pages on this site (the /resume page) open in place.
-              <Link href={link.href} className="relative border-b border-underline pb-px after:absolute after:-inset-x-2 after:-inset-y-2.5">
+              <Link href={link.href} className={LINK}>
                 {link.label}
               </Link>
             ) : (
@@ -47,7 +51,7 @@ export default function ContactBlock({ ref, brightOnPhones }: { ref?: Ref<HTMLDi
                 href={link.href}
                 // External destinations open in a new tab; "#" placeholders stay put.
                 {...(link.href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-                className="relative border-b border-underline pb-px after:absolute after:-inset-x-2 after:-inset-y-2.5"
+                className={LINK}
               >
                 {link.label}
               </a>
@@ -92,7 +96,7 @@ function CopyPill({ text, targetId }: { text: string; targetId: string }) {
         type="button"
         onClick={copy}
         aria-label="Copy email address"
-        className="relative cursor-pointer rounded-full border border-underline/50 after:absolute after:-inset-x-2 after:-inset-y-2 bg-tint/30 px-2.5 py-0.75 text-[12px] font-normal text-accent"
+        className="relative cursor-pointer rounded-full border border-underline/50 transition-colors duration-200 ease-out hover:border-underline motion-reduce:transition-none after:absolute after:-inset-x-2 after:-inset-y-2 bg-tint/30 px-2.5 py-0.75 text-[12px] font-normal text-accent"
       >
         {status}
       </button>

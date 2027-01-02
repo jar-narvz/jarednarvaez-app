@@ -70,7 +70,7 @@ export default function StarHint() {
         tabIndex={reset ? 0 : -1}
         aria-hidden={!reset}
         aria-label="Reset your star so you can place it again"
-        className={`${fade} self-start justify-self-end cursor-pointer border-b border-underline pb-px text-accent ${reset ? "pointer-events-auto opacity-100" : "opacity-0"}`}
+        className={`col-start-1 row-start-1 [transition:opacity_400ms_ease,box-shadow_200ms_ease-out] hover:shadow-[0_1px_0_var(--underline)] motion-reduce:transition-none self-start justify-self-end cursor-pointer border-b border-underline pb-px text-accent ${reset ? "pointer-events-auto opacity-100" : "opacity-0"}`}
       >
         {starHint.reset}
       </button>
